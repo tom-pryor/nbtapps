@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0 -->
+<!-- Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps) -->
+<!--
+    What only the GitHub build declares, the debug build too, for its update of itself (src/github/java): it is here
+    and not in the main manifest because the Play build has no such class, and lint checks every manifest a build
+    reads against its classes. The permissions it needs are in the main manifest, which the Play build's takes out.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!-- Android's answer to an update the app handed it. Only the system reaches it, through a pending intent. -->
+        <receiver
+            android:name=".data.update.InstallResultReceiver"
+            android:exported="false" />
+    </application>
+
+</manifest>

@@ -25,10 +25,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!--
-        The app is in no app store, so it updates itself: from the release the official catalogue names, it
-        downloads its own APK and hands it to Android to install. The first permission lets it ask Android to;
+        The GitHub build is in no app store, so it updates itself: from the release the official catalogue names,
+        it downloads its own APK and hands it to Android to install. The first permission lets it ask Android to;
         the user still has to allow this app as a source of apps, once, in Android's own settings. The second
         lets Android install a later update of the app by itself without asking again, when it chooses to.
+        Play updates the Play build, whose manifest (src/play/) takes both out. The receiver of Android's answer
+        to an install is in the GitHub build's manifest (src/github/), with the receiver's class.
     -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
@@ -65,10 +67,6 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
-        <!-- Android's answer to an update the app handed it. Only the system reaches it, through a pending intent. -->
-        <receiver
-            android:name=".data.update.InstallResultReceiver"
-            android:exported="false" />
         <service
             android:name=".service.JobService"
             android:exported="false"

@@ -87,9 +87,13 @@ android {
     // The update of the app by itself is the GitHub build's (src/github/), in the debug build too, which is tested
     // against it. The Play build has src/play/ in its place, and the release build's own sources (src/release/:
     // the official catalogue, Bluetooth serial only, no bench tools), which it shares.
+    // src/github/AndroidManifest.xml is the two builds' manifest, merged over the main one: it declares what only
+    // they have a class for, which lint looks for in every manifest a build reads.
     sourceSets {
-        getByName("debug").kotlin.directories += "src/github/java"
-        getByName("release").kotlin.directories += "src/github/java"
+        for (name in listOf("debug", "release")) {
+            getByName(name).kotlin.directories += "src/github/java"
+            getByName(name).manifest.srcFile("src/github/AndroidManifest.xml")
+        }
         getByName("play").kotlin.directories += "src/release/java"
     }
 
