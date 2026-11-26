@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 # Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
-# What build_release.sh and sign.sh both do to an APK, and what sign.sh does with a release's notes, sourced by them
-# (`. tools/apk_checks.sh`). Needs `here` (the android folder) and `me` (the script's name, for its messages) to be
-# set first.
+# What build_release.sh and sign.sh both do to an APK, what build_release.sh and sign_play.sh do to the Play build's
+# app bundle, and what sign.sh does with a release's notes, sourced by them (`. tools/apk_checks.sh`). Needs `here`
+# (the android folder) and `me` (the script's name, for its messages) to be set first.
 
 package=com.nbtapps.store
 
@@ -49,10 +49,23 @@ check_apk() {
     "$tools/zipalign" -c -P 16 4 "$1" > /dev/null || fail "$1 is not aligned"
 }
 
+# Fails if APK asks for a permission the app's update of itself needs: the Play build has none of them (its
+# manifest, app/src/play/AndroidManifest.xml, takes them out), since Play updates it.
+check_no_self_update() {
+    perms=$("$tools/aapt2" dump permissions "$1") || fail "aapt2 can't read the permissions of $1"
+    for perm in REQUEST_INSTALL_PACKAGES UPDATE_PACKAGES_WITHOUT_USER_ACTION; do
+        if printf '%s\n' "$perms" | grep -q "android\.permission\.$perm'"; then
+            fail "$1 asks for $perm, which only the GitHub build's update of itself needs"
+        fi
+    done
+}
+
 # Fails unless NOTES holds a release's notes as the catalogue repo takes them (tools/nbtcat.py set-app): UTF-8
 # text, one note on each line, at least one, no blank line, none over 200 characters and no control character.
 # The bytes that continue a UTF-8 character are taken out before awk counts, in the C locale, so that it counts
-# characters whatever the locale is.
+# characters whatever the locale is. The notes are the same for every build and are shown in the app, on GitHub and
+# in the changelog, so they never name Google Play: a line with "Google Play", "Play Store" or "Play build", in
+# any case, is refused.
 check_notes() {
     [ -f "$1" ] || fail "no notes file $1"
     [ -s "$1" ] || fail "$1 is empty: it holds the release's notes, one on each line"
@@ -62,6 +75,8 @@ check_notes() {
         /^[[:space:]]*$/ { print "line " NR " is blank"; exit }
         length($0) > 200 { print "line " NR " is " length($0) " characters, over 200"; exit }')
     [ -z "$why" ] || fail "$1: $why. The catalogue takes one note on each line, of at most 200 characters"
+    play=$(LC_ALL=C grep -inE '(^|[^[:alnum:]])(google[[:space:]-]+play|play[[:space:]-]+(store|build))' "$1" | head -n 1 | cut -d : -f 1)
+    [ -z "$play" ] || fail "$1: line $play speaks of Google Play, the Play Store or the Play build. The notes are the same for every build and say nothing of Play"
 }
 
 # Prints NOTES as a Markdown list, each note on one line with the characters that Markdown could read as more than
@@ -96,5 +111,33 @@ check_unsigned() {
     case $said in
         *"ERROR: Missing META-INF/MANIFEST.MF"*) ;;
         *) fail "$1 is not an unsigned APK, apksigner says: $said" ;;
+    esac
+}
+
+# Fails unless BUNDLE is an app bundle (.aab) of this app with the one module, base: a zip with the bundle's
+# BundleConfig.pb, and a manifest for base that names the package. That manifest is in aapt2's protobuf form, which
+# only bundletool reads in full, so the name is looked for in its bytes and nothing else is read from it.
+check_bundle() {
+    python3 -I - "$1" "$package" <<'PY' || fail "$1 is not an app bundle of $package"
+import sys, zipfile
+try:
+    with zipfile.ZipFile(sys.argv[1]) as bundle:
+        names = set(bundle.namelist())
+        ok = {"BundleConfig.pb", "base/manifest/AndroidManifest.xml"} <= names
+        ok = ok and sys.argv[2].encode() in bundle.read("base/manifest/AndroidManifest.xml")
+except (OSError, zipfile.BadZipFile):
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+}
+
+# Fails unless BUNDLE, an app bundle (.aab), has no signature at all, as build_release.sh makes it. An app bundle
+# is signed as a JAR is, with jarsigner, which comes with the JDK.
+check_unsigned_bundle() {
+    command -v jarsigner > /dev/null || fail "no jarsigner: it comes with the JDK"
+    said=$(jarsigner -verify "$1" 2>&1) || fail "jarsigner can't read $1: $said"
+    case $said in
+        *"jar is unsigned"*) ;;
+        *) fail "$1 is not an unsigned bundle, jarsigner says: $said" ;;
     esac
 }
