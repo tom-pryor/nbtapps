@@ -5,9 +5,10 @@
 #   - the unit tests, with the real agent in its Docker bench; NBT_REQUIRE_BENCH makes a missing bench fail them
 #     instead of skipping them
 #   - the minified release build, unsigned: no key is ever on CI, and this proves that R8 and the release-only
-#     sources (src/release) still build
-#   - lint on both builds, without the checks for newer versions (app/build.gradle.kts leaves those out on CI)
-#   - the app's list of licences (checkLicences), against the release build's libraries
+#     sources (src/release, src/github) still build
+#   - the minified Google Play build, unsigned, the same way (src/release, src/play)
+#   - lint on the three builds, without the checks for newer versions (app/build.gradle.kts leaves those out on CI)
+#   - the app's list of licences (checkLicences), against the libraries of the release and Play builds
 # Nothing is kept from a run that passes; one that fails keeps its test and lint reports for two weeks.
 #
 # Each action is pinned to the commit of its release, named in the comment beside it.
@@ -61,12 +62,14 @@ jobs:
         working-directory: headunit
         run: python3 tools/bench.py image
 
-      # --continue: a failing test does not stop the release build and lint from being checked too. checkLicences
-      # holds the app's list of licences (src/main/assets/licences/licences.txt) to the release build's libraries.
-      - name: Tests, release build, lint and licences
+      # --continue: a failing test does not stop the release and Play builds and lint from being checked too.
+      # checkLicences holds the app's list of licences (src/main/assets/licences/licences.txt) to the libraries of
+      # the release and Play builds. The Play build's tests are compiled, so that each one builds for it, but not run:
+      # nearly all of them are the debug build's too.
+      - name: Tests, release and Play builds, lint and licences
         env:
           NBT_REQUIRE_BENCH: "1"
-        run: ./gradlew --continue :app:testDebugUnitTest :app:assembleRelease :app:lintDebug :app:lintRelease :app:checkLicences
+        run: ./gradlew --continue :app:testDebugUnitTest :app:assembleRelease :app:assemblePlay :app:compilePlayUnitTestKotlin :app:lintDebug :app:lintRelease :app:lintPlay :app:checkLicences
 
       - name: Keep the reports
         if: failure()
