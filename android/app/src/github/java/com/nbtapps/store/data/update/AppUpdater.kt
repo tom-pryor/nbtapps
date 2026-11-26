@@ -20,29 +20,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Where the app's update of itself stands. */
-sealed interface UpdateState {
-    /** Nothing is under way. */
-    data object Idle : UpdateState
-
-    /**
-     * Android does not yet let this app install apps. The user allows that for each app, once, in Android's own
-     * settings; the update goes on by itself when the app is back in front and it is allowed.
-     */
-    data object NeedsPermission : UpdateState
-
-    data class Downloading(val bytes: Long, val total: Long) : UpdateState
-
-    /** The download was what the catalogue described, and Android has it. */
-    data object Installing : UpdateState
-
-    /** Android is asking the user, on a screen of its own. */
-    data object Confirming : UpdateState
-
-    /** [reason] is for the user. Another try starts from the beginning. */
-    data class Failed(val reason: String) : UpdateState
-}
-
 /** Reads what an APK says of itself. Null for a file that is not one. */
 fun interface ApkInspector {
     fun inspect(apk: File): ApkFacts?

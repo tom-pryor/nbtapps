@@ -6,14 +6,12 @@ import com.nbtapps.store.data.catalogue.CatalogueSource
 import com.nbtapps.store.data.catalogue.SourceKeys
 import com.nbtapps.store.data.crypto.sha256Hex
 import com.nbtapps.store.model.AppRelease
+import androidx.activity.ComponentActivity
 import java.io.ByteArrayInputStream
-import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /** The SHA-256 of the certificate the release in these tests is signed with, and of another. */
@@ -64,35 +62,21 @@ class ApkSource(var body: ByteArray?) : CatalogueSource {
     }
 }
 
-/** Android, as far as an install goes: it keeps what it was handed, and the test says what it answers. */
-class FakeApkInstaller : ApkInstaller {
-    /** No buffer: an answer is not sent until the updater has come for it, so it has dealt with the one before. */
-    override val events = MutableSharedFlow<InstallEvent>()
-    val handed = mutableListOf<ByteArray>()
+/**
+ * The app's update of itself, as the screens see it, with nothing behind it: it offers what [appUpdate] makes of a
+ * release, or nothing at all where [offers] is false, as the Play build does. [state] is the test's to set, and the
+ * releases it was asked to start are kept in [started].
+ */
+class FakeSelfUpdate(private val offers: Boolean = true) : SelfUpdate {
+    override val state = MutableStateFlow<UpdateState>(UpdateState.Idle)
+    val started = mutableListOf<AppRelease>()
 
-    /** How many files it has been handed. The updater says it is installing a moment before the file is here. */
-    val count = MutableStateFlow(0)
-    var refusal: IOException? = null
+    override fun offer(release: AppRelease?, installed: InstalledApp): AppUpdateOffer? =
+        if (offers) appUpdate(release, installed) else null
 
-    /** Whether the user has allowed the app to install apps. */
-    var allowed = true
-
-    override fun allowed() = allowed
-
-    override suspend fun install(apk: File) {
-        refusal?.let { throw it }
-        handed += apk.readBytes()
-        count.value = handed.size
+    override fun start(release: AppRelease) {
+        started += release
     }
-}
 
-/** An updater with nothing to download and nothing in its way, for tests of what only holds one. */
-fun idleUpdater(dir: File, scope: CoroutineScope) = AppUpdater(
-    source = ApkSource(null),
-    installed = RUNNING,
-    dir = dir,
-    inspector = { null },
-    installer = FakeApkInstaller(),
-    busy = { false },
-    scope = scope,
-)
+    override fun attach(activity: ComponentActivity) = Unit
+}

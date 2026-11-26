@@ -6,11 +6,8 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageInfo
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
-import android.os.Build
-import com.nbtapps.store.data.crypto.sha256Hex
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -23,30 +20,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.withContext
-
-/** SHA-256 of the one certificate a package is signed with, or null when there is not exactly one to name. */
-private fun PackageInfo.certSha256(): String? {
-    val signing = signingInfo ?: return null
-    if (signing.hasMultipleSigners()) return null
-    return signing.apkContentsSigners?.singleOrNull()?.let { sha256Hex(it.toByteArray()) }
-}
-
-/** The copy of the app that is running, as Android has it. */
-fun installedApp(context: Context): InstalledApp {
-    val info = context.packageManager.getPackageInfo(
-        context.packageName,
-        PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong()),
-    )
-    return InstalledApp(
-        packageName = context.packageName,
-        versionCode = info.longVersionCode,
-        versionName = info.versionName.orEmpty(),
-        certSha256 = info.certSha256(),
-        sdk = Build.VERSION.SDK_INT,
-        firstInstallTime = info.firstInstallTime,
-        lastUpdateTime = info.lastUpdateTime,
-    )
-}
 
 /** Reads an APK's package name, version code and certificate with Android's own parser, without installing it. */
 class PackageManagerApkInspector(private val context: Context) : ApkInspector {

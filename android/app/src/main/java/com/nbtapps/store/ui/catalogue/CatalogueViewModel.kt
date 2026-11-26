@@ -20,10 +20,9 @@ import com.nbtapps.store.data.jobs.packageStatus
 import com.nbtapps.store.data.ssh.SshPort
 import com.nbtapps.store.data.terminal.TerminalRepository
 import com.nbtapps.store.data.update.AppUpdateOffer
-import com.nbtapps.store.data.update.AppUpdater
 import com.nbtapps.store.data.update.InstalledApp
+import com.nbtapps.store.data.update.SelfUpdate
 import com.nbtapps.store.data.update.UpdateState
-import com.nbtapps.store.data.update.appUpdate
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import com.nbtapps.store.data.whatsnew.WhatsNewRepository
 import com.nbtapps.store.model.CataloguePackage
@@ -236,7 +235,7 @@ class CatalogueViewModel internal constructor(
     private val repository: CatalogueRepository,
     headUnits: HeadUnitRepository,
     private val jobs: JobRepository,
-    private val updater: AppUpdater,
+    private val updater: SelfUpdate,
     private val installed: InstalledApp,
     prereleases: PrereleaseRepository,
     /** What else an update would end with the app: a terminal or the SSH port for other apps ([UpdateWait]). */
@@ -252,7 +251,7 @@ class CatalogueViewModel internal constructor(
         repository: CatalogueRepository,
         headUnits: HeadUnitRepository,
         jobs: JobRepository,
-        updater: AppUpdater,
+        updater: SelfUpdate,
         installed: InstalledApp,
         prereleases: PrereleaseRepository,
         terminal: TerminalRepository,
@@ -277,10 +276,10 @@ class CatalogueViewModel internal constructor(
 
     /**
      * The app's own update: what the catalogue offers this copy, how far it has got, and what is in its way: a job, a
-     * terminal or the SSH port.
+     * terminal or the SSH port. The Play build offers none.
      */
     private val ownUpdate = combine(repository.catalogue, updater.state, jobs.job, inUse) { catalogue, state, job, other ->
-        Triple(appUpdate(catalogue.index?.app, installed), state, if (job?.needsPhone == true) UpdateWait.JOB else other)
+        Triple(updater.offer(catalogue.index?.app, installed), state, if (job?.needsPhone == true) UpdateWait.JOB else other)
     }
 
     /** No head unit is saved, so the screen offers the set-up. False until the saved head units have been read. */
@@ -329,7 +328,7 @@ class CatalogueViewModel internal constructor(
         }
     }
 
-    /** Updates the app to the release the catalogue offers, if this copy can take it. [AppUpdater] refuses while a job runs. */
+    /** Updates the app to the release the catalogue offers, if this copy can take it. The update refuses while a job runs. */
     fun updateApp() {
         val offer = uiState.value.appUpdate?.offer as? AppUpdateOffer.Available ?: return
         updater.start(offer.release)

@@ -53,14 +53,10 @@ import com.nbtapps.store.data.ssh.localNetworkBlocked
 import com.nbtapps.store.data.terminal.JobTerminalLink
 import com.nbtapps.store.data.terminal.SshShellOpener
 import com.nbtapps.store.data.terminal.TerminalRepository
-import com.nbtapps.store.data.update.ApkInstaller
-import com.nbtapps.store.data.update.AppUpdater
 import com.nbtapps.store.ui.headunits.ConnectGate
 import com.nbtapps.store.ui.headunits.ConnectGuard
 import com.nbtapps.store.ui.terminal.CommandHistory
 import com.nbtapps.store.data.update.InstalledApp
-import com.nbtapps.store.data.update.PackageManagerApkInspector
-import com.nbtapps.store.data.update.SessionApkInstaller
 import com.nbtapps.store.data.update.installedApp
 import com.nbtapps.store.data.whatsnew.WhatsNewRepository
 import com.nbtapps.store.data.whatsnew.whatsNewStore
@@ -97,9 +93,6 @@ abstract class AppModule {
 
     @Binds
     abstract fun bindJobKeeper(impl: ServiceJobKeeper): JobKeeper
-
-    @Binds
-    abstract fun bindApkInstaller(impl: SessionApkInstaller): ApkInstaller
 
     @Binds
     abstract fun bindAppForeground(impl: ActivityForeground): AppForeground
@@ -203,32 +196,6 @@ abstract class AppModule {
             whatsNewStore(context.dataStoreFile("whats-new.json"), CoroutineScope(SupervisorJob() + Dispatchers.IO)),
             installed,
             scope,
-        )
-
-        /** The app's update of itself. Its download is in the cache folder: it is of no use once it is installed. */
-        @Provides
-        @Singleton
-        fun provideAppUpdater(
-            @ApplicationContext context: Context,
-            source: CatalogueSource,
-            installed: InstalledApp,
-            installer: ApkInstaller,
-            jobs: JobRepository,
-            terminal: TerminalRepository,
-            port: SshPort,
-            whatsNew: WhatsNewRepository,
-            @ApplicationScope scope: CoroutineScope,
-        ): AppUpdater = AppUpdater(
-            source = source,
-            installed = installed,
-            dir = File(context.cacheDir, "update"),
-            inspector = PackageManagerApkInspector(context),
-            installer = installer,
-            busy = { jobs.job.value?.needsPhone == true },
-            scope = scope,
-            terminalOpen = { terminal.state.value.active },
-            portOn = { port.state.value.active },
-            saveNotes = whatsNew::saveNotes,
         )
 
         /** The SSH port for other apps: its connections go on when the screen, or the app, is left. */

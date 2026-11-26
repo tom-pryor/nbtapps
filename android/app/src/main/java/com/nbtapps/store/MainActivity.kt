@@ -13,13 +13,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.getValue
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
-import androidx.lifecycle.repeatOnLifecycle
-import com.nbtapps.store.data.update.AppUpdater
 import com.nbtapps.store.data.update.InstalledApp
-import com.nbtapps.store.data.update.SessionApkInstaller
+import com.nbtapps.store.data.update.SelfUpdate
 import com.nbtapps.store.service.JobService
 import com.nbtapps.store.ui.headunits.ConnectGate
 import com.nbtapps.store.ui.headunits.ConnectQuestionDialog
@@ -29,17 +25,14 @@ import com.nbtapps.store.ui.theme.NbtAppTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val start: StartViewModel by viewModels()
 
+    /** The app's update of itself, which the GitHub build has and the Play build does not. */
     @Inject
-    lateinit var installer: SessionApkInstaller
-
-    @Inject
-    lateinit var updater: AppUpdater
+    lateinit var selfUpdate: SelfUpdate
 
     @Inject
     lateinit var installed: InstalledApp
@@ -93,7 +86,9 @@ class MainActivity : ComponentActivity() {
             }
         }
         holdFirstFrameUntilStartIsKnown()
-        openUpdateConfirmations()
+        // Android's questions about an update, opened while this activity shows, and the update that waited for
+        // Android's settings, when the user comes back from them.
+        selfUpdate.attach(this)
     }
 
     /**
@@ -109,28 +104,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Back from Android's settings, perhaps: an update that waited to be allowed goes on.
-        updater.permissionMayHaveChanged()
         // Back from Android's question for notifications, or from its settings: a notification it dropped is posted now.
         JobService.showAgain(this)
-    }
-
-    /**
-     * Android asks about an update of the app on a screen of its own, which only an app that is in front may
-     * open. So it is opened from here, while this activity shows; a question that came while it did not waits
-     * until it does.
-     */
-    private fun openUpdateConfirmations() {
-        lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-                installer.confirmation.collect { question ->
-                    if (question != null) {
-                        installer.confirmation.value = null
-                        startActivity(question)
-                    }
-                }
-            }
-        }
     }
 
     companion object {

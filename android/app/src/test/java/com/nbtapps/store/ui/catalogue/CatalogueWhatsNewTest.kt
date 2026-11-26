@@ -12,8 +12,8 @@ import com.nbtapps.store.data.catalogue.CatalogueState
 import com.nbtapps.store.data.jobs.FakeConnector
 import com.nbtapps.store.data.jobs.JobRepository
 import com.nbtapps.store.data.packages.PackageStore
+import com.nbtapps.store.data.update.FakeSelfUpdate
 import com.nbtapps.store.data.update.RUNNING
-import com.nbtapps.store.data.update.idleUpdater
 import com.nbtapps.store.data.update.release
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import com.nbtapps.store.data.whatsnew.WhatsNewRepository
@@ -81,7 +81,7 @@ class CatalogueWhatsNewTest {
     private val catalogue = FetchedCatalogue(
         CatalogueIndex(schema = 1, source = CatalogueSourceInfo("test", "Test source"), serial = 1, app = thisRelease),
     )
-    private val updater by lazy { idleUpdater(folder.newFolder("update"), scope) }
+    private val updater = FakeSelfUpdate()
 
     private fun viewModel(toShow: Flow<VersionNotes?>, seen: () -> Unit) = mainDispatcherRule.track(
         CatalogueViewModel(catalogue, headUnits, jobs, updater, RUNNING, InMemoryPrereleaseRepository(), notesToShow = toShow, whatsNewSeen = seen),

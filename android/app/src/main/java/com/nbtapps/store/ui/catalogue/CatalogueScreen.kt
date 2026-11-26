@@ -323,7 +323,7 @@ internal fun appUpdateStatus(update: AppUpdateView): String? {
     }
 }
 
-/** Why the update waits, in the words of [com.nbtapps.store.data.update.AppUpdater]'s refusals. */
+/** Why the update waits, in the words of the refusals of the GitHub build's AppUpdater. */
 internal fun updateWaitText(wait: UpdateWait): String = when (wait) {
     UpdateWait.JOB -> "A job is running on a head unit. Update the app once it has finished."
     UpdateWait.TERMINAL -> "A terminal is open on a head unit. Close it, then update the app."

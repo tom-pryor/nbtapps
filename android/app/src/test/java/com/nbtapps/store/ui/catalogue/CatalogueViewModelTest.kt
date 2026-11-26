@@ -12,18 +12,11 @@ import com.nbtapps.store.data.catalogue.CatalogueState
 import com.nbtapps.store.data.jobs.FakeConnector
 import com.nbtapps.store.data.jobs.JobRepository
 import com.nbtapps.store.data.packages.PackageStore
-import com.nbtapps.store.data.update.APP_PACKAGE
-import com.nbtapps.store.data.update.ApkFacts
-import com.nbtapps.store.data.update.ApkSource
 import com.nbtapps.store.data.update.AppUpdateOffer
-import com.nbtapps.store.data.update.AppUpdater
-import com.nbtapps.store.data.update.FakeApkInstaller
-import com.nbtapps.store.data.update.RELEASE_CERT
+import com.nbtapps.store.data.update.FakeSelfUpdate
 import com.nbtapps.store.data.update.RUNNING
 import com.nbtapps.store.data.update.UpdateState
-import com.nbtapps.store.data.update.apkBytes
 import com.nbtapps.store.data.update.release
-import com.nbtapps.store.data.update.idleUpdater
 import com.nbtapps.store.model.CatalogueIndex
 import com.nbtapps.store.model.CataloguePackage
 import com.nbtapps.store.model.CatalogueSourceInfo
@@ -33,9 +26,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -103,7 +93,7 @@ class CatalogueViewModelTest {
     private val repository = FakeCatalogueRepository(CatalogueState(index = index))
     private val prereleases = InMemoryPrereleaseRepository()
     // Lazy so the ViewModel is created after the rule has installed the test Main dispatcher.
-    private val updater by lazy { idleUpdater(folder.newFolder("update"), scope) }
+    private val updater = FakeSelfUpdate()
     private val viewModel by lazy { mainDispatcherRule.track(CatalogueViewModel(repository, headUnits, jobs, updater, RUNNING, prereleases)) }
 
     private fun TestScope.collectUiState() {
@@ -205,19 +195,8 @@ class CatalogueViewModelTest {
     }
 
     @Test
-    fun `a newer release of the app in the catalogue is offered, and updating downloads it and hands it to Android`() = runTest {
-        val body = apkBytes("0.2.0")
-        val newer = release("0.2.0", 200, body)
-        val installer = FakeApkInstaller()
-        val updater = AppUpdater(
-            source = ApkSource(body),
-            installed = RUNNING,
-            dir = folder.newFolder("own-update"),
-            inspector = { ApkFacts(APP_PACKAGE, 200, RELEASE_CERT) },
-            installer = installer,
-            busy = { false },
-            scope = scope,
-        )
+    fun `a newer release of the app in the catalogue is offered, and updating starts the update, whose state the card follows`() = runTest {
+        val newer = release("0.2.0", 200)
         val offering = FakeCatalogueRepository(CatalogueState(index = index.copy(app = newer)))
         val viewModel = mainDispatcherRule.track(CatalogueViewModel(offering, headUnits, jobs, updater, RUNNING, prereleases))
         backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.uiState.collect {} }
@@ -229,14 +208,25 @@ class CatalogueViewModelTest {
         assertNull(card.waitsFor)
 
         viewModel.updateApp()
-        // The updater works on its own scope, in real time.
-        withContext(Dispatchers.Default) {
-            withTimeout(10_000) {
-                viewModel.uiState.first { it.appUpdate?.state == UpdateState.Installing }
-                installer.count.first { it == 1 }
-            }
-        }
-        assertEquals(body.toList(), installer.handed.single().toList())
+        assertEquals(listOf(newer), updater.started)
+        updater.state.value = UpdateState.Downloading(10, newer.size)
+        assertEquals(UpdateState.Downloading(10, newer.size), viewModel.uiState.value.appUpdate?.state)
+        updater.state.value = UpdateState.Installing
+        assertEquals(UpdateState.Installing, viewModel.uiState.value.appUpdate?.state)
+    }
+
+    @Test
+    fun `a build that does not update itself shows no card for a newer release, and updating starts nothing`() = runTest {
+        val newer = release("0.2.0", 200)
+        val offering = FakeCatalogueRepository(CatalogueState(index = index.copy(app = newer)))
+        val noUpdate = FakeSelfUpdate(offers = false)
+        val viewModel = mainDispatcherRule.track(CatalogueViewModel(offering, headUnits, jobs, noUpdate, RUNNING, prereleases))
+        backgroundScope.launch(mainDispatcherRule.testDispatcher) { viewModel.uiState.collect {} }
+
+        assertTrue(viewModel.uiState.value.loaded)
+        assertNull(viewModel.uiState.value.appUpdate)
+        viewModel.updateApp()
+        assertEquals(emptyList<Any>(), noUpdate.started)
     }
 
     @Test
@@ -270,6 +260,6 @@ class CatalogueViewModelTest {
 
         assertNull(viewModel.uiState.value.appUpdate)
         viewModel.updateApp()
-        assertEquals(UpdateState.Idle, updater.state.value)
+        assertEquals(emptyList<Any>(), updater.started)
     }
 }

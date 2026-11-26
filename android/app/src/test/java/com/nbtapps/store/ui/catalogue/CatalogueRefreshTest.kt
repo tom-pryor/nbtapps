@@ -12,8 +12,8 @@ import com.nbtapps.store.data.catalogue.CatalogueState
 import com.nbtapps.store.data.jobs.FakeConnector
 import com.nbtapps.store.data.jobs.JobRepository
 import com.nbtapps.store.data.jobs.Refusal
+import com.nbtapps.store.data.update.FakeSelfUpdate
 import com.nbtapps.store.data.update.RUNNING
-import com.nbtapps.store.data.update.idleUpdater
 import com.nbtapps.store.data.packages.PackageStore
 import com.nbtapps.store.model.CatalogueIndex
 import com.nbtapps.store.model.CataloguePackage
@@ -93,7 +93,7 @@ class CatalogueRefreshTest {
     }
     private val viewModel by lazy {
         mainDispatcherRule.track(
-            CatalogueViewModel(catalogue, headUnits, jobs, idleUpdater(folder.newFolder("update"), scope), RUNNING, InMemoryPrereleaseRepository()),
+            CatalogueViewModel(catalogue, headUnits, jobs, FakeSelfUpdate(), RUNNING, InMemoryPrereleaseRepository()),
         )
     }
 
