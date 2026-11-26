@@ -131,6 +131,59 @@ sys.exit(0 if ok else 1)
 PY
 }
 
+# Whether the app bundles A and B are two builds of the same commit, as tools/compare_apks.py says it of two APKs.
+# Exit 0: the same bytes. Exit 3: the same files with the same bytes but for R8's map of the obfuscated names, which
+# Play keeps to read crash reports with and which never goes to a phone: it has the same classes, each with the same
+# lines under it, and the same map id, and only its hash line and the order of some lines differ. R8 writes the lines of its Compose entries in an order
+# that changes from one build to the next, while the code it makes stays the same. Exit 1: anything else.
+compare_bundles() {
+    python3 -I - "$1" "$2" <<'PY'
+import sys, zipfile
+MAP = "BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map"
+
+def entries(path):
+    with zipfile.ZipFile(path) as bundle:
+        return {info.filename: bundle.read(info) for info in bundle.infolist()}
+
+def some(names):
+    names = sorted(names)
+    return ", ".join(names[:20]) + (f" and {len(names) - 20} more" if len(names) > 20 else "")
+
+# The map as a set of classes, each its line and the lines under it: an indented line (a member, or a note on one)
+# or a note that starts the line, as R8 writes one under a class. The lines before the first class are one more.
+def classes(text):
+    blocks = [[b""]]
+    for line in text.split(b"\n"):
+        if not line or line.startswith(b"# pg_map_hash:"):
+            continue
+        if line[:1] in (b" ", b"#"):
+            blocks[-1].append(line)
+        else:
+            blocks.append([line])
+    return sorted([block[0]] + sorted(block[1:]) for block in blocks)
+
+try:
+    with open(sys.argv[1], "rb") as a, open(sys.argv[2], "rb") as b:
+        if a.read() == b.read():
+            sys.exit(0)
+    a, b = entries(sys.argv[1]), entries(sys.argv[2])
+except (OSError, zipfile.BadZipFile) as e:
+    print(f"can't read a bundle: {e}")
+    sys.exit(1)
+if a.keys() != b.keys():
+    print("files in one only:", some(a.keys() ^ b.keys()))
+    sys.exit(1)
+differ = [name for name in a if a[name] != b[name]]
+if not differ:
+    print("the same files with the same bytes, put together differently (their order, or the ZIP's own fields)")
+    sys.exit(1)
+if differ != [MAP] or classes(a[MAP]) != classes(b[MAP]):
+    print("files that differ:", some(differ))
+    sys.exit(1)
+sys.exit(3)
+PY
+}
+
 # Fails unless BUNDLE, an app bundle (.aab), has no signature at all, as build_release.sh makes it. An app bundle
 # is signed as a JAR is, with jarsigner, which comes with the JDK.
 check_unsigned_bundle() {

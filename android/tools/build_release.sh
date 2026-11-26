@@ -17,9 +17,11 @@
 # version, unsigned, and with none of the permissions of the GitHub build's update of itself. That APK is not kept.
 #
 # The Android release workflow on GitHub runs this script for a release, so a build here of the same commit is
-# the same file, byte for byte: tools/compare_apks.py says so, and tools/sign.sh --compare requires it; the bundle
-# likewise, which tools/sign_play.sh --compare requires. The version is `appVersion` in app/build.gradle.kts. No
-# key is used: android/RELEASING.md says how a release is signed.
+# the same file, byte for byte: tools/compare_apks.py says so, and tools/sign.sh --compare requires it. The bundle
+# is the same too but for R8's map of the obfuscated names, which goes to Play only and whose lines R8 does not
+# always write in the same order: tools/sign_play.sh --compare requires that (compare_bundles in apk_checks.sh).
+# The version is `appVersion` in app/build.gradle.kts. No key is used: android/RELEASING.md says how a release is
+# signed.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 out="$here/release"
