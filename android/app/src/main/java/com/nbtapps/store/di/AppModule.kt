@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.datastore.dataStoreFile
+import com.nbtapps.store.AppBuild
 import com.nbtapps.store.data.ActivityForeground
 import com.nbtapps.store.data.AndroidPhoneBluetooth
 import com.nbtapps.store.data.AppForeground
@@ -253,6 +254,7 @@ abstract class AppModule {
         @Singleton
         fun provideSerialDiagnostics(installed: InstalledApp): SerialDiagnostics = SerialDiagnostics(
             about = "App ${installed.versionName}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}), ${Build.MODEL ?: "unknown phone"}",
+            build = AppBuild.NAME,
         )
 
         /** Every build has it. Who may use the link is settled over it, by `auth` with a pairing key. */

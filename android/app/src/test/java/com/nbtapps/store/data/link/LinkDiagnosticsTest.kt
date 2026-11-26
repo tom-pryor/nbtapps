@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.GITHUB_BUILD
+import com.nbtapps.store.PLAY_BUILD
 import java.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -88,6 +90,19 @@ class LinkDiagnosticsTest {
         assertTrue(empty, empty.contains("not read in this run"))
         assertTrue(empty, empty.contains("No tries in this run"))
         assertFalse(empty, empty.contains("Head unit:"))
+        assertFalse(empty, empty.contains("Build:"))
+    }
+
+    @Test
+    fun `the build is named on the line after the app's`() {
+        for (build in listOf(GITHUB_BUILD, PLAY_BUILD)) {
+            val lines = SerialDiagnostics(about = "App 0.7.0, Android 16 (API 36), Pixel 9", build = build).report("BMW 12345", null).lines()
+            assertEquals("App 0.7.0, Android 16 (API 36), Pixel 9", lines[1])
+            assertEquals("Build: $build", lines[2])
+            assertEquals("Head unit: BMW 12345", lines[3])
+        }
+        assertEquals("Build: github", SerialDiagnostics(build = GITHUB_BUILD).report(null, null).lines()[1])
+        assertEquals("Build: play", SerialDiagnostics(build = PLAY_BUILD).report(null, null).lines()[1])
     }
 
     @Test

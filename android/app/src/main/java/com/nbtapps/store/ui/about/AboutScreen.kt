@@ -74,7 +74,7 @@ private fun AboutContent(uiState: AboutUiState?, onBack: () -> Unit, onOpen: (Ab
         ) {
             if (uiState == null) return@Column
             RowGroup("About NBTApps", aboutRows(uiState), onOpen)
-            RowGroup("More", moreRows, onOpen, Modifier.padding(top = 16.dp))
+            RowGroup("More", moreRows(), onOpen, Modifier.padding(top = 16.dp))
         }
     }
 }

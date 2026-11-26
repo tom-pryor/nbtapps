@@ -168,6 +168,8 @@ data class LinkTry(
 class SerialDiagnostics(
     /** The app's version, Android's and the phone's model, in one line, as [report] begins with them. */
     private val about: String = "",
+    /** Which build of the app this is ([com.nbtapps.store.AppBuild.NAME]), on the line after [about]. */
+    private val build: String = "",
     /** Enough for the knocks of the app's own wait after an agent's restart, which come to several lines each. */
     private val capacity: Int = 200,
     private val wallClock: () -> Long = System::currentTimeMillis,
@@ -195,15 +197,16 @@ class SerialDiagnostics(
     fun tries(): List<LinkTry> = synchronized(kept) { kept.toList() }
 
     /**
-     * Plain text for the user to copy: the app's version, Android's and the phone's model, the head unit's saved
-     * [headUnitName], every try kept, and, where the app had a link to that head unit in this run, the agent's
-     * `serial` object from its last `info.get` ([agentSerial]) as it came. No Bluetooth address is in it: any that
+     * Plain text for the user to copy: the app's version, Android's and the phone's model, the build, the head
+     * unit's saved [headUnitName], every try kept, and, where the app had a link to that head unit in this run, the
+     * agent's `serial` object from its last `info.get` ([agentSerial]) as it came. No Bluetooth address is in it: any that
      * an exception's message or anything else brought is taken out.
      */
     fun report(headUnitName: String?, agentSerial: JsonObject?): String = withoutAddresses(
         buildString {
             appendLine("NBTApps Bluetooth diagnostics")
             if (about.isNotEmpty()) appendLine(about)
+            if (build.isNotEmpty()) appendLine("Build: $build")
             headUnitName?.let { appendLine("Head unit: $it") }
             appendLine(
                 if (agentSerial != null) "The agent's Bluetooth serial status, from its last info.get: $agentSerial"

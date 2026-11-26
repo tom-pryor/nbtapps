@@ -4,6 +4,8 @@ package com.nbtapps.store.ui.about
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.AppBuild
+import com.nbtapps.store.PLAY_BUILD
 import com.nbtapps.store.data.update.InstalledApp
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import com.nbtapps.store.data.whatsnew.WhatsNewRepository
@@ -53,10 +55,17 @@ internal fun aboutRows(state: AboutUiState): List<AboutRow> = listOf(
         ?: AboutRow("What's new", "The changelog on GitHub", AboutTarget.WebPage(CHANGELOG_URL)),
 )
 
-/** The rows under "More": the licences and the app's source. */
-internal val moreRows: List<AboutRow> = listOf(
+/**
+ * The rows under "More" in the build [build] ([AppBuild.NAME]): the licences and the app's source. The GitHub build's
+ * releases are on GitHub; the Play build's are not, as Play updates it, so there GitHub is for the source and issues.
+ */
+internal fun moreRows(build: String = AppBuild.NAME): List<AboutRow> = listOf(
     AboutRow("Open-source licences", "The code this app includes", AboutTarget.Licences),
-    AboutRow("NBTApps on GitHub", "Source, issues and releases", AboutTarget.WebPage(GITHUB_URL)),
+    AboutRow(
+        "NBTApps on GitHub",
+        if (build == PLAY_BUILD) "Source and issues" else "Source, issues and releases",
+        AboutTarget.WebPage(GITHUB_URL),
+    ),
 )
 
 /** The About page, and the page of what is new in the version that runs, which is opened from it. */

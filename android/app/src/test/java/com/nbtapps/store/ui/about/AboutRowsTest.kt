@@ -2,7 +2,9 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.about
 
+import com.nbtapps.store.GITHUB_BUILD
 import com.nbtapps.store.MainDispatcherRule
+import com.nbtapps.store.PLAY_BUILD
 import com.nbtapps.store.data.update.RUNNING
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import com.nbtapps.store.ui.catalogue.longReleaseDate
@@ -59,7 +61,18 @@ class AboutRowsTest {
                 AboutRow("Open-source licences", "The code this app includes", AboutTarget.Licences),
                 AboutRow("NBTApps on GitHub", "Source, issues and releases", AboutTarget.WebPage("https://github.com/tom-pryor/nbtapps")),
             ),
-            moreRows,
+            moreRows(GITHUB_BUILD),
+        )
+    }
+
+    @Test
+    fun `in the Play build the page on GitHub is for the source and issues, as its releases are not there`() {
+        assertEquals(
+            listOf(
+                AboutRow("Open-source licences", "The code this app includes", AboutTarget.Licences),
+                AboutRow("NBTApps on GitHub", "Source and issues", AboutTarget.WebPage("https://github.com/tom-pryor/nbtapps")),
+            ),
+            moreRows(PLAY_BUILD),
         )
     }
 
