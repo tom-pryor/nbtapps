@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
+import com.android.build.api.dsl.ApplicationBuildType
+import com.android.build.api.variant.HostTestBuilder
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
@@ -27,16 +29,24 @@ val appVersionCode = appVersion.split('.').map { it.toIntOrNull() }.let { parts 
     parts[0]!! * 10000 + parts[1]!! * 100 + parts[2]!!
 }
 
-// `-Ptrial` makes the release build one that can go onto a phone on this machine's USB, for a trial on a car:
-// signed with this machine's debug key, and not minified. Its code and its bindings are the release build's. The
-// version's name ends in "-trial", so that it is not taken for a release; it is not one, and is not for handing
-// on. A phone that has it cannot take a release as an update, because the two are signed with different keys: the
-// trial is uninstalled first.
+// `-Ptrial` makes the release build, or the Play build, one that can go onto a phone on this machine's USB, for a
+// trial: signed with this machine's debug key, and not minified. Its code and its bindings are those of the build
+// it is a trial of. The version's name ends in "-trial", so that it is not taken for a release; it is not one, and
+// is not for handing on. A phone that has it cannot take a release as an update, because the two are signed with
+// different keys: the trial is uninstalled first.
 //   ./gradlew :app:installRelease -Ptrial
+//   ./gradlew :app:installPlay -Ptrial
 val trial = providers.gradleProperty("trial").isPresent
 
 // The release build is never signed here: it is the same unsigned APK wherever it is built, and tools/sign.sh
 // signs it with the release key, which no build sees. android/RELEASING.md says how a release goes out.
+//
+// Two builds go to users from the same sources, with the same application id and version:
+//   release   the GitHub build, an APK: it updates itself from the release the official catalogue names
+//             (src/github/, which the debug build has too)
+//   play      the Google Play build, an app bundle: Play updates it, so it has no update of its own, no permission
+//             to install apps and no card that offers an update (src/play/). Otherwise it is the release build;
+//             tools/build_release.sh builds the bundle unsigned and tools/sign_play.sh signs it with the upload key
 
 android {
     namespace = "com.nbtapps.store"
@@ -51,7 +61,8 @@ android {
     }
 
     buildTypes {
-        release {
+        /** What the release build and the Play build have alike. */
+        fun ApplicationBuildType.shipped() {
             isMinifyEnabled = !trial
             // No META-INF/version-control-info.textproto with the commit: AGP writes it from a plain git checkout
             // only, not from a worktree or an unpacked source, so the same sources would make two different APKs.
@@ -61,11 +72,25 @@ android {
                 signingConfig = signingConfigs.getByName("debug")
                 versionNameSuffix = "-trial"
             }
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
-            )
+            // Set, not added to: initWith has given the Play build the release build's files already.
+            setProguardFiles(listOf(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"))
         }
+        release {
+            shipped()
+        }
+        create("play") {
+            initWith(getByName("release"))
+            shipped()
+        }
+    }
+
+    // The update of the app by itself is the GitHub build's (src/github/), in the debug build too, which is tested
+    // against it. The Play build has src/play/ in its place, and the release build's own sources (src/release/:
+    // the official catalogue, Bluetooth serial only, no bench tools), which it shares.
+    sourceSets {
+        getByName("debug").kotlin.directories += "src/github/java"
+        getByName("release").kotlin.directories += "src/github/java"
+        getByName("play").kotlin.directories += "src/release/java"
     }
 
     compileOptions {
@@ -272,7 +297,7 @@ object LicenceList {
         return paragraphs
     }
 
-    /** Every module of the graph under [root], as group:name, sorted: what the release build ships. */
+    /** Every module of the graph under [root], as group:name, sorted: what a build ships. */
     fun modules(root: ResolvedComponentResult): List<String> {
         val seen = mutableSetOf<ResolvedComponentResult>()
         val next = ArrayDeque(listOf(root))
@@ -342,10 +367,10 @@ abstract class LicenceTexts : DefaultTask() {
 }
 
 /**
- * Checks the list against the release build's runtime classpath: every module on it is covered by exactly one
- * project of the list, each covers line of a project covers a module, each includes line names a file or folder of
- * the app's module, each project covers or includes something and names one licence the list gives, each licence
- * has a project, and no licence id or project name is given twice. A covers line is a group, which covers every
+ * Checks the list against the runtime classpaths of the release and Play builds, the builds that go to users: every
+ * module on either is covered by exactly one project of the list, each covers line of a project covers a module,
+ * each includes line names a file or folder of the app's module, each project covers or includes something and
+ * names one licence the list gives, each licence has a project, and no licence id or project name is given twice. A covers line is a group, which covers every
  * module of that group, or group:name, which covers that one module. An includes line is a path from the module's
  * folder, android/app/, to a file or to a folder with a file in it, outside build/.
  */
@@ -354,7 +379,7 @@ abstract class LicenceCheck : DefaultTask() {
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val list: RegularFileProperty
 
-    /** Every module of the release build's runtime classpath, as group:name. */
+    /** Every module of the release and Play builds' runtime classpaths, as group:name. */
     @get:Input
     abstract val modules: ListProperty<String>
 
@@ -411,9 +436,9 @@ abstract class LicenceCheck : DefaultTask() {
         coveredBy.filterValues { it.size > 1 }.forEach { (module, names) -> problems += "$module is covered by more than one project: ${names.joinToString(", ")}" }
         projects.forEach { project ->
             project.values("covers").filter { line -> modules.none { covers(line, it) } }
-                .forEach { problems += "The project ${project.name} covers $it, which is not on the release build's runtime classpath" }
+                .forEach { problems += "The project ${project.name} covers $it, which is not on the runtime classpath of the release or Play build" }
         }
-        if (problems.isNotEmpty()) throw GradleException("licences.txt does not fit the release build:\n  " + problems.joinToString("\n  "))
+        if (problems.isNotEmpty()) throw GradleException("licences.txt does not fit the release and Play builds:\n  " + problems.joinToString("\n  "))
         report.get().asFile.writeText(coveredBy.entries.joinToString("") { (module, names) -> "$module ${names.single()}\n" })
     }
 }
@@ -430,7 +455,7 @@ val licenceTexts = tasks.register<LicenceTexts>("licenceTexts") {
 
 val checkLicences = tasks.register<LicenceCheck>("checkLicences") {
     group = "verification"
-    description = "Checks that src/main/assets/licences/licences.txt covers each module of the release build exactly once, " +
+    description = "Checks that src/main/assets/licences/licences.txt covers each module of the release and Play builds exactly once, " +
         "and that the files it includes are there."
     list = licenceList
     moduleDir = layout.projectDirectory
@@ -441,12 +466,22 @@ val checkLicences = tasks.register<LicenceCheck>("checkLicences") {
 tasks.named("check") { dependsOn(checkLicences) }
 
 androidComponents {
+    // The unit tests run against the debug build, where src/github/ is, and against the Play build for src/play/
+    // (src/testPlay/ holds the tests of what only it has). The release build has none: its sources are the debug
+    // build's but for src/release/, which the Play build has too.
+    beforeVariants(selector().withBuildType("play")) { variant ->
+        variant.hostTests[HostTestBuilder.UNIT_TEST_TYPE]?.enable = true
+    }
     onVariants { variant ->
         variant.sources.resources?.addGeneratedSourceDirectory(jschLicence, LibraryLicence::output)
         variant.sources.assets?.addGeneratedSourceDirectory(licenceTexts, LicenceTexts::output)
     }
-    onVariants(selector().withBuildType("release")) { variant ->
-        val graph = variant.runtimeConfiguration.incoming.resolutionResult.rootComponent
-        checkLicences.configure { modules.set(graph.map(LicenceList::modules)) }
+    // The two builds ship the same libraries today; a library that only one of them had would be checked too.
+    val shipped = objects.listProperty<String>()
+    onVariants { variant ->
+        if (variant.buildType == "release" || variant.buildType == "play") {
+            shipped.addAll(variant.runtimeConfiguration.incoming.resolutionResult.rootComponent.map(LicenceList::modules))
+        }
     }
+    checkLicences.configure { modules.set(shipped.map { it.distinct().sorted() }) }
 }
