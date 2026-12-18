@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -56,14 +57,14 @@ fun SshScreen(
             TopAppBar(
                 title = {
                     Column {
-                        Text("SSH", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.ssh), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         uiState.name?.let {
                             Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
             )
         },
@@ -76,7 +77,7 @@ fun SshScreen(
             ) {
                 when (val content = uiState.content) {
                     SshPageContent.Loading -> CircularProgressIndicator()
-                    SshPageContent.NotFound -> Text("Head unit not found.")
+                    SshPageContent.NotFound -> Text(stringResource(R.string.head_unit_not_found))
                     SshPageContent.Install -> PageCard { SshInstallRow(onInstall = { onOpenPackage(SshTunnel.PACKAGE) }) }
                     SshPageContent.CantRun -> PageCard {
                         ListItem(headlineContent = { Text(SSH_ACCESS) }, supportingContent = { Text(SSH_CANT_RUN) })
@@ -124,6 +125,6 @@ private fun ApartBanner(connecting: Boolean, onConnect: () -> Unit) {
             onClick = onConnect,
             enabled = !connecting,
             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
-        ) { Text("Connect") }
+        ) { Text(stringResource(R.string.connect)) }
     }
 }

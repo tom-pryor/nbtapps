@@ -25,6 +25,7 @@ class NbtApplication : Application() {
     lateinit var catalogueKeeper: CatalogueKeeper
 
     override fun onCreate() {
+        AppStrings.initialize(this)
         super.onCreate()
         // The version a package's requires.app is held against, before anything reads it.
         AppVersion.current = AppVersion.of(installed.versionName)

@@ -33,11 +33,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /**
  * One page of the set-up: a header, the page's own content, which scrolls, and its buttons at the bottom, which do
@@ -63,21 +65,21 @@ internal fun SetupFrame(
                 ) {
                     if (onBack != null) {
                         IconButton(onClick = onBack) {
-                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                         }
                     } else {
                         Spacer(Modifier.size(48.dp))
                     }
                     if (number != null) {
                         Text(
-                            "Step $number of $count",
+                            appString(R.string.step_number, number, count),
                             Modifier.padding(start = 4.dp),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                     Spacer(Modifier.weight(1f))
-                    if (onSkip != null) TextButton(onClick = onSkip) { Text("Skip") }
+                    if (onSkip != null) TextButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
                 }
                 if (number != null) StepBar(number, count, Modifier.padding(horizontal = 24.dp))
             }
@@ -106,7 +108,7 @@ private fun StepBar(number: Int, count: Int, modifier: Modifier = Modifier) {
     Row(
         modifier
             .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = "Step $number of $count" },
+            .semantics(mergeDescendants = true) { contentDescription = appString(R.string.step_number, number, count) },
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         repeat(count) { index ->

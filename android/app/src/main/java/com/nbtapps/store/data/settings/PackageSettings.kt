@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.settings
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.link.AgentClient
 import com.nbtapps.store.data.packages.ManifestParser
 import com.nbtapps.store.model.SettingEntry
@@ -10,6 +12,7 @@ import com.nbtapps.store.model.SettingOption
 import com.nbtapps.store.model.SettingState
 import com.nbtapps.store.model.SettingType
 import com.nbtapps.store.model.SettingValue
+import com.nbtapps.store.quantityText
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -91,27 +94,27 @@ object SettingRules {
     /** What the user reads for [reason], one of these, about [option]; [input] is what they gave, where it is known. */
     fun explain(option: SettingOption, reason: String, input: String? = null): String = when (reason) {
         WRONG_TYPE -> when (option.type) {
-            SettingType.BOOL -> "It isn't on or off"
-            SettingType.INT -> "Enter a whole number"
-            SettingType.TEXT -> "Enter some text"
-            SettingType.SELECT -> "Pick one of the choices"
-            SettingType.UNKNOWN -> "The head unit doesn't take this value"
+            SettingType.BOOL -> appString(R.string.it_isnt_on_or_off)
+            SettingType.INT -> appString(R.string.enter_a_whole_number)
+            SettingType.TEXT -> appString(R.string.enter_some_text)
+            SettingType.SELECT -> appString(R.string.pick_one_of_the_choices)
+            SettingType.UNKNOWN -> appString(R.string.the_head_unit_doesnt_take_this_value)
         }
-        OUT_OF_RANGE -> "Use a number from ${option.min} to ${option.max}"
+        OUT_OF_RANGE -> appString(R.string.use_a_number_from_to, option.min, option.max)
         TOO_LONG -> if (option.anyCharacters || option.unknownCharacters) {
-            "Too long: at most ${option.maxLength} bytes, and a letter such as é takes two"
+            quantityText(R.plurals.too_long_at_most_bytes_and_a_letter, option.maxLength, option.maxLength)
         } else {
-            "Too long: at most ${option.maxLength} characters"
+            quantityText(R.plurals.too_long_at_most_characters, option.maxLength, option.maxLength)
         }
         BAD_CHARACTERS -> when {
-            input?.isEmpty() == true -> "Enter some text"
-            option.unknownCharacters -> "Some of these characters aren't allowed"
-            option.anyCharacters -> "No space at the start or the end, and no control characters"
-            else -> "Only letters A to Z, digits and . _ : / @ + , - are allowed"
+            input?.isEmpty() == true -> appString(R.string.enter_some_text)
+            option.unknownCharacters -> appString(R.string.some_of_these_characters_arent_allowed)
+            option.anyCharacters -> appString(R.string.no_space_at_the_start_or_the_end)
+            else -> appString(R.string.only_letters_a_to_z_digits_and_are)
         }
-        NOT_A_CHOICE -> "Not one of the choices"
-        UNKNOWN_KEY -> "The head unit doesn't know this setting"
-        else -> "The head unit doesn't take this value"
+        NOT_A_CHOICE -> appString(R.string.not_one_of_the_choices)
+        UNKNOWN_KEY -> appString(R.string.the_head_unit_doesnt_know_this_setting)
+        else -> appString(R.string.the_head_unit_doesnt_take_this_value)
     }
 
     /**
@@ -121,9 +124,9 @@ object SettingRules {
      */
     fun refusal(option: SettingOption, reason: String, input: String? = null): String =
         if (reason in REASONS) {
-            "The head unit refused this: " + explain(option, reason, input).replaceFirstChar { it.lowercase() } + "."
+            appString(R.string.setting_rejected, explain(option, reason, input).replaceFirstChar { it.lowercase() })
         } else {
-            "The head unit refused this value ($reason)."
+            appString(R.string.setting_unknown_error, reason)
         }
 
     /** [value] as an input of [check]: the opposite of what [check] makes of one. */
@@ -382,27 +385,27 @@ sealed interface SettingsFailure {
 
     /** There is no link to the head unit. */
     data object NotConnected : SettingsFailure {
-        override val message = "Not connected to the head unit"
+        override val message: String get() = appString(R.string.not_connected_to_the_head_unit)
     }
 
     /** The agent has no settings: one from before them, or a link whose frame is too small for them. */
     data object TooOld : SettingsFailure {
-        override val message = "This head unit's agent can't change settings. Update the agent first."
+        override val message: String get() = appString(R.string.settings_unsupported)
     }
 
     /** A job runs on the head unit: while it does, nothing is changed, and while an install step runs nothing is read. */
     data object Busy : SettingsFailure {
-        override val message = "An install is running on the head unit. Settings can be read and saved when it has finished."
+        override val message: String get() = appString(R.string.settings_busy)
     }
 
     /** The package is not installed on the head unit any more, or names no settings. */
     data object NotFound : SettingsFailure {
-        override val message = "The head unit no longer has this package, or the package has no settings."
+        override val message: String get() = appString(R.string.settings_missing)
     }
 
     /** The agent would not take some of the values: [faults] says which and why. Nothing of that request was written. */
     data class Invalid(val faults: List<SettingFault>) : SettingsFailure {
-        override val message = if (faults.size == 1) "The head unit refused 1 change" else "The head unit refused ${faults.size} changes"
+        override val message: String get() = quantityText(R.plurals.refused_changes, faults.size, faults.size)
     }
 
     /** The link ended, or failed, before the answer came. */

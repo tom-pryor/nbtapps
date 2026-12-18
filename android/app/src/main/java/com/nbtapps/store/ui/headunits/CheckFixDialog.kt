@@ -17,8 +17,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AgentRefusal
 import com.nbtapps.store.data.jobs.AutostartSetup
 import com.nbtapps.store.data.jobs.AutostartStep
@@ -28,6 +31,7 @@ import com.nbtapps.store.model.CheckFixResult
 import com.nbtapps.store.model.CheckMove
 import com.nbtapps.store.model.CheckState
 import com.nbtapps.store.model.RestartKind
+import com.nbtapps.store.quantityText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,7 +134,7 @@ class CheckFixFlow(private val jobs: JobRepository, private val scope: Coroutine
                 val next = when {
                     failure == null -> CheckFixStep.Fixed(shown.check, result.getOrThrow())
                     failure is AgentRefusal && failure.code == "stale" -> read(shown.check.id, shown.check.title, changed = true)
-                    else -> CheckFixStep.Failed(shown.check.id, shown.check.title, failure.message ?: "The head unit didn't answer")
+                    else -> CheckFixStep.Failed(shown.check.id, shown.check.title, failure.message ?: appString(R.string.no_answer))
                 }
                 publish(mine, next)
             }
@@ -157,7 +161,7 @@ class CheckFixFlow(private val jobs: JobRepository, private val scope: Coroutine
     }
 
     private suspend fun read(id: String, title: String, changed: Boolean): CheckFixStep {
-        val check = jobs.runCheck(id).getOrElse { return CheckFixStep.Failed(id, title, it.message ?: "The head unit didn't answer") }
+        val check = jobs.runCheck(id).getOrElse { return CheckFixStep.Failed(id, title, it.message ?: appString(R.string.no_answer)) }
         return when {
             !check.problem -> CheckFixStep.Clear(id, title)
             check.fix == null -> CheckFixStep.Failed(id, check.title, check.detail)
@@ -178,52 +182,50 @@ class CheckFixFlow(private val jobs: JobRepository, private val scope: Coroutine
  * all: on the catalogue's banner and on the pairing screens, each with a way to the head unit's page.
  */
 fun checksLine(count: Int, name: String): String =
-    if (count == 1) "1 thing on $name needs a look." else "$count things on $name need a look."
+    quantityText(R.plurals.items_to_check, count, count, name)
 
 /** [text], from [checksLine], with the way to the head unit's page: [onOpen]. */
 @Composable
 fun ChecksLine(text: String, onOpen: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(text, Modifier.weight(1f), color = MaterialTheme.colorScheme.tertiary)
-        TextButton(onClick = onOpen) { Text("Show") }
+        TextButton(onClick = onOpen) { Text(stringResource(R.string.show)) }
     }
 }
 
 /** What the dialog says when the files changed since the last list. */
-internal const val CHECK_FILES_CHANGED = "The files on the head unit changed since they were listed. This is the list as it is now."
+internal val CHECK_FILES_CHANGED: String get() = appString(R.string.check_files_changed)
 
 /** What it says of the restart where the fix needs one: the set-up's card and the agent's card offer it. */
-internal const val CHECK_FIX_RESTART = "iDrive has to restart afterwards. That restarts the whole head unit, and the app loses its link."
+internal val CHECK_FIX_RESTART: String get() = appString(R.string.check_restart_required)
 
 /** What the fix of [check] did, as [result] says, in a line or two. */
 internal fun checkFixSummary(check: Check, result: CheckFixResult): String {
     val listed = check.count > 0 || check.moves.isNotEmpty()
     val moved = when (result.moved.size) {
         0 -> null
-        1 -> "1 folder was moved aside."
-        else -> "${result.moved.size} folders were moved aside."
+        else -> quantityText(R.plurals.moved_folder_count, result.moved.size, result.moved.size)
     }
     val removed = when {
         check.count == 0 -> null
-        result.removed == 1 -> "1 path was removed."
-        else -> "${result.removed} paths were removed."
+        else -> quantityText(R.plurals.removed_path_count, result.removed, result.removed)
     }
-    val done = listOfNotNull(moved, removed).joinToString(" ").ifEmpty { if (listed) "Nothing was changed." else "Done." }
-    val still = if (result.state == CheckState.PROBLEM) " Something is still there: the head unit's page shows what." else ""
+    val done = listOfNotNull(moved, removed).joinToString(" ").ifEmpty { if (listed) appString(R.string.nothing_was_changed) else appString(R.string.done_sentence) }
+    val still = if (result.state == CheckState.PROBLEM) appString(R.string.remaining_files_suffix) else ""
     return done + still
 }
 
 /** The programs a fix stopped first, in a line; null where it stopped none. */
 internal fun checkFixStopped(result: CheckFixResult): String? =
-    result.stopped.takeIf { it.isNotEmpty() }?.let { "Stopped first: ${it.joinToString(", ")}." }
+    result.stopped.takeIf { it.isNotEmpty() }?.let { appString(R.string.stopped_first, it.joinToString(", ")) }
 
 /** The heading over the folders a fix moves aside, which it keeps. */
 internal fun movesHeading(count: Int): String =
-    if (count == 1) "This folder is moved aside, not removed, and kept where it goes:" else "These $count folders are moved aside, not removed, and kept where they go:"
+    quantityText(R.plurals.folders_to_keep, count, count)
 
 /** The heading over the paths a fix removes. */
 internal fun removesHeading(count: Int): String =
-    if (count == 1) "This is removed from the head unit:" else "These $count are removed from the head unit:"
+    quantityText(R.plurals.items_to_remove, count, count)
 
 /**
  * The confirmation of a check's fix at [step]: the fix's detail, every path it removes, and that iDrive has to
@@ -254,26 +256,26 @@ fun CheckFixDialog(step: CheckFixStep, onConfirm: () -> Unit, onRetry: () -> Uni
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 when (step) {
-                    is CheckFixStep.Reading -> Working("Reading what is on the head unit…")
+                    is CheckFixStep.Reading -> Working(appString(R.string.reading_what_is_on_the_head_unit))
                     is CheckFixStep.Confirm -> Confirmation(step)
-                    is CheckFixStep.Fixing -> Working("Working…")
+                    is CheckFixStep.Fixing -> Working(appString(R.string.working))
                     is CheckFixStep.Fixed -> Outcome(step)
-                    is CheckFixStep.Clear -> Text("Nothing is in the way any more.")
+                    is CheckFixStep.Clear -> Text(stringResource(R.string.nothing_is_in_the_way_any_more))
                     is CheckFixStep.Failed -> Text(step.reason, color = MaterialTheme.colorScheme.error)
                 }
             }
         },
         confirmButton = {
             when (step) {
-                is CheckFixStep.Confirm -> TextButton(onClick = onConfirm) { Text(step.check.fix?.label ?: "Remove") }
-                is CheckFixStep.Failed -> TextButton(onClick = onRetry) { Text("Try again") }
+                is CheckFixStep.Confirm -> TextButton(onClick = onConfirm) { Text(step.check.fix?.label ?: stringResource(R.string.remove)) }
+                is CheckFixStep.Failed -> TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
                 is CheckFixStep.Reading, is CheckFixStep.Fixing -> Unit
-                else -> TextButton(onClick = onClose) { Text("Close") }
+                else -> TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
             }
         },
         dismissButton = {
             when (step) {
-                is CheckFixStep.Confirm, is CheckFixStep.Reading, is CheckFixStep.Failed -> TextButton(onClick = onClose) { Text("Cancel") }
+                is CheckFixStep.Confirm, is CheckFixStep.Reading, is CheckFixStep.Failed -> TextButton(onClick = onClose) { Text(stringResource(R.string.cancel)) }
                 else -> Unit
             }
         },
@@ -303,17 +305,17 @@ private fun Outcome(step: CheckFixStep.Fixed) {
     val result = step.result
     Text(checkFixSummary(step.check, result))
     if (result.moved.isNotEmpty()) {
-        Text("Moved aside:", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.moved_aside), style = MaterialTheme.typography.titleSmall)
         Moves(result.moved)
     }
     if (result.left.isNotEmpty()) {
-        Text("Left on the head unit:", style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.left_on_the_head_unit), style = MaterialTheme.typography.titleSmall)
         Paths(result.left)
-        if (result.leftMore > 0) Text("and ${result.leftMore} more.")
+        if (result.leftMore > 0) Text(stringResource(R.string.and_more, result.leftMore))
     }
     checkFixStopped(result)?.let { Text(it) }
     if (result.restart != RestartKind.NONE) {
-        Text("iDrive has to restart to finish. Restart iDrive is on the head unit's page.", color = MaterialTheme.colorScheme.tertiary)
+        Text(stringResource(R.string.restart_from_details), color = MaterialTheme.colorScheme.tertiary)
     }
 }
 
@@ -324,7 +326,7 @@ internal fun Moves(moves: List<CheckMove>) {
         moves.forEach { move ->
             Column {
                 Text(move.from, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
-                Text("to ${move.to}", style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
+                Text(stringResource(R.string.to, move.to), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
             }
         }
     }

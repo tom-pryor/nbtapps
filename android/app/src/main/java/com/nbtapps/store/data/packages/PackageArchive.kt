@@ -2,12 +2,15 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.packages
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.crypto.Ed25519
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.crypto.newSha256
 import com.nbtapps.store.data.json.Utf8
 import com.nbtapps.store.model.PackageManifest
 import com.nbtapps.store.model.PackageVersion
+import com.nbtapps.store.quantityText
 import java.io.ByteArrayOutputStream
 import java.io.EOFException
 import java.io.File
@@ -61,14 +64,14 @@ class VerifiedPackage(
      */
     fun requireMatches(packageId: String, version: PackageVersion) {
         if (size != version.size || sha256 != version.sha256) {
-            throw PackageFormatException("The package isn't the file the catalogue lists")
+            throw PackageFormatException(appString(R.string.archive_mismatch))
         }
         if (manifestSha256 != version.manifestSha256) {
-            throw PackageFormatException("The package's manifest isn't the one the catalogue lists")
+            throw PackageFormatException(appString(R.string.manifest_mismatch))
         }
         if (manifest.id != packageId || manifest.version != version.version) {
             throw PackageFormatException(
-                "The package says it is ${manifest.id} ${manifest.version}, not $packageId ${version.version}",
+                appString(R.string.package_identity_mismatch, manifest.id, manifest.version, packageId, version.version),
             )
         }
     }
@@ -142,11 +145,11 @@ object PackageArchive {
     ): VerifiedPackage = RandomAccessFile(file, "r").use { archive ->
         // 1. The container. With no archive comment the end record is exactly the last 22 bytes.
         val length = archive.length()
-        if (length < END_RECORD_BYTES) fail("The file is too short to be a package")
+        if (length < END_RECORD_BYTES) fail(appString(R.string.archive_too_short))
         val end = ByteArray(END_RECORD_BYTES)
         archive.seek(length - END_RECORD_BYTES)
         archive.readFully(end)
-        if (u32(end, 0) != END_RECORD_SIGNATURE) fail("The file isn't a package, or it is cut short")
+        if (u32(end, 0) != END_RECORD_SIGNATURE) fail(appString(R.string.archive_incomplete))
         val disk = u16(end, 4)
         val directoryDisk = u16(end, 6)
         val entriesOnDisk = u16(end, 8)
@@ -155,35 +158,35 @@ object PackageArchive {
         val directoryOffset = u32(end, 16)
         val commentBytes = u16(end, 20)
         if (entryCount == ZIP64_U16 || directoryBytes == ZIP64_U32 || directoryOffset == ZIP64_U32) {
-            fail("The package uses zip64, which isn't allowed")
+            fail(appString(R.string.archive_zip64))
         }
         if (disk != 0 || directoryDisk != 0 || entriesOnDisk != entryCount || commentBytes != 0) {
-            fail("The package's archive layout isn't allowed")
+            fail(appString(R.string.archive_layout))
         }
-        if (directoryOffset + directoryBytes != length - END_RECORD_BYTES) fail("The package's file list is damaged")
+        if (directoryOffset + directoryBytes != length - END_RECORD_BYTES) fail(appString(R.string.archive_directory_damaged))
 
         val entries = readDirectory(archive, directoryOffset, directoryBytes, entryCount)
         val read = readEntries(archive, entries, directoryOffset, length)
 
         // 2. The manifest is the first entry.
-        if (entries.isEmpty() || entries[0].name != MANIFEST_NAME) fail("The package doesn't start with its manifest")
+        if (entries.isEmpty() || entries[0].name != MANIFEST_NAME) fail(appString(R.string.manifest_not_first))
         if (entries[0].size > ManifestParser.MAX_MANIFEST_BYTES) {
-            fail("The package's manifest is too large", PackageFormatException.BAD_MANIFEST)
+            fail(appString(R.string.manifest_too_large), PackageFormatException.BAD_MANIFEST)
         }
         val manifestBytes = requireNotNull(read.manifest)
 
         // 3. The signature is the second, and is checked before the manifest is parsed. A detached one is checked
         //    in its place, and manifest.sig is then not read; where it is present, it is still the second entry.
         val hasSignature = entries.size >= 2 && entries[1].name == SIGNATURE_NAME
-        if (!hasSignature && entries.any { it.name == SIGNATURE_NAME }) fail("The package's signature isn't where it belongs")
+        if (!hasSignature && entries.any { it.name == SIGNATURE_NAME }) fail(appString(R.string.signature_position))
         val signature = when {
             detachedSignature != null -> detachedSignature.takeIf { it.size == Ed25519.SIGNATURE_BYTES }
-                ?: fail("The catalogue's signature for the package isn't 64 bytes long", PackageFormatException.BAD_SIGNATURE)
-            !hasSignature -> fail("The package isn't signed", PackageFormatException.BAD_SIGNATURE)
-            else -> read.signature ?: fail("The package's signature isn't 64 bytes long", PackageFormatException.BAD_SIGNATURE)
+                ?: fail(quantityText(R.plurals.catalogue_signature_length, 64, 64), PackageFormatException.BAD_SIGNATURE)
+            !hasSignature -> fail(appString(R.string.archive_unsigned), PackageFormatException.BAD_SIGNATURE)
+            else -> read.signature ?: fail(quantityText(R.plurals.signature_length, 64, 64), PackageFormatException.BAD_SIGNATURE)
         }
         val key = trustedKeys.firstOrNull { Ed25519.verify(it, manifestBytes, signature) }
-            ?: fail("The package isn't signed by a key this app trusts", PackageFormatException.BAD_SIGNATURE)
+            ?: fail(appString(R.string.signature_untrusted), PackageFormatException.BAD_SIGNATURE)
 
         // 4. The manifest.
         val manifest = ManifestParser.parse(manifestBytes)
@@ -191,15 +194,15 @@ object PackageArchive {
         // 5. The files are exactly the ones the manifest lists.
         val files = entries.drop(if (hasSignature) 2 else 1).filter { !it.isFolder }.associateBy { it.name }
         for (content in manifest.contents) {
-            val entry = files[content.path] ?: fail("The package's manifest lists ${content.path}, which isn't in the package")
+            val entry = files[content.path] ?: fail(appString(R.string.archive_missing_file, content.path))
             if (entry.size != content.size || Hex.encode(entry.sha256) != content.sha256) {
-                fail("${content.path} isn't the file the package's manifest describes")
+                fail(appString(R.string.archive_wrong_file, content.path))
             }
         }
         if (files.size != manifest.contents.size) {
             val listed = manifest.contents.mapTo(HashSet()) { it.path }
             val extra = files.keys.first { it !in listed }
-            fail("The package holds $extra, which its manifest doesn't list")
+            fail(appString(R.string.archive_extra_file, extra))
         }
 
         VerifiedPackage(
@@ -290,7 +293,7 @@ object PackageArchive {
 
     /** Reads the central directory, refusing everything the profile leaves out. */
     private fun readDirectory(archive: RandomAccessFile, offset: Long, bytes: Long, count: Int): List<Entry> {
-        val damaged = "The package's file list is damaged"
+        val damaged = appString(R.string.archive_directory_damaged)
         val end = offset + bytes
         val cursor = Cursor(archive, offset, end, null)
         val names = HashSet<String>()
@@ -310,23 +313,23 @@ object PackageArchive {
             val startDisk = u16(header, 34)
             val localHeaderOffset = u32(header, 42)
             if (u32(header, 0) != DIRECTORY_SIGNATURE || cursor.at + nameBytes + extraBytes + entryCommentBytes > end) fail(damaged)
-            if (nameBytes > ManifestParser.MAX_PATH_BYTES) fail("The package holds a path longer than 255 bytes")
+            if (nameBytes > ManifestParser.MAX_PATH_BYTES) fail(quantityText(R.plurals.archive_path_length, 255, 255))
             val rawName = ByteArray(nameBytes).also { cursor.take(it) }
             cursor.skip((extraBytes + entryCommentBytes).toLong())
 
-            if (!Utf8.isValid(rawName)) fail("The package holds a file name that isn't valid text")
+            if (!Utf8.isValid(rawName)) fail(appString(R.string.archive_filename))
             val name = String(rawName, Charsets.UTF_8)
             val folder = name.endsWith("/")
-            if (!ManifestParser.isRelativePath(name, folder)) fail("The package holds a path that isn't allowed: $name")
-            if (!names.add(name)) fail("The package holds $name twice")
-            if (flags and ENCRYPTION_FLAGS != 0) fail("$name is encrypted, which isn't allowed")
-            if (flags and DESCRIPTOR_FLAG != 0) fail("$name has its sizes after its data, which isn't allowed")
-            if (method != METHOD_STORED && method != METHOD_DEFLATED) fail("$name uses a compression that isn't allowed")
+            if (!ManifestParser.isRelativePath(name, folder)) fail(appString(R.string.archive_invalid_path, name))
+            if (!names.add(name)) fail(appString(R.string.archive_duplicate, name))
+            if (flags and ENCRYPTION_FLAGS != 0) fail(appString(R.string.archive_encrypted, name))
+            if (flags and DESCRIPTOR_FLAG != 0) fail(appString(R.string.archive_late_sizes, name))
+            if (method != METHOD_STORED && method != METHOD_DEFLATED) fail(appString(R.string.archive_compression, name))
             if (compressedSize == ZIP64_U32 || size == ZIP64_U32 || localHeaderOffset == ZIP64_U32) {
-                fail("The package uses zip64, which isn't allowed")
+                fail(appString(R.string.archive_zip64))
             }
-            if (startDisk != 0) fail("The package's archive layout isn't allowed")
-            if (folder && (method != METHOD_STORED || compressedSize != 0L || size != 0L)) fail("The folder entry $name holds data")
+            if (startDisk != 0) fail(appString(R.string.archive_layout))
+            if (folder && (method != METHOD_STORED || compressedSize != 0L || size != 0L)) fail(appString(R.string.archive_folder_data, name))
             entries += Entry(name, rawName, flags, method, crc, compressedSize, size, localHeaderOffset)
         }
         if (cursor.at != end) fail(damaged)
@@ -347,8 +350,8 @@ object PackageArchive {
         var expected = 0L
         val header = ByteArray(LOCAL_HEADER_BYTES)
         entries.forEachIndexed { index, entry ->
-            val damaged = "${entry.name} is damaged"
-            if (entry.localHeaderOffset != expected) fail("${entry.name} isn't where the file before it ends")
+            val damaged = appString(R.string.archive_entry_damaged, entry.name)
+            if (entry.localHeaderOffset != expected) fail(appString(R.string.archive_gap, entry.name))
             if (expected + LOCAL_HEADER_BYTES > directoryOffset) fail(damaged)
             cursor.take(header)
             val nameBytes = u16(header, 26)
@@ -361,7 +364,7 @@ object PackageArchive {
                 u32(header, 18) != entry.compressedSize || u32(header, 22) != entry.size ||
                 !localName.contentEquals(entry.nameBytes)
             ) {
-                fail("${entry.name} is described in two different ways")
+                fail(appString(R.string.archive_inconsistent, entry.name))
             }
             cursor.skip(extraBytes.toLong())
 
@@ -378,7 +381,7 @@ object PackageArchive {
             if (index == 1) signature = keep?.toByteArray()
             expected = dataOffset + entry.compressedSize
         }
-        if (expected != directoryOffset) fail("The package holds bytes that belong to no file")
+        if (expected != directoryOffset) fail(appString(R.string.archive_extra_bytes))
 
         // The rest of the archive's own hash: the directory and the end record.
         Cursor(archive, directoryOffset, length, archiveHash).skip(length - directoryOffset)
@@ -387,7 +390,7 @@ object PackageArchive {
 
     /** Reads the data of [entry] from [cursor] and returns the SHA-256 of its uncompressed bytes. */
     private fun readData(entry: Entry, cursor: Cursor, keep: ByteArrayOutputStream?): ByteArray {
-        val damaged = "${entry.name} is damaged"
+        val damaged = appString(R.string.archive_entry_damaged, entry.name)
         val hash = newSha256()
         val crc = CRC32()
         var produced = 0L

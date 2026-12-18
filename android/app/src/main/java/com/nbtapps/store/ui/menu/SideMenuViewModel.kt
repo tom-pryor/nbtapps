@@ -4,6 +4,8 @@ package com.nbtapps.store.ui.menu
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
 import com.nbtapps.store.data.ssh.SshAccess
@@ -49,9 +51,9 @@ data class SshMenuItem(
     val target: SshMenuTarget,
 )
 
-internal const val NO_HEAD_UNIT = "No head unit connected"
-internal const val CONNECT_FIRST = "Connect to a head unit first"
-internal const val NOT_INSTALLED = "SSH access isn't installed on this head unit"
+internal val NO_HEAD_UNIT: String get() = appString(R.string.no_head_unit_connected)
+internal val CONNECT_FIRST: String get() = appString(R.string.connect_to_a_head_unit_first)
+internal val NOT_INSTALLED: String get() = appString(R.string.ssh_access_isnt_installed_on_this_head_unit)
 
 /** The menu's SSH entry for [entry]: see [SshMenuItem]. */
 fun sshMenuItem(entry: SshEntry): SshMenuItem = when (entry) {

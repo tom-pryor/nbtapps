@@ -20,9 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.ui.catalogue.WhatsNewHeading
 import com.nbtapps.store.ui.catalogue.WhatsNewLines
 import com.nbtapps.store.ui.setup.openWebPage
@@ -32,7 +35,7 @@ import com.nbtapps.store.ui.setup.openWebPage
  * the About page opens this page only where the phone has them, and opens the changelog itself otherwise. Should the
  * notes go missing between the row and the page, the page says this.
  */
-internal fun noNotesText(version: String): String = "The notes of version $version aren't on this phone yet."
+internal fun noNotesText(version: String): String = appString(R.string.the_notes_of_version_arent_on_this_phone, version)
 
 /**
  * What is new in the version that runs, as a page opened from the About page: the notes the sheet over the catalogue
@@ -54,7 +57,7 @@ fun WhatsNewScreen(onBack: () -> Unit, viewModel: AboutViewModel = hiltViewModel
             val notes = state.notes
             if (notes == null) {
                 Text(noNotesText(state.version), style = MaterialTheme.typography.bodyLarge)
-                TextButton(onClick = { openWebPage(context, CHANGELOG_URL) }) { Text("Open the changelog on GitHub") }
+                TextButton(onClick = { openWebPage(context, CHANGELOG_URL) }) { Text(stringResource(R.string.open_the_changelog_on_github)) }
                 return@Column
             }
             WhatsNewHeading(notes, Modifier.padding(horizontal = 4.dp))

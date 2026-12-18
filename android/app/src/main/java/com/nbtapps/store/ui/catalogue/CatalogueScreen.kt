@@ -69,6 +69,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AGENT_PACKAGE_ID
 import com.nbtapps.store.data.jobs.AgentUpdate
 import com.nbtapps.store.data.jobs.Holdings
@@ -150,7 +151,7 @@ private fun CatalogueContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Catalogue") },
+                title = { Text(stringResource(R.string.catalogue)) },
                 navigationIcon = { MenuButton(onOpenMenu) },
                 actions = { actions() },
             )
@@ -159,7 +160,7 @@ private fun CatalogueContent(
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (unit != null) {
                 AgentText.restart(unit.restartNeeded)?.let { need ->
-                    HeadUnitBanner("$need what was installed on ${unit.name}.", R.drawable.ic_restart, onOpenHeadUnit = { onOpenHeadUnit(unit.headUnitId) })
+                    HeadUnitBanner(appString(R.string.restart_to_finish_on, need, unit.name), R.drawable.ic_restart, onOpenHeadUnit = { onOpenHeadUnit(unit.headUnitId) })
                 }
                 if (unit.openChecks > 0) {
                     HeadUnitBanner(checksLine(unit.openChecks, unit.name), R.drawable.ic_head_unit, onOpenHeadUnit = { onOpenHeadUnit(unit.headUnitId) })
@@ -169,7 +170,7 @@ private fun CatalogueContent(
                 value = uiState.query,
                 onValueChange = onQueryChange,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                placeholder = { Text("Search packages") },
+                placeholder = { Text(stringResource(R.string.search_packages)) },
                 singleLine = true,
             )
             if (uiState.categories.isNotEmpty() || unit != null) {
@@ -178,7 +179,7 @@ private fun CatalogueContent(
             if (unit != null && !unit.live && uiState.loaded) SavedListLine(unit)
             if (uiState.refreshingHeadUnit && unit != null) {
                 Text(
-                    "Refreshing the catalogue and ${unit.name}…",
+                    appString(R.string.refreshing_catalogue, unit.name),
                     Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodySmall,
@@ -204,12 +205,12 @@ private fun CatalogueContent(
                             Message(message, Modifier.fillParentMaxSize(), onRetry = onRefresh.takeIf { !uiState.loaded })
                         }
                         else -> {
-                            uiState.error?.let { error -> item { RefreshError("Couldn't refresh: $error") } }
+                            uiState.error?.let { error -> item { RefreshError(appString(R.string.refresh_failed, error)) } }
                             uiState.appUpdate?.let { update ->
                                 item(key = "app-update") { AppUpdateCard(update, onUpdate = onUpdateApp) }
                             }
                             if (unit != null) {
-                                uiState.headUnitError?.let { error -> item { RefreshError("Couldn't refresh ${unit.name}: $error") } }
+                                uiState.headUnitError?.let { error -> item { RefreshError(appString(R.string.refresh_unit_failed, unit.name, error)) } }
                                 uiState.agentUpdate?.let { update ->
                                     item(key = "agent-update") {
                                         AgentUpdateCard(update, unit.name, onOpen = { onOpenPackage(AGENT_PACKAGE_ID) })
@@ -229,7 +230,7 @@ private fun CatalogueContent(
                             uiState.sourceName?.let { source ->
                                 item {
                                     Text(
-                                        "Source: $source",
+                                        appString(R.string.source, source),
                                         Modifier.fillMaxWidth().padding(16.dp),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         style = MaterialTheme.typography.bodySmall,
@@ -247,22 +248,22 @@ private fun CatalogueContent(
 
 /** The text shown in place of the list, or null when there are packages to list. */
 internal fun CatalogueUiState.emptyMessage(): String? = when {
-    !loaded -> error?.let { "Couldn't load the catalogue: $it" }
+    !loaded -> error?.let { appString(R.string.couldnt_load_the_catalogue, it) }
     sections.isNotEmpty() -> null
-    query.isNotBlank() || filter is CatalogueFilter.Category -> "No packages match."
-    filter == CatalogueFilter.Installed -> "Nothing from this catalogue is installed on ${headUnit?.name}."
-    filter == CatalogueFilter.Updates -> "No updates for ${headUnit?.name}."
-    else -> "This catalogue has no packages."
+    query.isNotBlank() || filter is CatalogueFilter.Category -> appString(R.string.no_packages_match)
+    filter == CatalogueFilter.Installed -> appString(R.string.installed_empty, headUnit?.name)
+    filter == CatalogueFilter.Updates -> appString(R.string.updates_empty, headUnit?.name)
+    else -> appString(R.string.catalogue_empty)
 }
 
 /** The heading over a section's rows, or null for rows that have none. */
 internal fun sectionTitle(kind: CatalogueSection.Kind, filter: CatalogueFilter): String? = when (kind) {
     CatalogueSection.Kind.PLAIN -> null
-    CatalogueSection.Kind.UPDATES -> "Updates available"
+    CatalogueSection.Kind.UPDATES -> appString(R.string.updates_available)
     CatalogueSection.Kind.REST -> when (filter) {
-        CatalogueFilter.Installed -> "Installed"
+        CatalogueFilter.Installed -> appString(R.string.installed_action)
         is CatalogueFilter.Category -> categoryLabel(filter.id)
-        else -> "All packages"
+        else -> appString(R.string.all_packages)
     }
 }
 
@@ -275,13 +276,13 @@ internal fun PackageStatus.note(): String? {
     val ask = asks.firstOrNull()?.takeIf { !upToDate }
     return when {
         ask != null -> when (asks.size) {
-            1 -> "${offered.version} needs ${ask.name} ${ask.version}, a pre-release"
-            else -> "${offered.version} needs pre-releases of ${ask.name} and ${asks.size - 1} more"
+            1 -> appString(R.string.prerelease_dependency, offered.version, ask.name, ask.version)
+            else -> appString(R.string.more_prerelease_dependencies, offered.version, ask.name, asks.size - 1)
         }
         needsApp -> NEEDS_NEWER_APP
-        !suits -> offered.agentRange?.let { "Needs agent ${rangeLabel(it)}" }
-        held != null && heldBackByApp -> "${held.version} needs a newer version of the app"
-        held != null -> held.agentRange?.let { "${held.version} needs agent ${rangeLabel(it)}" }
+        !suits -> offered.agentRange?.let { appString(R.string.needs_agent, rangeLabel(it)) }
+        held != null && heldBackByApp -> appString(R.string.needs_app_update, held.version)
+        held != null -> held.agentRange?.let { appString(R.string.required_agent_version, held.version, rangeLabel(it)) }
         else -> null
     }
 }
@@ -289,11 +290,11 @@ internal fun PackageStatus.note(): String? {
 /** What the agent's update card says under its title: the agent that runs, and what waits for the newer one. */
 internal fun agentUpdateText(update: AgentUpdate, headUnitName: String): String {
     val waiting = update.unblocks.map { it.label }
-    val runs = "$headUnitName runs agent ${update.running}."
+    val runs = appString(R.string.running_agent_version, headUnitName, update.running)
     return when (waiting.size) {
         0 -> runs
-        1 -> "$runs ${waiting[0]} needs the newer one."
-        else -> "$runs ${waiting[0]} and ${waiting.size - 1} more need the newer one."
+        1 -> appString(R.string.waiting_for_agent, runs, waiting[0])
+        else -> appString(R.string.more_waiting_for_agent, runs, waiting[0], waiting.size - 1)
     }
 }
 
@@ -306,37 +307,37 @@ internal fun appUpdateStatus(update: AppUpdateView): String? {
     if (offer is AppUpdateOffer.Blocked) {
         return when (offer.reason) {
             AppUpdateOffer.Reason.OTHER_KEY ->
-                "This copy can't update itself: it is a trial or test build, signed with another key than the " +
-                    "release. To move to the release, uninstall this copy first; its saved head units and pairings go with it."
-            AppUpdateOffer.Reason.ANDROID_TOO_OLD -> "It needs a newer version of Android than this phone has."
+                appString(R.string.trial_update_unavailable)
+            AppUpdateOffer.Reason.ANDROID_TOO_OLD -> appString(R.string.android_too_old)
         }
     }
     return when (val state = update.state) {
         UpdateState.Idle -> update.waitsFor?.let(::updateWaitText)
         UpdateState.NeedsPermission ->
-            "Android has to be told, once, that this app may install its own updates. Allow it in Android's " +
-                "settings and come back: the update goes on from here."
-        is UpdateState.Downloading -> "Downloading…"
-        UpdateState.Installing -> "Installing. The app closes when the new version is in place, and may need opening again."
-        UpdateState.Confirming -> "Android is asking whether to install the update."
+            appString(R.string.allow_app_updates)
+        is UpdateState.Downloading -> appString(R.string.downloading)
+        UpdateState.Installing -> appString(R.string.app_installing)
+        UpdateState.Confirming -> appString(R.string.confirm_update)
         is UpdateState.Failed -> state.reason
     }
 }
 
 /** Why the update waits, in the words of the refusals of the GitHub build's AppUpdater. */
 internal fun updateWaitText(wait: UpdateWait): String = when (wait) {
-    UpdateWait.JOB -> "A job is running on a head unit. Update the app once it has finished."
-    UpdateWait.TERMINAL -> "A terminal is open on a head unit. Close it, then update the app."
-    UpdateWait.PORT -> "SSH access for other apps is on. Turn it off, then update the app."
+    UpdateWait.JOB -> appString(R.string.update_wait_job)
+    UpdateWait.TERMINAL -> appString(R.string.update_wait_terminal)
+    UpdateWait.PORT -> appString(R.string.update_wait_port)
 }
 
 /** What the card's button does. */
-internal enum class AppUpdateAction(val label: String) {
-    UPDATE("Update"),
-    RETRY("Try again"),
+internal enum class AppUpdateAction(private val labelId: Int) {
+    UPDATE(R.string.update),
+    RETRY(R.string.try_again),
 
     /** Opens Android's settings, where the user allows this app to install apps. */
-    ALLOW("Open settings"),
+    ALLOW(R.string.open_settings);
+
+    val label: String get() = appString(labelId)
 }
 
 /** The card's button, or null when it has none: a copy that cannot take the release, or an update under way. */
@@ -369,11 +370,11 @@ private fun FilterRow(uiState: CatalogueUiState, onSelect: (CatalogueFilter) -> 
         contentPadding = PaddingValues(horizontal = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        item { Chip("All", uiState.filter == CatalogueFilter.All) { onSelect(CatalogueFilter.All) } }
+        item { Chip(appString(R.string.all), uiState.filter == CatalogueFilter.All) { onSelect(CatalogueFilter.All) } }
         if (uiState.headUnit != null) {
-            item { Chip("Installed", uiState.filter == CatalogueFilter.Installed) { onSelect(CatalogueFilter.Installed) } }
+            item { Chip(appString(R.string.installed_action), uiState.filter == CatalogueFilter.Installed) { onSelect(CatalogueFilter.Installed) } }
             item {
-                Chip("Updates", uiState.filter == CatalogueFilter.Updates, count = uiState.updateCount) { onSelect(CatalogueFilter.Updates) }
+                Chip(appString(R.string.updates), uiState.filter == CatalogueFilter.Updates, count = uiState.updateCount) { onSelect(CatalogueFilter.Updates) }
             }
         }
         items(uiState.categories, key = { it }) { category ->
@@ -413,7 +414,7 @@ private fun CountBadge(count: Int) {
 
 /** How old a saved reading of the head unit is, to end a sentence with: "as of 2 days ago", or "just now" within the minute. */
 internal fun asOf(seenAt: Long): String =
-    if (System.currentTimeMillis() - seenAt < DateUtils.MINUTE_IN_MILLIS) "just now" else "as of ${DateUtils.getRelativeTimeSpanString(seenAt)}"
+    if (System.currentTimeMillis() - seenAt < DateUtils.MINUTE_IN_MILLIS) appString(R.string.just_now) else appString(R.string.as_of, DateUtils.getRelativeTimeSpanString(seenAt))
 
 /** Shown with no link: whose list the rows are marked from, and how old it is. */
 @Composable
@@ -430,7 +431,7 @@ private fun SavedListLine(unit: Holdings) {
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            "Installed list from ${unit.name} · ${asOf(unit.seenAt)}",
+            appString(R.string.installed_list_from, unit.name, asOf(unit.seenAt)),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -458,7 +459,7 @@ private fun HeadUnitBanner(text: String, @DrawableRes icon: Int, onOpenHeadUnit:
             TextButton(
                 onClick = onOpenHeadUnit,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onTertiaryContainer),
-            ) { Text("Head unit") }
+            ) { Text(stringResource(R.string.head_unit)) }
         }
     }
 }
@@ -477,11 +478,11 @@ private fun SetUpBanner(onSetUp: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(painterResource(R.drawable.ic_head_unit), contentDescription = null)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Set up your car", style = MaterialTheme.typography.titleMedium)
-                    Text("Add your car to install these on it. It takes four short steps.", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.set_up_your_car), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.setup_banner), style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Button(onClick = onSetUp, Modifier.align(Alignment.End)) { Text("Set up") }
+            Button(onClick = onSetUp, Modifier.align(Alignment.End)) { Text(stringResource(R.string.set_up)) }
         }
     }
 }
@@ -510,11 +511,11 @@ private fun AppUpdateCard(update: AppUpdateView, onUpdate: () -> Unit) {
                 Icon(painterResource(R.drawable.ic_download), contentDescription = null)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        "${stringResource(R.string.app_name)} ${release.versionName} is available",
+                        stringResource(R.string.app_update_available, stringResource(R.string.app_name), release.versionName),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Text(
-                        "This phone has ${update.installedVersion}. The download is $size.",
+                        appString(R.string.installed_version_and_size, update.installedVersion, size),
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     release.notes.take(MAX_UPDATE_NOTES).forEach { note ->
@@ -566,12 +567,12 @@ private fun AgentUpdateCard(update: AgentUpdate, headUnitName: String, onOpen: (
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Icon(painterResource(R.drawable.ic_download), contentDescription = null)
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Agent ${update.version} is available", style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.agent_is_available, update.version), style = MaterialTheme.typography.titleMedium)
                     if (update.prerelease) PrereleaseLabel()
                     Text(agentUpdateText(update, headUnitName), style = MaterialTheme.typography.bodyMedium)
                 }
             }
-            Button(onClick = onOpen, Modifier.align(Alignment.End)) { Text("See the update") }
+            Button(onClick = onOpen, Modifier.align(Alignment.End)) { Text(stringResource(R.string.see_the_update)) }
         }
     }
 }
@@ -635,12 +636,12 @@ private fun RowStatus(status: PackageStatus) {
     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         when {
             installed != null && status.updateAvailable -> {
-                UpdateMark("Update")
+                UpdateMark(appString(R.string.update))
                 val to = status.offered.version
-                Text("$installed → $to", Modifier.semantics { contentDescription = "From $installed to $to" })
+                Text("$installed → $to", Modifier.semantics { contentDescription = appString(R.string.version_transition, installed, to) })
             }
             installed != null -> {
-                InstalledMark("Installed")
+                InstalledMark(appString(R.string.installed_action))
                 Text(installed)
             }
             else -> Text(status.offered.version)
@@ -688,8 +689,8 @@ internal fun rowPrereleaseLabel(status: PackageStatus): String? = when {
     else -> PRERELEASE.takeIf { status.offeredPrerelease }
 }
 
-internal const val PRERELEASE = "Pre-release"
-internal const val PRERELEASE_ONLY = "Pre-release only"
+internal val PRERELEASE: String get() = appString(R.string.pre_release)
+internal val PRERELEASE_ONLY: String get() = appString(R.string.pre_release_only)
 
 /**
  * Marks a pre-release: a version that is still being tested, offered only where its package's switch is on.
@@ -727,7 +728,7 @@ private fun Message(text: String, modifier: Modifier = Modifier, onRetry: (() ->
     ) {
         Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
         if (onRetry != null) {
-            TextButton(onClick = onRetry) { Text("Try again") }
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
         }
     }
 }
@@ -758,7 +759,7 @@ internal fun PackageIcon(name: String, size: Dp, modifier: Modifier = Modifier) 
 internal fun CommunityLabel(author: String, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(
-            "Community",
+            appString(R.string.community),
             Modifier
                 .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(10.dp))
                 .padding(horizontal = 8.dp, vertical = 1.dp),
@@ -779,4 +780,4 @@ internal fun CommunityLabel(author: String, modifier: Modifier = Modifier) {
 
 /** Categories are published as lower-case ids; "hmi" is an initialism, the rest are plain words. */
 internal fun categoryLabel(category: String): String =
-    if (category == "hmi") "HMI" else category.replaceFirstChar { it.uppercase() }
+    if (category == "hmi") appString(R.string.category_hmi) else category.replaceFirstChar { it.uppercase() }

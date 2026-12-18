@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.packages
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.json.JsonProfileException
 import com.nbtapps.store.data.json.StrictJson
@@ -115,7 +117,7 @@ object ManifestParser {
         val manifestVersion = root["manifestVersion"].integerOrNull() ?: bad("has no integer manifestVersion")
         if (manifestVersion != SUPPORTED_MANIFEST_VERSION.toLong()) {
             throw PackageFormatException(
-                "Package format $manifestVersion isn't supported by this version of the app",
+                appString(R.string.unsupported_package_format, manifestVersion),
                 PackageFormatException.UNSUPPORTED_MANIFEST,
             )
         }
@@ -488,7 +490,7 @@ object ManifestParser {
     }
 
     /** The label of an option whose own cannot be read, nor its key. */
-    const val UNREADABLE_LABEL = "A setting this app can't read"
+    val UNREADABLE_LABEL: String get() = appString(R.string.unreadable_setting)
 
     /**
      * One option of a known type: its type's members in the order of the text, then the rules across them. [lenient]
@@ -931,5 +933,5 @@ object ManifestParser {
     }
 
     private fun bad(what: String): Nothing =
-        throw PackageFormatException("The package's manifest isn't valid: it $what", PackageFormatException.BAD_MANIFEST)
+        throw PackageFormatException(appString(R.string.invalid_manifest, what), PackageFormatException.BAD_MANIFEST)
 }

@@ -9,6 +9,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -24,6 +26,7 @@ import com.nbtapps.store.data.ssh.SshShell
 import com.nbtapps.store.data.ssh.SshTunnel
 import com.nbtapps.store.data.ssh.localNetworkNeeded
 import com.nbtapps.store.model.ChannelSwitch
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.service.connectionsText
 import com.nbtapps.store.ui.navigation.SshAccessRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -101,12 +104,8 @@ internal fun localNetworkRefusal(granted: Boolean, askAgain: Boolean): LocalNetw
     else -> LocalNetworkRefusal.FOR_GOOD
 }
 
-internal const val LOCAL_NETWORK_ASK_AGAIN =
-    "Other devices need the Nearby devices permission, which lets this app take connections from the phone's hotspot or " +
-        "Wi-Fi. Switch Allow other devices on again to be asked once more."
-internal const val LOCAL_NETWORK_FOR_GOOD =
-    "Other devices need the Nearby devices permission, and Android won't ask for it again. Allow Nearby devices in this " +
-        "app's permissions in the phone's settings, then switch Allow other devices on."
+internal val LOCAL_NETWORK_ASK_AGAIN: String get() = appString(R.string.nearby_ask_again)
+internal val LOCAL_NETWORK_FOR_GOOD: String get() = appString(R.string.nearby_open_settings)
 
 /** The add-key dialog: what is typed, and why the last Add was refused, if it was. */
 data class AddKeyForm(val name: String = "", val line: String = "", val keyError: String? = null, val nameError: String? = null)
@@ -115,7 +114,7 @@ data class AddKeyForm(val name: String = "", val line: String = "", val keyError
  * One way to reach the port: its label (null where there is one way only), the command to copy, and what its copy
  * button is called.
  */
-data class PortCommand(val label: String?, val command: String, val copyDescription: String = "Copy command")
+data class PortCommand(val label: String?, val command: String, val copyDescription: String = appString(R.string.copy_command))
 
 data class SshAccessUiState(
     /** The head unit's name, under the title. */
@@ -161,14 +160,14 @@ data class SshAccessUiState(
     /** The line under the switch's name. */
     val switchLine: String get() = when (val now = own) {
         is SshPortState.Checking -> CHECKING
-        is SshPortState.On -> "On · port ${now.port} · ${connectionsText(now.connections)}"
+        is SshPortState.On -> appString(R.string.on_port, now.port, connectionsText(now.connections))
         is SshPortState.Off -> when {
-            elsewhere -> "On for another head unit"
-            keys.isEmpty() -> "Add a key first"
-            reach == SshReach.NO_LINK -> "Connect to the head unit first"
-            reach == SshReach.JOB -> "A job runs on the head unit. The port can be switched on once it has finished."
-            reach == SshReach.SSH_OFF -> "Switch on SSH access first"
-            else -> "Off"
+            elsewhere -> appString(R.string.on_for_another_head_unit)
+            keys.isEmpty() -> appString(R.string.add_a_key_first)
+            reach == SshReach.NO_LINK -> appString(R.string.connect_to_the_head_unit_first)
+            reach == SshReach.JOB -> appString(R.string.port_wait_job)
+            reach == SshReach.SSH_OFF -> appString(R.string.switch_on_ssh_access_first)
+            else -> appString(R.string.switch_disabled)
         }
     }
 
@@ -182,7 +181,7 @@ data class SshAccessUiState(
     val otherDevicesEnabled: Boolean get() = on != null
 
     /** What "Allow other devices" says under its name. */
-    val otherDevicesLine: String get() = if (otherDevicesEnabled) OTHER_DEVICES else "$OTHER_DEVICES. Can be set while the port is on."
+    val otherDevicesLine: String get() = if (otherDevicesEnabled) OTHER_DEVICES else appString(R.string.port_other_devices_hint, OTHER_DEVICES)
 
     /** A job runs on the head unit, which holds the port's connections. */
     val paused: Boolean get() = on?.paused == true
@@ -194,31 +193,31 @@ data class SshAccessUiState(
     val canAdd: Boolean get() = keys.size < AuthorizedClients.MAX_CLIENTS
 }
 
-internal const val CHECKING = "Checking the way to the head unit…"
-internal const val OTHER_DEVICES = "Lets a laptop on this phone's hotspot or Wi-Fi connect"
-internal const val OTHER_DEVICES_WARNING = "Anyone on this phone's hotspot or Wi-Fi can reach the port. Only the keys below let them in."
-internal const val IDLE_LINE = "Turns itself off after 30 minutes with no connection."
-internal const val NO_KEYS_TEXT = "No keys yet. Paste the public key of the SSH client you want to let in."
-internal const val KEYS_FULL = "7 keys at most. Remove one to add another."
-internal const val BAD_LINE = "That isn't a public key line. Paste the whole line, starting with ssh-ed25519 or ecdsa-sha2-nistp256."
-internal const val BAD_NAME = "Give it a name of 1 to 64 characters."
-internal const val ELSEWHERE_REFUSED = "The port is on for another head unit. Turn it off there first."
-internal const val HOST_KEY_TEXT = "Your SSH client shows this the first time it connects. Check that it is the same."
+internal val CHECKING: String get() = appString(R.string.checking_the_way_to_the_head_unit)
+internal val OTHER_DEVICES: String get() = appString(R.string.port_other_devices)
+internal val OTHER_DEVICES_WARNING: String get() = appString(R.string.port_warning)
+internal val IDLE_LINE: String get() = quantityText(R.plurals.port_idle_hint, 30, 30)
+internal val NO_KEYS_TEXT: String get() = appString(R.string.port_no_keys)
+internal val KEYS_FULL: String get() = quantityText(R.plurals.port_keys_full, 7, 7)
+internal val BAD_LINE: String get() = appString(R.string.port_invalid_key)
+internal val BAD_NAME: String get() = quantityText(R.plurals.port_invalid_name, 64, 1, 64)
+internal val ELSEWHERE_REFUSED: String get() = appString(R.string.port_already_open)
+internal val HOST_KEY_TEXT: String get() = appString(R.string.host_key_hint)
 
 /** What the screen says of a port that went off by itself. */
 internal fun offReasonText(reason: PortOffReason): String = when (reason) {
-    PortOffReason.IDLE -> "Turned off after 30 minutes with no connection"
-    PortOffReason.LINK_LOST -> "Turned off: the link to the head unit was lost"
-    PortOffReason.SWITCHED_OFF -> "Turned off: SSH access was switched off"
-    PortOffReason.PACKAGE_CHANGED -> "Turned off: the SSH package changed"
+    PortOffReason.IDLE -> quantityText(R.plurals.port_off_idle, 30, 30)
+    PortOffReason.LINK_LOST -> appString(R.string.port_off_link)
+    PortOffReason.SWITCHED_OFF -> appString(R.string.port_off_ssh)
+    PortOffReason.PACKAGE_CHANGED -> appString(R.string.port_off_changed)
 }
 
 /** The label of an address's kind, as the screen shows it over its command. */
 internal fun addressLabel(kind: PortAddress.Kind): String = when (kind) {
-    PortAddress.Kind.THIS_PHONE -> "This phone"
-    PortAddress.Kind.HOTSPOT -> "Hotspot"
-    PortAddress.Kind.WIFI -> "Wi-Fi"
-    PortAddress.Kind.NETWORK -> "Network"
+    PortAddress.Kind.THIS_PHONE -> appString(R.string.this_phone)
+    PortAddress.Kind.HOTSPOT -> appString(R.string.hotspot)
+    PortAddress.Kind.WIFI -> appString(R.string.wifi)
+    PortAddress.Kind.NETWORK -> appString(R.string.network)
 }
 
 /** The command for [port] at [host]: `ssh -p PORT root@HOST`, root being the user on a head unit. */
@@ -232,12 +231,12 @@ internal fun portCommands(on: SshPortState.On): List<PortCommand> {
             PortCommand(null, sshCommand(on.port, address.host))
         } else {
             val which = when (address.kind) {
-                PortAddress.Kind.THIS_PHONE -> "this phone"
-                PortAddress.Kind.HOTSPOT -> "the hotspot"
-                PortAddress.Kind.WIFI -> "Wi-Fi"
-                PortAddress.Kind.NETWORK -> "the network"
+                PortAddress.Kind.THIS_PHONE -> appString(R.string.phone_target)
+                PortAddress.Kind.HOTSPOT -> appString(R.string.hotspot_target)
+                PortAddress.Kind.WIFI -> appString(R.string.wifi)
+                PortAddress.Kind.NETWORK -> appString(R.string.network_target)
             }
-            PortCommand(addressLabel(address.kind), sshCommand(on.port, address.host), "Copy command for $which")
+            PortCommand(addressLabel(address.kind), sshCommand(on.port, address.host), appString(R.string.copy_command_for, which))
         }
     }
 }
@@ -255,7 +254,7 @@ internal fun addRefusal(result: AddClientResult, form: AddKeyForm): AddKeyForm? 
     is AddClientResult.Added -> null
     is AddClientResult.BadLine -> form.copy(keyError = BAD_LINE, nameError = null)
     AddClientResult.BadName -> form.copy(nameError = BAD_NAME, keyError = null)
-    is AddClientResult.Already -> form.copy(keyError = "That key is saved already, as ${result.name}.", nameError = null)
+    is AddClientResult.Already -> form.copy(keyError = appString(R.string.key_already_saved, result.name), nameError = null)
     AddClientResult.Full -> form.copy(keyError = KEYS_FULL, nameError = null)
 }
 

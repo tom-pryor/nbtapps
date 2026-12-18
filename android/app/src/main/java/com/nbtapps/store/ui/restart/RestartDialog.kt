@@ -14,20 +14,23 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
-internal const val RESTART_TITLE = "Restart iDrive?"
-internal const val RESTART_TEXT = "iDrive on the head unit restarts and the link to this phone ends. Tap Connect on Head units when it is back."
+internal val RESTART_TITLE: String get() = appString(R.string.restart_idrive_question)
+internal val RESTART_TEXT: String get() = appString(R.string.restart_idrive_hint)
 
 /**
  * The line under the dialog's text for what ends with the link besides: the terminal open on the head unit, the SSH
  * port for other apps, or both. None where neither is open.
  */
 internal fun restartOpenLine(terminalOpen: Boolean, portOpen: Boolean): String? = when {
-    terminalOpen && portOpen -> "The open terminal and the SSH port for other apps close too."
-    terminalOpen -> "The open terminal closes too."
-    portOpen -> "The SSH port for other apps closes too."
+    terminalOpen && portOpen -> appString(R.string.restart_closes_both)
+    terminalOpen -> appString(R.string.restart_closes_terminal)
+    portOpen -> appString(R.string.restart_closes_port)
     else -> null
 }
 
@@ -55,9 +58,9 @@ fun RestartDialog(step: RestartStep, onConfirm: () -> Unit, onCancel: () -> Unit
         },
         confirmButton = {
             if (ended) {
-                TextButton(onClick = onCancel) { Text("Close") }
+                TextButton(onClick = onCancel) { Text(stringResource(R.string.close)) }
             } else {
-                TextButton(onClick = onConfirm, enabled = !waiting) { Text("Restart") }
+                TextButton(onClick = onConfirm, enabled = !waiting) { Text(stringResource(R.string.restart)) }
             }
         },
         dismissButton = {
@@ -65,9 +68,9 @@ fun RestartDialog(step: RestartStep, onConfirm: () -> Unit, onCancel: () -> Unit
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (waiting) {
                         CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Restarting…", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.restarting), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
                     }
-                    TextButton(onClick = onCancel, enabled = !waiting) { Text("Cancel") }
+                    TextButton(onClick = onCancel, enabled = !waiting) { Text(stringResource(R.string.cancel)) }
                 }
             }
         },

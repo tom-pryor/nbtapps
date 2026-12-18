@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.restart
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AgentRefusal
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -53,7 +55,7 @@ sealed interface RestartStep {
 }
 
 /** What the dialog says where the link ended before the agent answered the restart. */
-internal const val RESTART_LINK_ENDED = "The link ended before the head unit answered. iDrive may be restarting."
+internal val RESTART_LINK_ENDED: String get() = appString(R.string.restart_connection_ended)
 
 /**
  * The question before iDrive is restarted on a head unit, for one screen, which holds it in its view model with its

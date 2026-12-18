@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.update
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.AppRelease
 
 /** The copy of the app that is running, as far as an update of it is concerned. */
@@ -75,11 +77,11 @@ data class ApkFacts(
  * through for that reason, and one that was read has to be this copy's own.
  */
 fun apkProblem(facts: ApkFacts?, release: AppRelease, installed: InstalledApp): String? = when {
-    facts == null -> "The download isn't an Android app."
-    facts.packageName != installed.packageName -> "The download is another app (${facts.packageName})."
+    facts == null -> appString(R.string.update_not_apk)
+    facts.packageName != installed.packageName -> appString(R.string.update_wrong_app, facts.packageName)
     facts.versionCode != release.versionCode ->
-        "The download is version code ${facts.versionCode}, not the ${release.versionCode} the catalogue names."
+        appString(R.string.update_wrong_version, facts.versionCode, release.versionCode)
     facts.certSha256 != null && facts.certSha256 != installed.certSha256 ->
-        "The download is signed with another key than this app."
+        appString(R.string.update_wrong_signature)
     else -> null
 }

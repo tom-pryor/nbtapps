@@ -2,6 +2,9 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
+import com.nbtapps.store.quantityText
 import java.io.IOException
 import kotlinx.coroutines.delay
 
@@ -45,12 +48,12 @@ suspend fun <T> connectWithRetry(
 
 /** Every try of a [connectWithRetry] failed. [cause] is the failure of the last of its [attempts]. */
 class ConnectFailedException(val attempts: Int, val seconds: Long, cause: IOException) :
-    IOException("Couldn't connect (${tries(attempts, seconds)}): ${cause.message}", cause) {
+    IOException(appString(R.string.couldnt_connect, tries(attempts, seconds), cause.message), cause) {
 
     /** How hard it was tried, such as `29 tries over 20 s`. */
     val tries: String get() = tries(attempts, seconds)
 
     private companion object {
-        fun tries(attempts: Int, seconds: Long) = if (attempts == 1) "1 try" else "$attempts tries over $seconds s"
+        fun tries(attempts: Int, seconds: Long) = quantityText(R.plurals.connection_attempts, attempts, attempts, seconds)
     }
 }

@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.headunits
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.HeadUnit
 import com.nbtapps.store.model.PairedDevice
 import com.nbtapps.store.model.SerialEndpoint
@@ -27,26 +29,26 @@ data class HeadUnitForm(
         get() = takesAddress && (host.isNotBlank() || port.isNotBlank())
 
     val nameError: String?
-        get() = if (name.isBlank()) "Name is required" else null
+        get() = if (name.isBlank()) appString(R.string.name_is_required) else null
 
     /** Set when the form names no way at all to reach the head unit. */
     val linkError: String?
         get() = when {
             bluetooth != null || hasAddress -> null
-            takesAddress -> "Pick the car under Bluetooth, or enter a network address"
-            else -> "Pick the car under Bluetooth"
+            takesAddress -> appString(R.string.choose_car_or_address)
+            else -> appString(R.string.choose_bluetooth_car)
         }
 
     val hostError: String?
         get() = when {
             !hasAddress -> null
-            host.isBlank() -> "Host is required"
-            host.trim().any(Char::isWhitespace) -> "Host can't contain spaces"
+            host.isBlank() -> appString(R.string.host_is_required)
+            host.trim().any(Char::isWhitespace) -> appString(R.string.host_cant_contain_spaces)
             else -> null
         }
 
     val portError: String?
-        get() = if (!hasAddress || port.trim().toIntOrNull() in 1..65535) null else "Port must be 1–65535"
+        get() = if (!hasAddress || port.trim().toIntOrNull() in 1..65535) null else appString(R.string.port_range, 1, 65535)
 
     val isValid: Boolean
         get() = nameError == null && linkError == null && hostError == null && portError == null

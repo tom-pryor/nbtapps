@@ -14,6 +14,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.PairedDevice
 import com.nbtapps.store.model.isCarClass
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -80,13 +82,13 @@ interface PhoneBluetooth {
  * anything answers there, only a connect shows.
  */
 fun PhoneBluetooth.serialUnavailable(address: String): String? = when (access()) {
-    BluetoothAccess.MISSING -> "This phone has no Bluetooth"
-    BluetoothAccess.NOT_ALLOWED -> "The Nearby devices permission isn't granted, so the app can't reach the car over Bluetooth"
-    BluetoothAccess.OFF -> "Bluetooth is off"
+    BluetoothAccess.MISSING -> appString(R.string.phone_no_bluetooth)
+    BluetoothAccess.NOT_ALLOWED -> appString(R.string.nearby_permission_missing)
+    BluetoothAccess.OFF -> appString(R.string.bluetooth_is_off)
     BluetoothAccess.ON -> when {
-        !BLUETOOTH_ADDRESS.matches(address) -> "The Bluetooth address saved for this head unit isn't one"
+        !BLUETOOTH_ADDRESS.matches(address) -> appString(R.string.the_bluetooth_address_saved_for_this_head_unit)
         // An open to a device that is not paired would start a pairing from here, which is the user's to start.
-        pairedDevices().none { it.address.equals(address, ignoreCase = true) } -> "This phone isn't paired with the car"
+        pairedDevices().none { it.address.equals(address, ignoreCase = true) } -> appString(R.string.this_phone_isnt_paired_with_the_car)
         else -> null
     }
 }

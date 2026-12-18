@@ -19,10 +19,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AutostartSetupState
 import com.nbtapps.store.data.jobs.AutostartStage
 import com.nbtapps.store.data.jobs.AutostartStep
@@ -61,10 +63,10 @@ private fun workingText(stage: AutostartStage): String = autostartSetupText(step
 
 /** What [stage]'s row says once done. */
 internal fun doneText(stage: AutostartStage): String = when (stage) {
-    AutostartStage.CHECKING -> "Checked the head unit"
-    AutostartStage.GETTING_PLUGIN -> "Got the iDrive plugin"
-    AutostartStage.INSTALLING_PLUGIN -> "Installed the iDrive plugin"
-    AutostartStage.SWITCHING_ON -> "Switched on"
+    AutostartStage.CHECKING -> appString(R.string.checked_the_head_unit)
+    AutostartStage.GETTING_PLUGIN -> appString(R.string.got_the_idrive_plugin)
+    AutostartStage.INSTALLING_PLUGIN -> appString(R.string.installed_the_idrive_plugin)
+    AutostartStage.SWITCHING_ON -> appString(R.string.switched_on)
 }
 
 /** What [stage]'s row says while it is to come, or where it failed: the running words without the dots. */
@@ -180,10 +182,10 @@ internal fun ChecklistMarkIcon(mark: ChecklistMark) {
 
 /** What a screen reader says of a row's mark, which is otherwise only drawn. */
 internal fun markDescription(mark: ChecklistMark): String = when (mark) {
-    ChecklistMark.DONE -> "Done"
-    ChecklistMark.WORKING -> "Under way"
-    ChecklistMark.TO_COME -> "To come"
-    ChecklistMark.FAILED -> "Failed"
+    ChecklistMark.DONE -> appString(R.string.done)
+    ChecklistMark.WORKING -> appString(R.string.under_way)
+    ChecklistMark.TO_COME -> appString(R.string.to_come)
+    ChecklistMark.FAILED -> appString(R.string.failed)
 }
 
 /** What the set-up's card says under the rows, as it says it: see [AutostartSetupCard]. */
@@ -215,10 +217,10 @@ private fun End(
         if (text.question != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Button(onClick = onRemove) { Text("${text.fixLabel}…") }
-                TextButton(onClick = onSkip) { Text("Skip") }
+                TextButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
             }
         }
-        if (text.failed) Button(onClick = onRetry) { Text("Retry") }
-        if (text.restart != null) Button(onClick = onRestart) { Text("Restart iDrive now") }
+        if (text.failed) Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+        if (text.restart != null) Button(onClick = onRestart) { Text(stringResource(R.string.restart_idrive_now)) }
     }
 }

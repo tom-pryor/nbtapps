@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.jobs
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.AlwaysInForeground
 import com.nbtapps.store.data.AppForeground
 import com.nbtapps.store.data.HeadUnitRepository
@@ -61,6 +63,7 @@ import com.nbtapps.store.model.SerialEndpoint
 import com.nbtapps.store.model.SerialResetState
 import com.nbtapps.store.model.SettingEntry
 import com.nbtapps.store.model.inConnectOrder
+import com.nbtapps.store.quantityText
 import java.io.File
 import java.io.IOException
 import java.time.Instant
@@ -170,10 +173,10 @@ internal fun <T> keepWhatWon(won: CompletableDeferred<T>, cause: CancellationExc
 }
 
 /** What [JobRepository.connect] fails with when it ends in [ConnectionState.NeedsPairing]: the link is up, and of no use yet. */
-class PairingNeeded : IOException("This phone has to be paired with the head unit first")
+class PairingNeeded : IOException(appString(R.string.phone_pairing_needed))
 
 /** The agent no longer takes the pairing key this phone holds for it. */
-private class StaleKey : IOException("The head unit no longer knows this phone")
+private class StaleKey : IOException(appString(R.string.stale_pairing))
 
 /**
  * How the knocks of a connect are made: [bursts] and [fallback] as for [LinkConnector.knock] ([bursts] null: the
@@ -191,7 +194,7 @@ private data class Knocking(
 private class Unanswered(val method: String) : IOException(NO_ANSWER)
 
 /** Why a connect failed whose agent did not answer. */
-private const val NO_ANSWER = "The head unit didn't answer"
+private val NO_ANSWER: String get() = appString(R.string.no_answer)
 
 /** A job on a head unit as the app last saw it. */
 data class JobView(
@@ -614,7 +617,7 @@ class JobRepository(
     ): Result<Unit> {
         drop("The app connected again")
         val saved = headUnits.headUnit(headUnitId).first()
-            ?: return Result.failure(IOException("That head unit is no longer saved"))
+            ?: return Result.failure(IOException(appString(R.string.unit_not_saved)))
         // For this connect only: what is saved is changed by the next `hello` and `info.get` alone. The phone's own
         // link, which neither a knock nor a connect that only listens makes.
         val unit = if (fromPhone) saved.copy(phoneOpenedLeft = false, serialKnock = false) else saved
@@ -634,7 +637,7 @@ class JobRepository(
                     AgentText.request(e.code)
                 } catch (e: IOException) {
                     if (e is NoCarLinkException) listenedOnly = true
-                    if (e is KnockUnansweredException) knockFailure(endpoint, e) else e.message ?: "The head unit couldn't be reached"
+                    if (e is KnockUnansweredException) knockFailure(endpoint, e) else e.message ?: appString(R.string.the_head_unit_couldnt_be_reached)
                 }
                 opened?.let { abandon(it, reason) }
                 // A link that failed after it was shown as connected, as one whose `job.status` got no answer, is not.
@@ -648,7 +651,7 @@ class JobRepository(
             throw e
         }
         val reason = when (failures.size) {
-            0 -> "This version of the app has no way to reach this head unit yet"
+            0 -> appString(R.string.unit_unreachable)
             1 -> failures.single().second
             // Each way that was tried, with why it failed.
             else -> failures.joinToString("\n") { (endpoint, why) -> "${endpoint.label}: $why" }
@@ -869,7 +872,7 @@ class JobRepository(
         val failure = result.exceptionOrNull() ?: return
         if (failure is PairingNeeded) return
         connectionState.value = if (failure is NoCarLinkException && carHolds(headUnitId)) {
-            ConnectionState.Failed(headUnitId, failure.message ?: "The car didn't connect to this app", listenedOnly = true)
+            ConnectionState.Failed(headUnitId, failure.message ?: appString(R.string.car_did_not_connect), listenedOnly = true)
         } else {
             ConnectionState.Disconnected
         }
@@ -930,7 +933,7 @@ class JobRepository(
             currentCoroutineContext().ensureActive()
             lost(headUnitId, waitedOut = true)
             connectionState.value =
-                ConnectionState.Failed(headUnitId, "The head unit's agent hasn't answered since it restarted. $failure".trim(), listenedOnly)
+                ConnectionState.Failed(headUnitId, appString(R.string.agent_restart_no_answer, failure).trim(), listenedOnly)
         }
     }
 
@@ -980,13 +983,13 @@ class JobRepository(
 
     /** What [pair] does, while it counts as a use of the link. */
     private suspend fun pairOver(code: String): Result<Unit> = connectLock.withLock {
-        val waiting = unpaired ?: return@withLock Result.failure(IOException("No link to a head unit is waiting to be paired"))
+        val waiting = unpaired ?: return@withLock Result.failure(IOException(appString(R.string.no_pairing_pending)))
         val next = waiting.session
         val agentId = requireNotNull(waiting.hello.headUnitId)
         try {
             try {
                 val key = withTimeoutOrNull(greeting.timeoutMs) { next.client.pairingIssue(code) }
-                    ?: throw IOException("The head unit didn't answer")
+                    ?: throw IOException(appString(R.string.no_answer))
                 try {
                     keys.put(agentId, key)
                 } finally {
@@ -1007,7 +1010,7 @@ class JobRepository(
             } catch (e: RemoteException) {
                 AgentText.request(e.code)
             } catch (e: IOException) {
-                e.message ?: "The link to the head unit was lost"
+                e.message ?: appString(R.string.unit_link_lost)
             }
             abandon(next, reason)
             connectionState.value = ConnectionState.Failed(waiting.unit.id, reason)
@@ -1250,7 +1253,7 @@ class JobRepository(
 
     /** Runs [plan], which must be the one [plan] returned last. From here the agent drives and the phone answers its fetches. */
     suspend fun start(plan: Plan): Result<Unit> = withSession { current ->
-        val planId = plan.planId ?: throw IOException("This plan can't run")
+        val planId = plan.planId ?: throw IOException(appString(R.string.this_plan_cant_run))
         val connected = connectionState.value as? ConnectionState.Connected ?: throw IOException(NOT_CONNECTED)
         current.blobs.jobStarted()
         held = planned?.takeIf { it.planId == planId }
@@ -1271,7 +1274,7 @@ class JobRepository(
      * follows. Once the install has begun the agent refuses, and the job runs to its end.
      */
     suspend fun cancel(): Result<Unit> = withSession { current ->
-        val view = jobState.value?.takeIf { !it.ended } ?: throw IOException("No job is running")
+        val view = jobState.value?.takeIf { !it.ended } ?: throw IOException(appString(R.string.no_running_job))
         current.blobs.cancel(current.peer)
         current.client.cancel(view.planId)
     }
@@ -1350,7 +1353,7 @@ class JobRepository(
             throw e
         }
         result.exceptionOrNull()?.let { failure ->
-            val reason = if (failure is AgentRefusal && failure.code == "busy") PULL_BUSY else failure.message ?: "The logs couldn't be pulled"
+            val reason = if (failure is AgentRefusal && failure.code == "busy") PULL_BUSY else failure.message ?: appString(R.string.log_pull_failed)
             logPullState.value = LogPullState.Failed(id, reason)
         }
         return result
@@ -1373,7 +1376,7 @@ class JobRepository(
             val next = page.next
             // A page that brings nothing or goes back, or more options than a manifest has, would never end.
             if (next != null && (page.options.isEmpty() || next <= (from ?: 0) || all.size >= ManifestParser.MAX_SETTINGS)) {
-                throw ProtocolException("The head unit sent an answer this app can't read")
+                throw ProtocolException(appString(R.string.unreadable_response))
             }
             from = next
         } while (next != null)
@@ -1395,7 +1398,7 @@ class JobRepository(
         val parts = try {
             changes.parts(packageId, current.peer.maxFrame)
         } catch (e: IllegalArgumentException) {
-            throw SettingsException(SettingsFailure.Failed("A change is too large to send to the head unit"))
+            throw SettingsException(SettingsFailure.Failed(appString(R.string.setting_too_large)))
         }
         val saved = HashSet<String>()
         withContext(NonCancellable) {
@@ -1442,8 +1445,8 @@ class JobRepository(
             "invalid" -> SettingsFailure.Invalid(AgentClient.settingFaults(e.error))
             else -> SettingsFailure.Failed(AgentText.settings(e.code))
         }
-        is ProtocolException -> SettingsFailure.Failed(e.message ?: "The head unit sent an answer this app can't read")
-        else -> SettingsFailure.LinkLost(e.message ?: "The link to the head unit was lost")
+        is ProtocolException -> SettingsFailure.Failed(e.message ?: appString(R.string.unreadable_response))
+        else -> SettingsFailure.LinkLost(e.message ?: appString(R.string.unit_link_lost))
     }
 
     /**
@@ -1624,7 +1627,7 @@ class JobRepository(
                         null -> NO_ANSWER
                     }
                 } catch (e: LinkClosedException) {
-                    e.message ?: "The link to the head unit was lost"
+                    e.message ?: appString(R.string.unit_link_lost)
                 }
                 // The words are the last link's; the ones before it failed in one of the same two ways.
                 if (last) throw IOException(tries.said(failure))
@@ -1757,7 +1760,7 @@ class JobRepository(
         var opened = 0
 
         /** [failure], the last link's, and how many links were tried where there was more than one. */
-        fun said(failure: String) = if (opened <= 1) failure else "$failure ($opened links were tried)"
+        fun said(failure: String) = if (opened <= 1) failure else quantityText(R.plurals.links_tried, opened, failure, opened)
     }
 
     /**
@@ -1823,7 +1826,7 @@ class JobRepository(
     /** What [dial] does with a link that has been greeted. */
     private suspend fun open(unit: HeadUnit, endpoint: Endpoint, next: AgentSession, hello: Hello, stale: Boolean): Boolean {
         if (unit.headUnitId != null && unit.headUnitId != hello.headUnitId) {
-            throw ProtocolException("This isn't the head unit saved as ${unit.name}. Add it as a new one.")
+            throw ProtocolException(appString(R.string.unit_mismatch, unit.name))
         }
         // Kept from every `hello`, for how the next connect is made: see [HeadUnit.serialDial], [HeadUnit.serialKnock] and
         // [HeadUnit.serialKnockDialup]. From what is saved, not from [unit], which a connect from the phone changed for
@@ -1862,7 +1865,7 @@ class JobRepository(
      */
     private suspend fun prove(next: AgentSession, agentId: String) {
         try {
-            next.client.auth { message -> keys.mac(agentId, message) ?: throw IOException("This phone's pairing key is gone from its key store") }
+            next.client.auth { message -> keys.mac(agentId, message) ?: throw IOException(appString(R.string.pairing_key_missing)) }
         } catch (e: RemoteException) {
             when (e.code) {
                 "auth-failed" -> throw StaleKey()
@@ -2162,35 +2165,33 @@ class JobRepository(
 
     private companion object {
         const val MAX_LOG_LINES = 2_000
-        const val NOT_CONNECTED = "Not connected to a head unit"
-        const val NO_DETACHED_SIGNATURE = "This head unit's agent can't install community packages. Update the agent first."
-        const val NO_FILES = "This head unit's agent can't send log files. Update the agent first."
-        const val NO_CHECKS = "This head unit's agent has no checks. Update the agent first."
-        const val PULL_BUSY = "Wait for the install to finish, then try again."
+        val NOT_CONNECTED: String get() = appString(R.string.not_connected_to_unit)
+        val NO_DETACHED_SIGNATURE: String get() = appString(R.string.community_unsupported)
+        val NO_FILES: String get() = appString(R.string.logs_unsupported)
+        val NO_CHECKS: String get() = appString(R.string.checks_unsupported)
+        val PULL_BUSY: String get() = appString(R.string.wait_install)
 
         /** Why the link is ended, and a connect given up, when the app leaves the foreground with nothing using the link. */
         const val LEFT = "The app was left, with nothing using the link"
-        const val LEFT_WHILE_CONNECTING = "The app was left before the link was up"
+        val LEFT_WHILE_CONNECTING: String get() = appString(R.string.left_while_connecting)
 
-        const val NO_SERIAL_RESET = "This head unit's agent can't reset the Bluetooth link. Update the agent first."
-        const val RESET_WHILE_JOB = "Wait for the job to finish, then try again."
+        val NO_SERIAL_RESET: String get() = appString(R.string.bluetooth_reset_unsupported)
+        val RESET_WHILE_JOB: String get() = appString(R.string.wait_job)
 
         /** A knock that brought no link from the car, where the car has no media audio connection to the phone: see [knockFailure]. */
-        const val KNOCK_NO_MEDIA_AUDIO = "The car didn't connect to this app. It has no media audio connection to this phone: " +
-            "choose this phone in the car's media menu to reconnect it, then connect again."
+        val KNOCK_NO_MEDIA_AUDIO: String get() = appString(R.string.car_media_disconnected)
 
         /** A knock that ended after a connect that may have run into another app's link to the car: see [knockFailure]. */
-        const val KNOCK_IN_THE_WAY = "The car didn't connect to this app. Another app on this phone, such as Android Auto, " +
-            "may have been connecting to the car, and Android lets only one app at a time do so. Wait a few seconds, then connect again."
+        val KNOCK_IN_THE_WAY: String get() = appString(R.string.car_connection_busy)
 
         /** A knock that brought no link from the car otherwise. */
-        const val KNOCK_NO_LINK = "The car didn't connect to this app. Check that the agent is running and the car is in range."
+        val KNOCK_NO_LINK: String get() = appString(R.string.car_connection_failed)
 
         /** A knock that did not reach the car, which has no connection to the phone either: see [knockFailure]. */
-        const val KNOCK_NOT_IN_REACH = "The car isn't in reach of this phone. Check that the car is on and nearby, then connect again."
+        val KNOCK_NOT_IN_REACH: String get() = appString(R.string.car_out_of_range)
 
         /** After the first two, the phone's own connect, the last thing to try. */
-        const val KNOCK_FROM_PHONE = "If it still fails, try Connect from the phone, which can interrupt another app's link to the car."
+        val KNOCK_FROM_PHONE: String get() = appString(R.string.try_from_phone)
 
         /** Why a link the phone opened is closed when a link the car opened takes its place: see [greet]. */
         const val CAR_LINK_TAKEN = "The car's link was taken in its place"
@@ -2202,7 +2203,7 @@ class JobRepository(
         const val RESET_BY_APP = "The car was asked to end the link, and the app ended it"
 
         /** Why a Bluetooth serial link ended where the phone's Bluetooth was switched off: see [endReason]. */
-        const val BLUETOOTH_OFF = "This phone's Bluetooth was switched off"
+        val BLUETOOTH_OFF: String get() = appString(R.string.phone_bluetooth_disabled)
 
         /**
          * How long after a Bluetooth serial link has ended the phone's Bluetooth going off is still taken for why it

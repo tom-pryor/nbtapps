@@ -2,7 +2,9 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data
 
+import com.nbtapps.store.R
 import com.nbtapps.store.model.EchoReport
+import com.nbtapps.store.quantityText
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -83,10 +85,10 @@ class EchoExchange(
             val count = try {
                 input.read(buffer, 0, min(buffer.size, upTo - verifier.received))
             } catch (e: IOException) {
-                throw IOException("Stopped after ${verifier.received} of $totalBytes bytes came back: ${e.message}", e)
+                throw IOException(quantityText(R.plurals.echo_stopped, totalBytes, verifier.received, totalBytes, e.message), e)
             }
             if (count < 0) {
-                throw IOException("The link closed after ${verifier.received} of $totalBytes bytes came back")
+                throw IOException(quantityText(R.plurals.echo_link_closed, totalBytes, verifier.received, totalBytes))
             }
             verifier.check(buffer, count)
             onProgress(verifier.received)

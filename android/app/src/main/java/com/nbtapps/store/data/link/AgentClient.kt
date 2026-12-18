@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.PairingKeys
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.crypto.newSha256
@@ -57,7 +59,7 @@ import kotlinx.serialization.json.put
 open class ProtocolException(message: String) : IOException(message)
 
 /** In `auth`, the agent's proof was not the one the phone's pairing key gives: the two no longer hold the same key. */
-class AgentProofException : ProtocolException("The head unit doesn't hold this phone's pairing key")
+class AgentProofException : ProtocolException(appString(R.string.missing_pairing_key))
 
 /** One event of a job, with the sequence number the agent gave it. */
 sealed interface JobEvent {
@@ -148,20 +150,20 @@ class AgentClient(
             greeting = newSha256().digest(said.sent) + newSha256().digest(said.received)
             decode<Hello>(said.result)
         } catch (e: RemoteException) {
-            if (e.code == "unsupported-version") throw ProtocolException("The head unit's agent speaks a version of the protocol this app doesn't")
+            if (e.code == "unsupported-version") throw ProtocolException(appString(R.string.agent_protocol_version))
             throw e
         } catch (e: ProtocolException) {
             // An answer that is no `hello` at all is refused as one with wrong values is: nothing more is said here.
-            peer.close(e.message ?: "The head unit sent an answer this app can't read")
+            peer.close(e.message ?: appString(R.string.unreadable_response))
             throw e
         }
         val refusal = when {
-            theirs.role != "agent" -> "The other side isn't a head-unit agent"
+            theirs.role != "agent" -> appString(R.string.not_an_agent)
             minOf(theirs.protocolMax, PROTOCOL_VERSION) < maxOf(theirs.protocolMin, PROTOCOL_VERSION) ->
-                "The head unit's agent speaks a version of the protocol this app doesn't"
-            theirs.maxFrame !in FrameCodec.MIN_PAYLOAD..FrameCodec.MAX_PAYLOAD -> "The head unit's agent asked for a frame size that isn't allowed"
-            theirs.headUnitId?.let(::isId) != true -> "The head unit's agent gave no valid id"
-            theirs.agentVersion == null -> "The head unit's agent gave no version"
+                appString(R.string.agent_protocol_version)
+            theirs.maxFrame !in FrameCodec.MIN_PAYLOAD..FrameCodec.MAX_PAYLOAD -> appString(R.string.frame_size_invalid)
+            theirs.headUnitId?.let(::isId) != true -> appString(R.string.agent_id_invalid)
+            theirs.agentVersion == null -> appString(R.string.agent_version_missing)
             else -> null
         }
         if (refusal != null) {
@@ -196,7 +198,7 @@ class AgentClient(
         val answer = peer.request("auth", buildJsonObject { put("nonce", Hex.encode(nonce)) })
         val theirNonce = answer["nonce"].stringOrNull()?.let { Hex.decodeOrNull(it, ProtocolConstants.AUTH_NONCE_BYTES) }
         val theirProof = answer["proof"].stringOrNull()?.let { Hex.decodeOrNull(it, PROOF_BYTES) }
-        if (theirNonce == null || theirProof == null) throw ProtocolException("The head unit sent an answer this app can't read")
+        if (theirNonce == null || theirProof == null) throw ProtocolException(appString(R.string.unreadable_response))
         val transcript = nonce + theirNonce + hashes
         // Compared in the same time whatever differs.
         if (!MessageDigest.isEqual(mac(AGENT_LABEL + transcript), theirProof)) throw AgentProofException()
@@ -213,7 +215,7 @@ class AgentClient(
     suspend fun pairingIssue(code: String): ByteArray {
         val result: JsonObject = call("pairing.issue", buildJsonObject { put("code", code) })
         return result["key"].stringOrNull()?.let { Hex.decodeOrNull(it, PairingKeys.KEY_BYTES) }
-            ?: throw ProtocolException("The head unit sent an answer this app can't read")
+            ?: throw ProtocolException(appString(R.string.unreadable_response))
     }
 
     suspend fun info(): AgentInfo = call("info.get")
@@ -239,7 +241,7 @@ class AgentClient(
 
     /** Runs the plan. Sending it twice is harmless, and sending it for a paused job resumes that job over this link. */
     suspend fun start(planId: String): JobSnapshot = jobOf(call<JsonObject>("job.start", planIdParams(planId)))
-        ?: throw ProtocolException("The head unit started the job but didn't say where it stands")
+        ?: throw ProtocolException(appString(R.string.missing_job_state))
 
     /** Stops a job that is still fetching. Fails with `too-late` once the install has begun. */
     suspend fun cancel(planId: String) {
@@ -326,7 +328,7 @@ class AgentClient(
         }
         if (fetch.size < 0 || fetch.compress != compress || (fetch.stream == null) != (fetch.size == 0L)) {
             fetch.stream?.let(peer::endStream)
-            throw ProtocolException("The head unit sent an answer this app can't read")
+            throw ProtocolException(appString(R.string.unreadable_response))
         }
         return fetch
     }
@@ -379,7 +381,7 @@ class AgentClient(
                 }
             }
             if (same) return head.copy(found = paths, more = false)
-            if (++restarts > CHECK_RESTARTS) throw ProtocolException("The head unit's files kept changing while they were read. Try again.")
+            if (++restarts > CHECK_RESTARTS) throw ProtocolException(appString(R.string.files_changed_retry))
             head = onePage(check.id, after = null)
         }
     }
@@ -588,9 +590,9 @@ class AgentClient(
     private inline fun <reified T> decode(value: JsonObject): T = try {
         json.decodeFromJsonElement(value)
     } catch (e: SerializationException) {
-        throw ProtocolException("The head unit sent an answer this app can't read")
+        throw ProtocolException(appString(R.string.unreadable_response))
     } catch (e: IllegalArgumentException) {
-        throw ProtocolException("The head unit sent an answer this app can't read")
+        throw ProtocolException(appString(R.string.unreadable_response))
     }
 
     companion object {
@@ -600,7 +602,7 @@ class AgentClient(
         /** A proof of `auth`: an HMAC-SHA256. */
         private const val PROOF_BYTES = 32
 
-        private const val UNREADABLE = "The head unit sent an answer this app can't read"
+        private val UNREADABLE: String get() = appString(R.string.unreadable_response)
 
         /** How many times a check whose list changed while it was read page by page is read again from its start. */
         private const val CHECK_RESTARTS = 3

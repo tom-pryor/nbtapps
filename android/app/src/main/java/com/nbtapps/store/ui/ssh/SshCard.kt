@@ -9,7 +9,11 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.ssh.SshPortState
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.service.connectionsText
 
 /**
@@ -39,13 +43,13 @@ data class SshCard(
     /** The third row's line: what the port is for, why it cannot be set up yet, or how it stands. */
     val portLine: String
         get() = when (val now = port) {
-            is SshPortState.On -> "${if (now.otherDevices) "On for other devices" else "On"} · port ${now.port} · ${connectionsText(now.connections)}"
-            is SshPortState.Checking -> "Checking the way to the head unit…"
+            is SshPortState.On -> appString(R.string.port_summary, if (now.otherDevices) appString(R.string.on_for_other_devices) else appString(R.string.switch_enabled), now.port, connectionsText(now.connections))
+            is SshPortState.Checking -> appString(R.string.checking_the_way_to_the_head_unit)
             is SshPortState.Off -> if (on == true) PORT_OFFER else SSH_FIRST
         }
 
     /** The third row's button: Manage while the port is on, or being switched on, here; Set up otherwise. */
-    val portButton: String get() = if (port.active) "Manage" else "Set up"
+    val portButton: String get() = if (port.active) appString(R.string.manage) else appString(R.string.set_up)
 
     /** The third row's button may be pressed: always to manage the port; to set it up, with SSH access on. */
     val canOpenPort: Boolean get() = port.active || on == true
@@ -63,17 +67,16 @@ data class SshCard(
 /** "1 connection open", "2 connections open"; null for none, and where the count is not known. */
 internal fun connectionsOpen(count: Int?): String? = when {
     count == null || count <= 0 -> null
-    count == 1 -> "1 connection open"
-    else -> "$count connections open"
+    else -> quantityText(R.plurals.open_connections, count, count)
 }
 
-internal const val SSH_ACCESS = "SSH access"
-internal const val SSH_OFFER = "A root shell on the head unit, for debugging"
-internal const val SSH_OFF_AFTER_RESTART = "Off again after the head unit restarts"
-internal const val PORT_OFFER = "For an SSH app on this phone, or a laptop"
-internal const val SSH_FIRST = "Switch on SSH access first"
-internal const val SSH_TURN_ON_TITLE = "Turn on SSH access?"
-internal const val SSH_TURN_ON_TEXT = "This gives this phone a root shell on the head unit. A wrong command can stop it working."
+internal val SSH_ACCESS: String get() = appString(R.string.ssh_access)
+internal val SSH_OFFER: String get() = appString(R.string.ssh_summary)
+internal val SSH_OFF_AFTER_RESTART: String get() = appString(R.string.ssh_restart_hint)
+internal val PORT_OFFER: String get() = appString(R.string.port_summary_hint)
+internal val SSH_FIRST: String get() = appString(R.string.switch_on_ssh_access_first)
+internal val SSH_TURN_ON_TITLE: String get() = appString(R.string.ssh_confirm_title)
+internal val SSH_TURN_ON_TEXT: String get() = appString(R.string.ssh_confirm_body)
 
 /** The row that offers the SSH package's install, where it is not on the head unit: on the SSH page and the head unit's. */
 @Composable
@@ -81,7 +84,7 @@ internal fun SshInstallRow(onInstall: () -> Unit) {
     ListItem(
         headlineContent = { Text(SSH_ACCESS) },
         supportingContent = { Text(SSH_OFFER) },
-        trailingContent = { TextButton(onClick = onInstall) { Text("Install…") } },
+        trailingContent = { TextButton(onClick = onInstall) { Text(stringResource(R.string.install_prompt)) } },
     )
 }
 
@@ -100,13 +103,13 @@ internal fun SshCardRows(
     )
     card.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
     ListItem(
-        headlineContent = { Text(if (card.terminalOpen) "Terminal open" else "Open terminal") },
+        headlineContent = { Text(if (card.terminalOpen) stringResource(R.string.terminal_open) else stringResource(R.string.open_terminal)) },
         trailingContent = {
-            TextButton(onClick = onOpenTerminal, enabled = card.canOpenTerminal) { Text(if (card.terminalOpen) "Resume" else "Open") }
+            TextButton(onClick = onOpenTerminal, enabled = card.canOpenTerminal) { Text(if (card.terminalOpen) stringResource(R.string.resume) else stringResource(R.string.label_open)) }
         },
     )
     ListItem(
-        headlineContent = { Text("SSH from other apps") },
+        headlineContent = { Text(stringResource(R.string.ssh_from_other_apps)) },
         supportingContent = { Text(card.portLine) },
         trailingContent = { TextButton(onClick = onOpenPort, enabled = card.canOpenPort) { Text(card.portButton) } },
     )
@@ -119,7 +122,7 @@ fun TurnOnSshDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(SSH_TURN_ON_TITLE) },
         text = { Text(SSH_TURN_ON_TEXT) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Turn on") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.turn_on)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

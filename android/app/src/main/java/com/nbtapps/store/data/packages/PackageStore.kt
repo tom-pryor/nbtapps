@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.packages
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.crypto.Ed25519
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.link.Blob
@@ -161,21 +163,21 @@ class PackageStore(
                     val count = input.read(buffer)
                     if (count < 0) break
                     copied += count
-                    if (copied > limit) throw PackageFormatException("The package is larger than the catalogue says it is")
+                    if (copied > limit) throw PackageFormatException(appString(R.string.package_too_large))
                     out.write(buffer, 0, count)
                     onProgress(copied)
                 }
             }
             val detached = expected?.second?.signature?.let { hex ->
                 Hex.decodeOrNull(hex, Ed25519.SIGNATURE_BYTES)
-                    ?: throw PackageFormatException("The catalogue's signature for the package isn't valid", PackageFormatException.BAD_SIGNATURE)
+                    ?: throw PackageFormatException(appString(R.string.package_signature_invalid), PackageFormatException.BAD_SIGNATURE)
             }
             val verified = PackageArchive.verify(part, trustedKeys, detached)
             expected?.let { (id, version) -> verified.requireMatches(id, version) }
             val forApp = verified.manifest.requires.app
             if (!AppVersion.takes(forApp)) {
                 throw PackageFormatException(
-                    "The package needs app $forApp; this app is ${AppVersion.current}. Update the app to install it.",
+                    appString(R.string.package_app_required, forApp, AppVersion.current),
                     PackageFormatException.UNSUPPORTED_MANIFEST,
                 )
             }
@@ -196,7 +198,7 @@ class PackageStore(
                 laterFormat = verified.manifest.laterFormat,
             )
             manifest(pkg).writeBytes(verified.manifestBytes)
-            if (!part.renameTo(archive(pkg))) throw IOException("Couldn't store the package")
+            if (!part.renameTo(archive(pkg))) throw IOException(appString(R.string.package_store_failed))
             File(dir, "${pkg.sha256}.json").writeText(json.encodeToString(StoredPackage.serializer(), pkg))
             stored.update { list -> (list.filterNot { it.sha256 == pkg.sha256 } + pkg).sortedWith(ORDER) }
             pkg

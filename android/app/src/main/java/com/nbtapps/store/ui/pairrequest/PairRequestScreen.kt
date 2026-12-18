@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -54,6 +55,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.HeadUnit
 import com.nbtapps.store.model.PairedDevice
 import com.nbtapps.store.ui.headunits.AddHeadUnitFlow
@@ -105,10 +107,10 @@ fun PairRequestScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pair this phone") },
+                title = { Text(stringResource(R.string.pair_this_phone)) },
                 navigationIcon = {
                     IconButton(onClick = onClose) {
-                        Icon(painterResource(R.drawable.ic_close), contentDescription = "Close")
+                        Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.close))
                     }
                 },
             )
@@ -119,7 +121,7 @@ fun PairRequestScreen(
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
                 return@Box
             }
-            val name = uiState.carName ?: "the car"
+            val name = uiState.carName ?: appString(R.string.car_noun)
             when (step) {
                 PairRequestStep.Prompt -> Prompt(
                     uiState = uiState,
@@ -134,7 +136,7 @@ fun PairRequestScreen(
                 PairRequestStep.Connecting, PairRequestStep.Pairing -> Sending(uiState, name, onCancel = onClose)
                 is PairRequestStep.Paired -> Done(
                     uiState = uiState,
-                    title = "Paired with ${step.name}",
+                    title = appString(R.string.paired_with, step.name),
                     text = PAIRED_TEXT,
                     name = step.name,
                     viewModel = viewModel,
@@ -143,8 +145,8 @@ fun PairRequestScreen(
                 )
                 is PairRequestStep.AlreadyPaired -> Done(
                     uiState = uiState,
-                    title = "This phone is already paired with ${step.name}.",
-                    text = "There was nothing to send the code for.",
+                    title = appString(R.string.already_paired, step.name),
+                    text = appString(R.string.no_code_needed),
                     name = step.name,
                     viewModel = viewModel,
                     onOpenApp = onOpenApp,
@@ -210,12 +212,12 @@ private fun CodeCardView(card: CodeCard, fullCode: String) {
     Card(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("Code", style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
+                Text(stringResource(R.string.code), style = MaterialTheme.typography.labelLarge, color = colors.onSurfaceVariant)
                 Text(
                     card.code,
                     // Read out digit by digit, and said to have run out where it has.
                     modifier = Modifier.semantics {
-                        contentDescription = fullCode.toList().joinToString(" ") + if (card.ranOut) ", ran out" else ""
+                        contentDescription = fullCode.toList().joinToString(" ") + if (card.ranOut) appString(R.string.ran_out) else ""
                     },
                     style = MaterialTheme.typography.headlineLarge.copy(
                         fontFamily = FontFamily.Monospace,
@@ -225,9 +227,9 @@ private fun CodeCardView(card: CodeCard, fullCode: String) {
                 )
             }
             when {
-                card.ranOut -> Chip("Ran out", colors.surfaceContainerHighest, colors.onSurfaceVariant)
+                card.ranOut -> Chip(appString(R.string.code_expired), colors.surfaceContainerHighest, colors.onSurfaceVariant)
                 card.countdown != null -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Good for", style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
+                    Text(stringResource(R.string.good_for), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
                     Chip(card.countdown, colors.tertiary, colors.onTertiary, monospace = true)
                 }
             }
@@ -276,14 +278,14 @@ private fun Prompt(
                 Text(pairLabel(uiState.carName))
             }
             if (uiState.takesAddress) {
-                TextButton(onClick = onAddByAddress, Modifier.fillMaxWidth()) { Text("Use a network address") }
+                TextButton(onClick = onAddByAddress, Modifier.fillMaxWidth()) { Text(stringResource(R.string.use_a_network_address)) }
             }
-            TextButton(onClick = onCancel, Modifier.fillMaxWidth()) { Text("Cancel") }
+            TextButton(onClick = onCancel, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) }
         },
     ) {
         Code(uiState)
         MutedText(promptLead(anySaved = units.isNotEmpty()))
-        PageTitle("Which car?")
+        PageTitle(stringResource(R.string.which_car))
         when {
             units.isEmpty() -> Unit
             // While a device is picked instead, the saved cars stay there to go back to.
@@ -298,7 +300,7 @@ private fun Prompt(
             }
         }
         if (uiState.picking) {
-            if (units.isNotEmpty()) SectionHeading("The cars paired with this phone")
+            if (units.isNotEmpty()) SectionHeading(stringResource(R.string.the_cars_paired_with_this_phone))
             CarPickerFlow(
                 selected = uiState.device?.address,
                 onPick = { onPickDevice(it, false) },
@@ -306,7 +308,7 @@ private fun Prompt(
                 compact = true,
             )
         } else {
-            TextButton(onClick = onPickDifferent) { Text("A different car…") }
+            TextButton(onClick = onPickDifferent) { Text(stringResource(R.string.a_different_car)) }
         }
         if (uiState.device != null && uiState.newCar) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -354,10 +356,10 @@ private fun SavedCarChoice(unit: HeadUnit, selected: Boolean, onClick: () -> Uni
 /** Connecting and Pairing: the code, and how the link and the code go ([pairingRows]). */
 @Composable
 private fun Sending(uiState: PairRequestUiState, name: String, onCancel: () -> Unit) {
-    Page(buttons = { TextButton(onClick = onCancel, Modifier.fillMaxWidth()) { Text("Cancel") } }) {
+    Page(buttons = { TextButton(onClick = onCancel, Modifier.fillMaxWidth()) { Text(stringResource(R.string.cancel)) } }) {
         Code(uiState)
-        PageTitle("Pairing with $name")
-        MutedText("Keep the phone in the car, with the ignition on.")
+        PageTitle(stringResource(R.string.pairing_with, name))
+        MutedText(stringResource(R.string.keep_ignition_on))
         Column {
             pairingRows(uiState.step, uiState.newCar, name).forEach { StatusRow(it.mark, it.text, note = it.note) }
         }
@@ -388,7 +390,7 @@ private fun Done(
     val stays = uiState.enableAutostart || uiState.step is PairRequestStep.AlreadyPaired
     Page(
         buttons = {
-            if (stays) OutlinedButton(onClick = onOpenApp, Modifier.fillMaxWidth()) { Text("Open NBTApps") }
+            if (stays) OutlinedButton(onClick = onOpenApp, Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_nbtapps)) }
         },
     ) {
         TitleWithMark(R.drawable.ic_check, title, failed = false)
@@ -397,7 +399,7 @@ private fun Done(
         if (uiState.enableAutostart && setup != null) {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Start with the car", Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                    Text(appString(R.string.start_with_the_car), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     AutostartChecklist(
                         setup = setup,
                         restartNeeded = uiState.restartNeeded,
@@ -437,15 +439,15 @@ private fun Failed(
     Page(
         buttons = {
             if (page.retry) {
-                Button(onClick = onRetry, Modifier.fillMaxWidth()) { Text("Retry") }
+                Button(onClick = onRetry, Modifier.fillMaxWidth()) { Text(stringResource(R.string.retry)) }
                 // Where the connect only waited for the car: the one way to have the phone try itself.
                 if ((uiState.step as? PairRequestStep.NoLink)?.fromPhone == true) {
                     OutlinedButton(onClick = onConnectFromPhone, Modifier.fillMaxWidth()) { Text(CONNECT_FROM_PHONE) }
                 }
-                TextButton(onClick = onClose, Modifier.fillMaxWidth()) { Text("Close") }
+                TextButton(onClick = onClose, Modifier.fillMaxWidth()) { Text(stringResource(R.string.close)) }
             } else {
-                Button(onClick = onClose, Modifier.fillMaxWidth()) { Text("Close") }
-                TextButton(onClick = onOpenApp, Modifier.fillMaxWidth()) { Text("Open NBTApps") }
+                Button(onClick = onClose, Modifier.fillMaxWidth()) { Text(stringResource(R.string.close)) }
+                TextButton(onClick = onOpenApp, Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_nbtapps)) }
             }
         },
     ) {
@@ -460,7 +462,7 @@ private fun Failed(
         val car = uiState.chosen
         if (car != null && carStays(uiState)) {
             Card(Modifier.fillMaxWidth()) {
-                CardRow("${car.name} stays in NBTApps", "It is picked already when the next code comes.")
+                CardRow(appString(R.string.car_stays_saved, car.name), appString(R.string.selected_for_next_code))
             }
         }
     }

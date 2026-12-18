@@ -4,6 +4,8 @@ package com.nbtapps.store.data
 
 import android.security.keystore.KeyProperties
 import android.security.keystore.KeyProtection
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
@@ -90,9 +92,9 @@ class KeystorePairingKeys(private val io: CoroutineDispatcher = Dispatchers.IO) 
                 val store = opened ?: KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.also { opened = it }
                 block(store)
             } catch (e: GeneralSecurityException) {
-                throw IOException("The phone's key store failed: ${e.message ?: e.javaClass.simpleName}", e)
+                throw IOException(appString(R.string.keystore_failed, e.message ?: e.javaClass.simpleName), e)
             } catch (e: ProviderException) {
-                throw IOException("The phone's key store failed: ${e.message ?: e.javaClass.simpleName}", e)
+                throw IOException(appString(R.string.keystore_failed, e.message ?: e.javaClass.simpleName), e)
             }
         }
     }

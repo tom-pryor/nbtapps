@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.model
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -152,7 +154,7 @@ data class SerialEndpoint(
     val address: String,
     val deviceName: String,
 ) : Endpoint {
-    override val label: String get() = "Bluetooth serial to $deviceName"
+    override val label: String get() = appString(R.string.bluetooth_serial_to, deviceName)
 }
 
 /**

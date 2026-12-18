@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.pairing
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AutostartSetup
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -73,7 +75,7 @@ class CodePairing(
             // A set-up from an earlier pairing says nothing of this one.
             if (result.isSuccess) if (autostart) setup.begin(headUnitId) else setup.dismiss(headUnitId)
             // A code that was wrong is not typed over: it is cleared for the next one.
-            current.value = CodeEntry(error = result.exceptionOrNull()?.let { it.message ?: "The phone couldn't be paired" })
+            current.value = CodeEntry(error = result.exceptionOrNull()?.let { it.message ?: appString(R.string.the_phone_couldnt_be_paired) })
         }
     }
 }

@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.catalogue
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.crypto.Ed25519
 import com.nbtapps.store.data.link.monotonicMillis
 import com.nbtapps.store.model.CatalogueIndex
@@ -162,23 +164,23 @@ class DefaultCatalogueRepository(
 
     override suspend fun details(packageId: String): Result<PackageDetails> = load {
         val path = state.value.index?.packages?.find { it.id == packageId }?.details
-            ?: throw CatalogueFormatException("This package has no details")
+            ?: throw CatalogueFormatException(appString(R.string.details_missing))
         val details = CatalogueParser.parseDetails(source.fetch(path))
-        if (details.id != packageId) throw CatalogueFormatException("The package details are for a different package")
+        if (details.id != packageId) throw CatalogueFormatException(appString(R.string.details_mismatch))
         details
     }
 
     private suspend fun loadIndex(lastSerial: Long?): CatalogueIndex {
-        val keys = source.keys ?: throw CatalogueFormatException("This version of the app has no catalogue source yet")
+        val keys = source.keys ?: throw CatalogueFormatException(appString(R.string.catalogue_no_source))
         val bytes = source.fetch(CatalogueSource.INDEX_PATH)
         // The signature covers the exact bytes, so it is checked before anything reads them.
         val signature = source.fetch(CatalogueSource.INDEX_SIGNATURE_PATH)
         if (!Ed25519.verify(keys.index, bytes, signature)) {
-            throw CatalogueFormatException("The catalogue isn't signed by its source's key")
+            throw CatalogueFormatException(appString(R.string.catalogue_bad_signature))
         }
         val index = CatalogueParser.parseIndex(bytes)
         if (lastSerial != null && index.serial < lastSerial) {
-            throw CatalogueFormatException("The catalogue is older than the copy already loaded")
+            throw CatalogueFormatException(appString(R.string.catalogue_older))
         }
         return index
     }

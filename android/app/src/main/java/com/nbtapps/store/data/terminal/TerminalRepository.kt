@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.terminal
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.channels.ChannelEnd
 import com.nbtapps.store.data.channels.ChannelState
 import com.nbtapps.store.data.jobs.ConnectionState
@@ -20,6 +22,7 @@ import com.nbtapps.store.data.ssh.TunnelFailure
 import com.nbtapps.store.model.AgentText
 import com.nbtapps.store.model.ChannelCloseReason
 import com.nbtapps.store.model.ChannelError
+import com.nbtapps.store.quantityText
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -101,17 +104,17 @@ sealed interface TerminalEnd {
 /** The words of the app's own lines in a terminal ([TerminalBuffer.mark]). */
 object TerminalText {
     /** Above a shell that opens below the lines of one before it. */
-    const val NEW_SHELL = "New shell"
+    val NEW_SHELL: String get() = appString(R.string.new_shell)
 
     /** Below the lines of a shell that ended as [how] says. */
     fun ended(how: TerminalEnd): String = when (how) {
-        is TerminalEnd.Exited -> "The shell ended, with exit status ${how.status}"
-        TerminalEnd.ServerClosed -> "The head unit's SSH server closed the connection"
-        TerminalEnd.SwitchedOff -> "SSH access was switched off on the head unit"
-        TerminalEnd.PackageChanged -> "The SSH package was changed on the head unit"
-        is TerminalEnd.LinkLost -> "The link to the head unit ended: ${how.reason}"
-        TerminalEnd.Idle -> "Closed after ${TerminalRepository.IDLE_MS / 60_000} minutes with nothing sent or received"
-        TerminalEnd.ByUser -> "Closed"
+        is TerminalEnd.Exited -> appString(R.string.the_shell_ended_with_exit_status, how.status)
+        TerminalEnd.ServerClosed -> appString(R.string.the_head_unit_ssh_server_closed_the_connection)
+        TerminalEnd.SwitchedOff -> appString(R.string.ssh_access_was_switched_off_on_the_head)
+        TerminalEnd.PackageChanged -> appString(R.string.the_ssh_package_was_changed_on_the_head)
+        is TerminalEnd.LinkLost -> appString(R.string.the_link_to_the_head_unit_ended, how.reason)
+        TerminalEnd.Idle -> quantityText(R.plurals.shell_idle_minutes, (TerminalRepository.IDLE_MS / 60_000).toInt(), TerminalRepository.IDLE_MS / 60_000)
+        TerminalEnd.ByUser -> appString(R.string.closed)
     }
 }
 
@@ -382,7 +385,7 @@ class TerminalRepository(
             throw e
         } catch (e: Exception) {
             // Nothing that goes wrong here may end the app.
-            end = TerminalState.Failed(run.headUnitId, "The terminal ran into a fault: ${e.message ?: e.javaClass.simpleName}")
+            end = TerminalState.Failed(run.headUnitId, appString(R.string.the_terminal_ran_into_a_fault, e.message ?: e.javaClass.simpleName))
         } finally {
             finish(run, end)
         }
@@ -435,7 +438,7 @@ class TerminalRepository(
             lostWith(run, (e.end as? ShellEnd.TunnelCut)?.end)
             return notStarted(id, e.end)
         } catch (e: IOException) {
-            return TerminalState.Failed(id, e.message ?: "The terminal couldn't be opened")
+            return TerminalState.Failed(id, e.message ?: appString(R.string.the_terminal_couldnt_be_opened))
         }
         val closing = synchronized(lock) {
             run.shell = shell
@@ -558,47 +561,47 @@ class TerminalRepository(
             ChannelError.OFF -> TerminalState.Off(id)
             ChannelError.NOT_FOUND -> TerminalState.NoPackage(id)
             ChannelError.UNSUPPORTED -> TerminalState.Unsupported(id)
-            ChannelError.BUSY -> TerminalState.Failed(id, "The head unit is busy with a job. Open the terminal once it has finished.")
-            ChannelError.UNAVAILABLE -> TerminalState.Failed(id, "The SSH package on the head unit didn't start")
-            ChannelError.TOO_MANY -> TerminalState.Failed(id, "The link to the head unit has as many connections open as it can take")
+            ChannelError.BUSY -> TerminalState.Failed(id, appString(R.string.terminal_wait_job))
+            ChannelError.UNAVAILABLE -> TerminalState.Failed(id, appString(R.string.terminal_package_failed))
+            ChannelError.TOO_MANY -> TerminalState.Failed(id, appString(R.string.terminal_max_channels))
             else -> TerminalState.Failed(id, AgentText.request(failure.code))
         }
         is TunnelFailure.Relay -> TerminalState.Failed(
             id,
             when (failure.code) {
-                RelayError.TOO_MANY -> "The head unit's SSH server has as many connections as it takes"
-                RelayError.FAILED -> "The head unit's SSH server couldn't be started"
-                RelayError.BAD_KEYS -> "The SSH package on the head unit didn't take this phone's key"
-                else -> "The SSH package on the head unit refused the connection (${failure.code})"
+                RelayError.TOO_MANY -> appString(R.string.terminal_max_connections)
+                RelayError.FAILED -> appString(R.string.terminal_server_failed)
+                RelayError.BAD_KEYS -> appString(R.string.terminal_bad_key)
+                else -> appString(R.string.terminal_refused, failure.code)
             },
         )
-        is TunnelFailure.BadAnswer -> TerminalState.Failed(id, "The SSH package on the head unit sent an answer this app can't read")
+        is TunnelFailure.BadAnswer -> TerminalState.Failed(id, appString(R.string.terminal_invalid_response))
         is TunnelFailure.Closed -> cutBefore(id, failure.end)
         is TunnelFailure.NoAnswer -> TerminalState.Failed(
             id,
-            if (failure.toKeys) "The SSH package on the head unit didn't answer in time" else "The head unit didn't open SSH in time",
+            if (failure.toKeys) appString(R.string.terminal_package_timeout) else appString(R.string.terminal_open_timeout),
         )
     }
 
     /** What a shell that did not start is shown as. */
     private fun notStarted(id: String, end: ShellEnd): TerminalState = when (end) {
-        ShellEnd.NoPty -> TerminalState.Failed(id, "The head unit has no pty driver running, so it can't give a terminal")
-        ShellEnd.HostKeyRefused -> TerminalState.Failed(id, "The head unit's SSH server isn't the one the agent named, so nothing was sent to it")
-        ShellEnd.LoginRefused -> TerminalState.Failed(id, "The head unit's SSH server didn't take this phone's key")
+        ShellEnd.NoPty -> TerminalState.Failed(id, appString(R.string.terminal_no_pty))
+        ShellEnd.HostKeyRefused -> TerminalState.Failed(id, appString(R.string.terminal_host_key_mismatch))
+        ShellEnd.LoginRefused -> TerminalState.Failed(id, appString(R.string.terminal_login_failed))
         is ShellEnd.Failed -> TerminalState.Failed(id, end.reason)
         is ShellEnd.TunnelCut -> cutBefore(id, end.end)
-        else -> TerminalState.Failed(id, "The shell didn't open")
+        else -> TerminalState.Failed(id, appString(R.string.terminal_open_failed))
     }
 
     /** What a channel that ended before the shell was open is shown as. */
     private fun cutBefore(id: String, end: ChannelEnd): TerminalState = when (end) {
         is ChannelEnd.ByAgent -> when (end.reason) {
             ChannelCloseReason.OFF -> TerminalState.Off(id)
-            ChannelCloseReason.PACKAGE_CHANGED -> TerminalState.Failed(id, "The SSH package was being changed on the head unit. Try again once the job has finished.")
-            else -> TerminalState.Failed(id, "The head unit closed the SSH connection before it was up")
+            ChannelCloseReason.PACKAGE_CHANGED -> TerminalState.Failed(id, appString(R.string.terminal_package_changing))
+            else -> TerminalState.Failed(id, appString(R.string.terminal_closed_by_unit))
         }
-        ChannelEnd.ByApp -> TerminalState.Failed(id, "The SSH connection was closed before it was up")
-        is ChannelEnd.AgentFault -> TerminalState.Failed(id, "The head unit broke the channel's rules: ${end.what}")
+        ChannelEnd.ByApp -> TerminalState.Failed(id, appString(R.string.terminal_closed_early))
+        is ChannelEnd.AgentFault -> TerminalState.Failed(id, appString(R.string.terminal_protocol_error, end.what))
         is ChannelEnd.LinkLost -> TerminalState.Failed(id, end.reason)
     }
 
@@ -612,14 +615,14 @@ class TerminalRepository(
                 ChannelCloseReason.OFF -> TerminalState.Ended(id, TerminalEnd.SwitchedOff)
                 ChannelCloseReason.PACKAGE_CHANGED -> TerminalState.Ended(id, TerminalEnd.PackageChanged)
                 ChannelCloseReason.CLOSED -> TerminalState.Ended(id, TerminalEnd.ServerClosed)
-                else -> TerminalState.Failed(id, "The head unit closed the SSH connection (${cut.reason})")
+                else -> TerminalState.Failed(id, appString(R.string.terminal_closed, cut.reason))
             }
             ChannelEnd.ByApp -> TerminalState.Ended(id, closing ?: TerminalEnd.ByUser)
             is ChannelEnd.LinkLost -> TerminalState.Ended(id, TerminalEnd.LinkLost(cut.reason))
-            is ChannelEnd.AgentFault -> TerminalState.Failed(id, "The head unit broke the channel's rules: ${cut.what}")
+            is ChannelEnd.AgentFault -> TerminalState.Failed(id, appString(R.string.terminal_protocol_error, cut.what))
         }
         is ShellEnd.Failed -> TerminalState.Failed(id, end.reason)
-        else -> TerminalState.Failed(id, "The shell ended")
+        else -> TerminalState.Failed(id, appString(R.string.terminal_ended))
     }
 
     companion object {
@@ -642,7 +645,7 @@ class TerminalRepository(
         const val DEFAULT_COLUMNS = 80
         const val DEFAULT_ROWS = 24
 
-        private const val NOT_CONNECTED = "Not connected to the head unit"
-        private const val CONNECT_FAILED = "The head unit couldn't be reached"
+        private val NOT_CONNECTED: String get() = appString(R.string.not_connected_to_the_head_unit)
+        private val CONNECT_FAILED: String get() = appString(R.string.the_head_unit_couldnt_be_reached)
     }
 }

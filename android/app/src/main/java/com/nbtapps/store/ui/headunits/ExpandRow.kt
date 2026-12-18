@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /**
  * A row that opens and closes a section below it, which the caller shows while [open]: [title], with [line] under
@@ -33,8 +34,8 @@ internal fun ExpandRow(title: String, line: String?, open: Boolean, onToggle: ()
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable(role = Role.Button, onClickLabel = if (open) "Close" else "Open", onClick = onToggle)
-            .semantics { stateDescription = if (open) "Open" else "Closed" }
+            .clickable(role = Role.Button, onClickLabel = if (open) appString(R.string.close) else appString(R.string.label_open), onClick = onToggle)
+            .semantics { stateDescription = if (open) appString(R.string.label_open) else appString(R.string.closed) }
             .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

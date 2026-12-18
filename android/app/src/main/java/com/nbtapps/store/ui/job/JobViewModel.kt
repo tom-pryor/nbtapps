@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.PrereleaseRepository
 import com.nbtapps.store.data.catalogue.CatalogueRepository
 import com.nbtapps.store.data.jobs.ConnectionState
@@ -252,7 +254,7 @@ class JobViewModel @Inject constructor(
 
     private suspend fun prepare(): Review {
         val connected = jobs.connection.value as? ConnectionState.Connected
-            ?: return Review.Failed("Connect to the head unit's agent first.")
+            ?: return Review.Failed(appString(R.string.connect_to_the_head_unit_agent_first))
 
         route.removeId?.let { id ->
             return jobs.plan(emptyList(), listOf(RemoveTarget(id, local.value.deleteData)), emptyList()).toReview()
@@ -260,11 +262,11 @@ class JobViewModel @Inject constructor(
 
         val id = requireNotNull(route.installId)
         if (catalogue.catalogue.value.index == null) catalogue.refresh()
-        val index = catalogue.catalogue.value.index ?: return Review.Failed("The catalogue couldn't be loaded.")
+        val index = catalogue.catalogue.value.index ?: return Review.Failed(appString(R.string.the_catalogue_couldnt_be_loaded))
         val pkg = index.packages.find { it.id == id }
         // The version the package's page asked for, which may be a pre-release: that page offers one only with its switch on.
         val version = pkg?.let { it.versions + it.prereleases }?.find { it.version == route.installVersion }
-            ?: return Review.Failed("The catalogue no longer has this version.")
+            ?: return Review.Failed(appString(R.string.the_catalogue_no_longer_has_this_version))
 
         val switchedOn = prereleases.switchedOn.first()
         val prep = installPrep(index, pkg, version, connected.installed, connected.info.agentVersion, switchedOn)
@@ -281,6 +283,6 @@ class JobViewModel @Inject constructor(
 
     private fun Result<Plan>.toReview(): Review = fold(
         onSuccess = { Review.Ready(it) },
-        onFailure = { Review.Failed(it.message ?: "The head unit didn't answer.") },
+        onFailure = { Review.Failed(it.message ?: appString(R.string.the_head_unit_didnt_answer_sentence)) },
     )
 }

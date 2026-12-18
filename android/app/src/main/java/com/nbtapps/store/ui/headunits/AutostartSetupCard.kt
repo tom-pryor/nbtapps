@@ -19,17 +19,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AutostartStep
+import com.nbtapps.store.quantityText
 
 /** What the box on the pairing screens is called. */
-internal const val ENABLE_AUTOSTART = "Enable autostart"
+internal val ENABLE_AUTOSTART: String get() = appString(R.string.enable_autostart)
 
 /** The line under it: what ticking it does. */
-internal const val ENABLE_AUTOSTART_NOTE =
-    "The agent then starts with the car. The iDrive plugin does the starting, and is installed if the car doesn't have it. " +
-        "Last, if an app was installed on the head unit by hand, you are asked about it."
+internal val ENABLE_AUTOSTART_NOTE: String get() = appString(R.string.enable_autostart_summary)
 
 /**
  * The box on both pairing screens, under [AdvancedAutostart], that has the head unit set up to start the agent with
@@ -78,22 +80,22 @@ internal data class AutostartSetupText(
  * restart, as it does once the plugin is installed; it is offered only once the set-up is done.
  */
 internal fun autostartSetupText(step: AutostartStep, restartNeeded: Boolean): AutostartSetupText = when (step) {
-    AutostartStep.Checking -> AutostartSetupText("Checking the head unit…", working = true)
+    AutostartStep.Checking -> AutostartSetupText(appString(R.string.checking_the_head_unit), working = true)
     is AutostartStep.AskRemoval -> AutostartSetupText(
         step.problem.title,
         lead = startsText(step.switchedOn),
         question = removalQuestion(step.problem.moves.size, step.problem.paths.size, step.changed),
-        fixLabel = step.problem.fix?.label ?: "Put it right",
+        fixLabel = step.problem.fix?.label ?: appString(R.string.put_it_right),
     )
-    is AutostartStep.Removing -> AutostartSetupText("Putting this right: ${step.problem.title}…", working = true, lead = startsText(step.switchedOn))
-    AutostartStep.Downloading -> AutostartSetupText("Getting the iDrive plugin…", working = true)
-    is AutostartStep.Installing -> AutostartSetupText("Installing the iDrive plugin…", working = true)
-    AutostartStep.SwitchingOn -> AutostartSetupText("Switching on…", working = true)
+    is AutostartStep.Removing -> AutostartSetupText(appString(R.string.putting_this_right, step.problem.title), working = true, lead = startsText(step.switchedOn))
+    AutostartStep.Downloading -> AutostartSetupText(appString(R.string.getting_the_idrive_plugin), working = true)
+    is AutostartStep.Installing -> AutostartSetupText(appString(R.string.installing_the_idrive_plugin), working = true)
+    AutostartStep.SwitchingOn -> AutostartSetupText(appString(R.string.switching_on), working = true)
     is AutostartStep.Done -> AutostartSetupText(
-        startsText(step.changed) + if (step.moved > 0 || step.removed > 0) " Of what was installed by hand, ${doneCounts(step.moved, step.removed)}." else "",
+        startsText(step.changed) + if (step.moved > 0 || step.removed > 0) appString(R.string.manual_install_summary, doneCounts(step.moved, step.removed)) else "",
         restart = (if (step.changed) AUTOSTART_RESTART_NEEDED else AUTOSTART_RESTART_TO_FINISH).takeIf { restartNeeded },
         note = when {
-            step.fixFailed != null -> "${step.fixFailed} The head unit's page still has it."
+            step.fixFailed != null -> appString(R.string.fix_still_listed, step.fixFailed)
             step.left -> AUTOSTART_SOMETHING_LEFT
             else -> null
         },
@@ -104,43 +106,36 @@ internal fun autostartSetupText(step: AutostartStep, restartNeeded: Boolean): Au
 
 /** Whether the agent starts with the car now that the set-up [switchedOn] it, or did already. */
 internal fun startsText(switchedOn: Boolean): String =
-    if (switchedOn) "The agent now starts with the car." else "The agent already starts with the car."
-
-/** "1 folder" or "2 paths": [count] of [thing]. */
-private fun counted(count: Int, thing: String): String = if (count == 1) "1 $thing" else "$count ${thing}s"
+    if (switchedOn) appString(R.string.autostart_now_enabled) else appString(R.string.autostart_already_enabled)
 
 /**
  * What the card asks about a problem whose fix moves [moves] folders aside and removes [paths] paths. [changed]:
  * the files changed since the list was last shown.
  */
 internal fun removalQuestion(moves: Int, paths: Int, changed: Boolean): String {
-    val move = if (moves > 0) "moves ${counted(moves, "folder")} aside, where ${if (moves == 1) "it is" else "they are"} kept" else null
-    val remove = if (paths > 0) "removes ${counted(paths, "path")}" else null
-    val does = listOfNotNull(move, remove).joinToString(", and ")
-    val text = "Last, the checks found this on the head unit. Its fix $does. Each one is shown to you before anything " +
-        "changes; Skip leaves it all as it is, and the head unit's page keeps it."
-    return if (changed) "The files changed since they were listed. $text" else text
+    val move = if (moves > 0) quantityText(R.plurals.move_and_keep_folders, moves, moves) else null
+    val remove = if (paths > 0) quantityText(R.plurals.remove_paths, paths, paths) else null
+    val does = listOfNotNull(move, remove).joinToString(appString(R.string.list_comma_and))
+    val text = appString(R.string.fix_explanation, does)
+    return if (changed) appString(R.string.fix_files_changed, text) else text
 }
 
 /** What the fixes did, as the end of a sentence: "1 folder was moved aside and 4 paths were removed". */
 internal fun doneCounts(moved: Int, removed: Int): String {
-    val move = if (moved > 0) "${counted(moved, "folder")} ${if (moved == 1) "was" else "were"} moved aside" else null
-    val remove = if (removed > 0) "${counted(removed, "path")} ${if (removed == 1) "was" else "were"} removed" else null
-    return listOfNotNull(move, remove).joinToString(" and ")
+    val move = if (moved > 0) quantityText(R.plurals.folders_moved, moved, moved) else null
+    val remove = if (removed > 0) quantityText(R.plurals.paths_removed, removed, removed) else null
+    return listOfNotNull(move, remove).joinToString(appString(R.string.list_and))
 }
 
 /** Where a fix left something on the head unit. */
-internal const val AUTOSTART_SOMETHING_LEFT = "Something is still there: the head unit's page shows what."
+internal val AUTOSTART_SOMETHING_LEFT: String get() = appString(R.string.files_remaining)
 
 /** Where only a fix needs the restart: the set-up switched nothing on. */
-internal const val AUTOSTART_RESTART_TO_FINISH =
-    "iDrive has to restart to finish. That restarts the whole head unit, and the app loses its link."
+internal val AUTOSTART_RESTART_TO_FINISH: String get() = appString(R.string.restart_to_complete)
 
-internal const val AUTOSTART_RESTART_NEEDED =
-    "iDrive has to restart before it loads the plugin. That restarts the whole head unit, and the app loses its link."
+internal val AUTOSTART_RESTART_NEEDED: String get() = appString(R.string.restart_to_load_plugin)
 
-internal const val AUTOSTART_RESTARTING =
-    "iDrive is restarting. The agent starts about 15 seconds after it is back. Connect again then."
+internal val AUTOSTART_RESTARTING: String get() = quantityText(R.plurals.autostart_restarting, 15, 15)
 
 /**
  * The set-up at [step], on a card: where it stands, the fix's button and Skip where it asks about what was installed
@@ -165,7 +160,7 @@ fun AutostartSetupCard(
     val text = autostartSetupText(step, restartNeeded)
     Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Setting up", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.setting_up), style = MaterialTheme.typography.titleMedium)
             text.lead?.let { Text(it) }
             if (text.working) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -187,15 +182,15 @@ fun AutostartSetupCard(
             if (text.question != null) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Button(onClick = onRemove) { Text("${text.fixLabel}…") }
-                    TextButton(onClick = onSkip) { Text("Skip") }
+                    TextButton(onClick = onSkip) { Text(stringResource(R.string.skip)) }
                 }
             }
             if (text.failed || text.restart != null || showJob || hide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (text.failed) Button(onClick = onRetry) { Text("Retry") }
-                    if (text.restart != null) Button(onClick = onRestart) { Text("Restart iDrive now") }
-                    if (showJob) TextButton(onClick = { onOpenJob?.invoke() }) { Text("Show progress") }
-                    if (hide) TextButton(onClick = { onDismiss?.invoke() }) { Text("Hide") }
+                    if (text.failed) Button(onClick = onRetry) { Text(stringResource(R.string.retry)) }
+                    if (text.restart != null) Button(onClick = onRestart) { Text(stringResource(R.string.restart_idrive_now)) }
+                    if (showJob) TextButton(onClick = { onOpenJob?.invoke() }) { Text(stringResource(R.string.show_progress)) }
+                    if (hide) TextButton(onClick = { onDismiss?.invoke() }) { Text(stringResource(R.string.hide)) }
                 }
             }
         }

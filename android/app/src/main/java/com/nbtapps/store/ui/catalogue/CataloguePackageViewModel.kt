@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.PrereleaseRepository
 import com.nbtapps.store.data.catalogue.CatalogueRepository
@@ -29,6 +31,7 @@ import com.nbtapps.store.model.ChangelogEntry
 import com.nbtapps.store.model.PackageDetails
 import com.nbtapps.store.model.PackageVersion
 import com.nbtapps.store.model.SemVer
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.ui.navigation.CataloguePackageRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.net.URI
@@ -249,7 +252,7 @@ internal const val LIST_CAP = 10
 /** The entries of what is new that are shown while the list is closed. */
 internal const val CHANGELOG_CLOSED = 3
 
-private const val REST_ON_WEBSITE = " For the rest, see the package's website."
+private val REST_ON_WEBSITE: String get() = appString(R.string.versions_on_website)
 
 /**
  * What is new as it is shown: the newest [CHANGELOG_CLOSED] entries while closed, the newest [LIST_CAP] while
@@ -259,12 +262,12 @@ internal fun shownChangelog(rows: List<ChangelogRow>, open: Boolean, website: Bo
     val count = rows.size
     if (count <= CHANGELOG_CLOSED) return ShownList(rows)
     val toggle = when {
-        open -> "Show fewer"
-        count <= LIST_CAP -> "Show all $count releases"
-        else -> "Show $LIST_CAP of $count releases"
+        open -> appString(R.string.show_fewer)
+        count <= LIST_CAP -> quantityText(R.plurals.show_all_releases, count, count)
+        else -> quantityText(R.plurals.show_recent_releases, count, LIST_CAP, count)
     }
     val notice = if (open && count > LIST_CAP) {
-        "Showing the newest $LIST_CAP of $count releases." + if (website) REST_ON_WEBSITE else ""
+        quantityText(R.plurals.recent_releases, count, LIST_CAP, count) + if (website) REST_ON_WEBSITE else ""
     } else {
         null
     }
@@ -291,19 +294,19 @@ internal fun shownVersions(
         val one = listOfNotNull(rows.getOrNull(installed) ?: offered ?: rows.firstOrNull())
         val toggle = when {
             count <= one.size -> null
-            count <= LIST_CAP -> "Show all $count versions"
-            else -> "Show $LIST_CAP of $count versions"
+            count <= LIST_CAP -> quantityText(R.plurals.show_all_versions, count, count)
+            else -> quantityText(R.plurals.show_recent_versions, count, LIST_CAP, count)
         }
         return ShownList(one, toggle = toggle)
     }
     val extra = if (installed >= LIST_CAP) rows[installed] else null
     val notice = if (count > LIST_CAP) {
-        "Showing the newest $LIST_CAP of $count versions" + (if (extra != null) ", and the installed one." else ".") +
+        quantityText(R.plurals.versions_shown, count, LIST_CAP, count, if (extra != null) appString(R.string.including_installed) else appString(R.string.full_stop)) +
             if (website) REST_ON_WEBSITE else ""
     } else {
         null
     }
-    return ShownList(rows.take(LIST_CAP), extra, toggle = "Show fewer".takeIf { count > 1 }, notice = notice)
+    return ShownList(rows.take(LIST_CAP), extra, toggle = appString(R.string.show_fewer).takeIf { count > 1 }, notice = notice)
 }
 
 /**
@@ -324,8 +327,8 @@ internal fun website(homepage: String?): String? {
 data class HeaderMarks(val installed: String? = null, val update: String? = null)
 
 internal fun headerMarks(get: GetState?): HeaderMarks = HeaderMarks(
-    installed = get?.installedVersion?.let { "Installed $it" },
-    update = get?.takeIf { it.updateAvailable }?.let { "Update to ${it.version.version}" },
+    installed = get?.installedVersion?.let { appString(R.string.installed_version, it) },
+    update = get?.takeIf { it.updateAvailable }?.let { appString(R.string.update_to, it.version.version) },
 )
 
 /** [version] is among the stable versions of [pkg], and has no pre-release part: one that has been promoted. */
@@ -401,13 +404,13 @@ private fun getState(
         incompatible = when {
             status.needsSwitch -> null
             // This app's own, whatever the head unit.
-            status.needsApp -> "$NEEDS_NEWER_APP: ${version.requires.app?.let(::rangeLabel)}. This app is ${AppVersion.current}."
+            status.needsApp -> appString(R.string.app_version_required, NEEDS_NEWER_APP, version.requires.app?.let(::rangeLabel), AppVersion.current)
             agentVersion == null -> null
             // Asked for instead: the agent that would run it is a pre-release.
             agentAsk -> null
-            !status.suits -> "Needs agent ${version.agentRange?.let(::rangeLabel)}; this head unit's agent is $agentVersion."
+            !status.suits -> appString(R.string.agent_version_required, version.agentRange?.let(::rangeLabel), agentVersion)
             resolution?.unavailable.orEmpty().isNotEmpty() ->
-                "Needs ${resolution?.unavailable.orEmpty().joinToString { it.id }}, which this catalogue doesn't have in a version that fits."
+                appString(R.string.incompatible_dependency, resolution?.unavailable.orEmpty().joinToString { it.id })
             else -> null
         },
         offeredPrerelease = status.offeredPrerelease,

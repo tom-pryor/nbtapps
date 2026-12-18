@@ -25,9 +25,11 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,7 +56,7 @@ private fun <T> loaded(read: (AssetManager) -> T): Loaded<T> {
 }
 
 /** What a page says where its list or its text could not be read: the build puts both in, so this is not expected. */
-internal const val LICENCES_MISSING = "The licences couldn't be read from this copy of the app."
+internal val LICENCES_MISSING: String get() = appString(R.string.the_licences_couldnt_be_read_from_this_copy)
 
 /**
  * The projects whose code the app includes, each with its licence; a tap opens the licence's text
@@ -65,7 +67,7 @@ internal const val LICENCES_MISSING = "The licences couldn't be read from this c
 fun LicencesScreen(onBack: () -> Unit, onOpenLicence: (String) -> Unit) {
     val list = loaded(::readLicences)
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Open-source licences") }, navigationIcon = { BackButton(onBack) }) },
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.open_source_licences)) }, navigationIcon = { BackButton(onBack) }) },
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             if (list.failed) item { Text(LICENCES_MISSING, Modifier.padding(16.dp), style = MaterialTheme.typography.bodyLarge) }
@@ -125,6 +127,6 @@ fun LicenceScreen(licenceId: String, onBack: () -> Unit) {
 /** The line over a licence's text: which of the projects come under it. */
 internal fun licenceUsedBy(projects: List<String>): String = when (projects.size) {
     0 -> ""
-    1 -> "The licence of ${projects[0]}."
-    else -> "The licence of ${projects.dropLast(1).joinToString(", ")} and ${projects.last()}."
+    1 -> appString(R.string.licence_project, projects[0])
+    else -> appString(R.string.licence_projects, projects.dropLast(1).joinToString(", "), projects.last())
 }

@@ -26,12 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /**
  * For the actions of a top bar: the selected head unit by name, with a dot for the app's link to it. A tap opens
@@ -76,7 +79,7 @@ private fun HeadUnitIndicatorContent(
     when {
         // Nothing until the saved head units are read: "Set up your car" must not flash up for a user who has one.
         !uiState.loaded -> Unit
-        unit == null -> if (onSetUp != null) TextButton(onClick = onSetUp) { Text("Set up your car") }
+        unit == null -> if (onSetUp != null) TextButton(onClick = onSetUp) { Text(stringResource(R.string.set_up_your_car)) }
         else -> Box {
             var open by remember { mutableStateOf(false) }
             TextButton(
@@ -110,17 +113,17 @@ private fun HeadUnitIndicatorContent(
                 HorizontalDivider()
                 when (uiState.status) {
                     IndicatorStatus.CONNECTED ->
-                        DropdownMenuItem(text = { Text("Disconnect") }, onClick = { open = false; onDisconnect() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.disconnect)) }, onClick = { open = false; onDisconnect() })
                     // The line above says it, and there is nothing to do but wait.
                     IndicatorStatus.CONNECTING -> Unit
                     // The link is up and held for the code, so it can be let go as a connected one can.
                     IndicatorStatus.NEEDS_PAIRING -> {
-                        DropdownMenuItem(text = { Text("Pair this phone") }, onClick = { open = false; onPairHeadUnit(unit.id) })
-                        DropdownMenuItem(text = { Text("Disconnect") }, onClick = { open = false; onDisconnect() })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.pair_this_phone)) }, onClick = { open = false; onPairHeadUnit(unit.id) })
+                        DropdownMenuItem(text = { Text(stringResource(R.string.disconnect)) }, onClick = { open = false; onDisconnect() })
                     }
                     IndicatorStatus.FAILED, IndicatorStatus.IDLE -> if (uiState.canConnect) {
                         DropdownMenuItem(
-                            text = { Text(if (uiState.status == IndicatorStatus.FAILED) "Connect again" else "Connect") },
+                            text = { Text(if (uiState.status == IndicatorStatus.FAILED) stringResource(R.string.connect_again) else stringResource(R.string.connect)) },
                             onClick = { open = false; onConnect(unit.id) },
                         )
                         if (uiState.fromPhone) {
@@ -131,21 +134,21 @@ private fun HeadUnitIndicatorContent(
                         }
                     }
                 }
-                DropdownMenuItem(text = { Text("Head unit details") }, onClick = { open = false; onOpenHeadUnit(unit.id) })
+                DropdownMenuItem(text = { Text(stringResource(R.string.head_unit_details)) }, onClick = { open = false; onOpenHeadUnit(unit.id) })
                 if (uiState.others.isNotEmpty()) {
                     HorizontalDivider()
                     // The app has one link: a connect to another head unit ends this one, and a job over it with it.
                     val canSwitch = !uiState.busy && uiState.status != IndicatorStatus.CONNECTING
                     uiState.others.forEach { other ->
                         DropdownMenuItem(
-                            text = { Text("Connect to ${other.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            text = { Text(stringResource(R.string.connect_to, other.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                             onClick = { open = false; onConnect(other.id) },
                             enabled = canSwitch,
                         )
                     }
                     if (uiState.busy) {
                         Text(
-                            "A job is running on ${unit.name}.",
+                            appString(R.string.a_job_is_running_on, unit.name),
                             Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,

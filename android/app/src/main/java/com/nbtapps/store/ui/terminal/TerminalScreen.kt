@@ -65,6 +65,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -79,6 +80,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.ssh.SshTunnel
 import com.nbtapps.store.data.terminal.TerminalLine
 import com.nbtapps.store.ui.rememberNotificationAsk
@@ -93,13 +95,13 @@ private val LinesPaddingH = 12.dp
 private val LinesPaddingV = 8.dp
 
 /** The texts of the states with no lines. */
-internal const val TERMINAL_OPENING = "Opening a terminal…"
-internal const val TERMINAL_HELD = "Paused while a job runs on the head unit"
-internal const val TERMINAL_OFF = "SSH access is switched off"
-internal const val TERMINAL_NO_PACKAGE = "SSH access isn't installed on this head unit"
-internal const val TERMINAL_UNSUPPORTED = "This head unit's agent is too old for a terminal. Update the agent."
-internal const val TERMINAL_ELSEWHERE = "A terminal is open on another head unit. The app has one open at a time."
-internal const val TERMINAL_OTHER_CLOSED = "The terminal on the other head unit has closed."
+internal val TERMINAL_OPENING: String get() = appString(R.string.opening_a_terminal)
+internal val TERMINAL_HELD: String get() = appString(R.string.paused_while_a_job_runs_on_the_head)
+internal val TERMINAL_OFF: String get() = appString(R.string.ssh_access_is_switched_off)
+internal val TERMINAL_NO_PACKAGE: String get() = appString(R.string.ssh_access_isnt_installed_on_this_head_unit)
+internal val TERMINAL_UNSUPPORTED: String get() = appString(R.string.terminal_unsupported)
+internal val TERMINAL_ELSEWHERE: String get() = appString(R.string.terminal_elsewhere)
+internal val TERMINAL_OTHER_CLOSED: String get() = appString(R.string.terminal_elsewhere_closed)
 
 /**
  * A shell on the head unit, through the SSH package: its output as lines, newest at the bottom; a row of control keys
@@ -178,7 +180,7 @@ private fun TerminalLayout(
             if (!compact) TopAppBar(
                 title = {
                     Column {
-                        Text("Terminal", maxLines = 1)
+                        Text(stringResource(R.string.terminal), maxLines = 1)
                         uiState.name?.let {
                             Text(
                                 it,
@@ -191,7 +193,7 @@ private fun TerminalLayout(
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
                 actions = {
                     if (uiState.hasActions) {
@@ -199,15 +201,15 @@ private fun TerminalLayout(
                         IconButton(
                             onClick = {
                                 context.getSystemService(ClipboardManager::class.java)
-                                    ?.setPrimaryClip(ClipData.newPlainText("NBTApps terminal", viewModel.copyText()))
+                                    ?.setPrimaryClip(ClipData.newPlainText(appString(R.string.nbtapps_terminal), viewModel.copyText()))
                             },
                             enabled = hasLines,
-                        ) { Icon(painterResource(R.drawable.ic_content_copy), contentDescription = "Copy all") }
+                        ) { Icon(painterResource(R.drawable.ic_content_copy), contentDescription = stringResource(R.string.copy_all)) }
                         IconButton(onClick = viewModel::clear, enabled = hasLines) {
-                            Icon(painterResource(R.drawable.ic_clear_all), contentDescription = "Clear")
+                            Icon(painterResource(R.drawable.ic_clear_all), contentDescription = stringResource(R.string.clear))
                         }
                         IconButton(onClick = viewModel::close, enabled = uiState.canClose) {
-                            Icon(painterResource(R.drawable.ic_close), contentDescription = "Close")
+                            Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.close))
                         }
                     }
                 },
@@ -223,19 +225,19 @@ private fun TerminalLayout(
         ) {
             when (val view = uiState.view) {
                 TerminalView.Opening, is TerminalView.Open, TerminalView.Ended -> Shell(uiState, viewModel, compact, onOpen)
-                is TerminalView.Failed -> NoShell(view.reason, compact, error = true, button = "Try again", onClick = onOpen)
+                is TerminalView.Failed -> NoShell(view.reason, compact, error = true, button = appString(R.string.try_again), onClick = onOpen)
                 TerminalView.Off -> NoShell(
                     TERMINAL_OFF,
                     compact,
-                    button = "Switch on",
+                    button = appString(R.string.switch_on),
                     onClick = viewModel::askOn,
                     enabled = !uiState.switchingOn,
                     problem = uiState.switchError,
                 )
-                TerminalView.NoPackage -> NoShell(TERMINAL_NO_PACKAGE, compact, button = "Open in catalogue", onClick = { onOpenPackage(SshTunnel.PACKAGE) })
+                TerminalView.NoPackage -> NoShell(TERMINAL_NO_PACKAGE, compact, button = appString(R.string.open_in_catalogue), onClick = { onOpenPackage(SshTunnel.PACKAGE) })
                 TerminalView.Unsupported -> NoShell(TERMINAL_UNSUPPORTED, compact)
                 TerminalView.Elsewhere -> NoShell(TERMINAL_ELSEWHERE, compact)
-                TerminalView.OtherClosed -> NoShell(TERMINAL_OTHER_CLOSED, compact, button = "Open terminal", onClick = onOpen)
+                TerminalView.OtherClosed -> NoShell(TERMINAL_OTHER_CLOSED, compact, button = appString(R.string.open_terminal), onClick = onOpen)
             }
         }
     }
@@ -254,7 +256,7 @@ private fun ColumnScope.Shell(uiState: TerminalUiState, viewModel: TerminalViewM
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         val vertical = if (compact) 4.dp else 12.dp
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = vertical, bottom = if (compact) 8.dp else 16.dp)) {
-            Button(onClick = onOpen) { Text("Open again") }
+            Button(onClick = onOpen) { Text(stringResource(R.string.open_again)) }
         }
     } else {
         if (compact) {
@@ -365,7 +367,7 @@ private fun Lines(uiState: TerminalUiState, viewModel: TerminalViewModel, modifi
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp),
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) { Icon(painterResource(R.drawable.ic_arrow_downward), contentDescription = "Jump to end") }
+            ) { Icon(painterResource(R.drawable.ic_arrow_downward), contentDescription = stringResource(R.string.jump_to_end)) }
         }
     }
 }
@@ -400,10 +402,10 @@ private fun KeyRow(enabled: Boolean, viewModel: TerminalViewModel) {
         Spacer(Modifier.weight(1f))
         Row {
             IconButton(onClick = viewModel::earlier, enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_expand_less), contentDescription = "Earlier line")
+                Icon(painterResource(R.drawable.ic_expand_less), contentDescription = stringResource(R.string.earlier_line))
             }
             IconButton(onClick = viewModel::later, enabled = enabled) {
-                Icon(painterResource(R.drawable.ic_expand_more), contentDescription = "Later line")
+                Icon(painterResource(R.drawable.ic_expand_more), contentDescription = stringResource(R.string.later_line))
             }
         }
     }
@@ -437,7 +439,7 @@ private fun InputRow(enabled: Boolean, viewModel: TerminalViewModel, compact: Bo
             modifier = Modifier.weight(1f),
             enabled = enabled,
             singleLine = true,
-            placeholder = { Text("Command") },
+            placeholder = { Text(stringResource(R.string.command)) },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrectEnabled = false,
@@ -447,7 +449,7 @@ private fun InputRow(enabled: Boolean, viewModel: TerminalViewModel, compact: Bo
             keyboardActions = KeyboardActions(onSend = { viewModel.send() }),
         )
         if (compact) Key("Ctrl+C", enabled) { viewModel.key(ControlKey.CTRL_C) }
-        Button(onClick = viewModel::send, enabled = enabled) { Text("Send") }
+        Button(onClick = viewModel::send, enabled = enabled) { Text(stringResource(R.string.send)) }
     }
 }
 

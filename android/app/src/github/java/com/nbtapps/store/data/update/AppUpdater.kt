@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.update
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.catalogue.CatalogueSource
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.crypto.newSha256
@@ -147,7 +149,7 @@ class AppUpdater(
                 run(release)
                 null
             } catch (e: IOException) {
-                e.message ?: "The update failed."
+                e.message ?: appString(R.string.update_failed)
             }
             if (failure != null) current.value = UpdateState.Failed(failure)
         }
@@ -194,7 +196,7 @@ class AppUpdater(
     /** The APK of [release] in [dir], whole and with the hash the catalogue gave. */
     private suspend fun download(release: AppRelease): File {
         emptied.join()
-        if (!dir.isDirectory && !dir.mkdirs()) throw IOException("The phone has no place to keep the download.")
+        if (!dir.isDirectory && !dir.mkdirs()) throw IOException(appString(R.string.update_directory_missing))
         val file = File(dir, "nbtapps-${release.versionCode}.apk")
         val part = File(dir, file.name + ".part")
         val digest = newSha256()
@@ -208,16 +210,16 @@ class AppUpdater(
                         if (n < 0) break
                         bytes += n
                         // Stopped as soon as it is too long, so a wrong address cannot fill the phone.
-                        if (bytes > release.size) throw IOException("The download is larger than the catalogue says.")
+                        if (bytes > release.size) throw IOException(appString(R.string.update_too_large))
                         digest.update(buffer, 0, n)
                         out.write(buffer, 0, n)
                         current.value = UpdateState.Downloading(bytes, release.size)
                     }
                 }
             }
-            if (bytes != release.size) throw IOException("The download ended early. Check the phone's internet connection.")
-            if (Hex.encode(digest.digest()) != release.sha256) throw IOException("The download isn't the file the catalogue names.")
-            if (!part.renameTo(file)) throw IOException("The phone could not keep the download.")
+            if (bytes != release.size) throw IOException(appString(R.string.update_incomplete))
+            if (Hex.encode(digest.digest()) != release.sha256) throw IOException(appString(R.string.update_mismatch))
+            if (!part.renameTo(file)) throw IOException(appString(R.string.update_not_saved))
         } finally {
             part.delete()
         }
@@ -225,8 +227,8 @@ class AppUpdater(
     }
 
     private companion object {
-        const val BUSY = "A job is running on a head unit. Update the app once it has finished."
-        const val TERMINAL_OPEN = "A terminal is open on a head unit. Close it, then update the app."
-        const val PORT_ON = "SSH access for other apps is on. Turn it off, then update the app."
+        val BUSY: String get() = appString(R.string.update_wait_job)
+        val TERMINAL_OPEN: String get() = appString(R.string.update_wait_terminal)
+        val PORT_ON: String get() = appString(R.string.update_wait_port)
     }
 }

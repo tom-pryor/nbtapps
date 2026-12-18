@@ -3,6 +3,8 @@
 package com.nbtapps.store.data.link
 
 import android.util.Log
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -249,16 +251,15 @@ enum class LinkCause {
      * is paired with by itself, and one it is not paired with only while the pairing code is showing on the car.
      */
     fun text(dials: Boolean): String = when (this) {
-        NO_SERVICE -> "The car has no NBTApp service on Bluetooth: the agent is probably not running, or the car's Bluetooth was only just switched on."
-        NOT_CONNECTED -> "The car isn't connected to this phone over Bluetooth: it may be out of range, or its Bluetooth may be off."
-        REFUSED -> "The car refused the link: its one link for phone apps is in use by another app, such as Android Auto." +
+        NO_SERVICE -> appString(R.string.bluetooth_service_missing)
+        NOT_CONNECTED -> appString(R.string.car_not_paired_or_off)
+        REFUSED -> appString(R.string.car_link_refused) +
             if (dials) {
-                " Keep this app open and the car connects to it by itself shortly. If this phone's pairing was " +
-                    "forgotten on the car, it does so only while the pairing code is showing there."
+                appString(R.string.car_automatic_connect)
             } else {
                 ""
             }
-        NO_ANSWER -> "The car didn't answer: it may be out of range."
+        NO_ANSWER -> appString(R.string.car_no_answer)
     }
 }
 

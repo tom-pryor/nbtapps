@@ -18,9 +18,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /**
  * The first page: what the app does, the two things it needs, and whether the agent is on the car yet. [onYes] goes
@@ -30,21 +32,21 @@ import com.nbtapps.store.R
 internal fun WelcomePage(onYes: () -> Unit, onNotYet: () -> Unit, onBrowse: () -> Unit) {
     SetupFrame(
         buttons = {
-            Button(onClick = onYes, Modifier.fillMaxWidth()) { Text("Yes, it's installed") }
-            OutlinedButton(onClick = onNotYet, Modifier.fillMaxWidth()) { Text("Not yet") }
-            TextButton(onClick = onBrowse, Modifier.fillMaxWidth()) { Text("Just browse the catalogue") }
+            Button(onClick = onYes, Modifier.fillMaxWidth()) { Text(stringResource(R.string.yes_it_installed)) }
+            OutlinedButton(onClick = onNotYet, Modifier.fillMaxWidth()) { Text(stringResource(R.string.not_yet)) }
+            TextButton(onClick = onBrowse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.just_browse_the_catalogue)) }
         },
     ) {
         PageIcon(R.drawable.ic_head_unit, Modifier.padding(top = 24.dp))
-        PageTitle("Set up your car")
-        MutedText("NBTApps installs apps on your car's head unit from this phone, over Bluetooth.")
+        PageTitle(stringResource(R.string.set_up_your_car))
+        MutedText(stringResource(R.string.welcome_intro))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
-                CardRow("The NBTApp agent on the head unit", "Installed once, before the app can reach the car.") { RowNumber(1) }
-                CardRow("This phone paired with the car", "In the phone's Bluetooth settings, as for calls or music.") { RowNumber(2) }
+                CardRow(appString(R.string.welcome_agent), appString(R.string.agent_install_once)) { RowNumber(1) }
+                CardRow(appString(R.string.welcome_pairing), appString(R.string.welcome_pairing_summary)) { RowNumber(2) }
             }
         }
-        Text("Is the agent on your car yet?", style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.agent_installed_question), style = MaterialTheme.typography.titleMedium)
     }
 }
 
@@ -59,42 +61,42 @@ internal fun NotYetPage(onBack: () -> Unit, onInstalled: () -> Unit) {
     SetupFrame(
         onBack = onBack,
         buttons = {
-            OutlinedButton(onClick = onInstalled, Modifier.fillMaxWidth()) { Text("The agent is installed now") }
+            OutlinedButton(onClick = onInstalled, Modifier.fillMaxWidth()) { Text(stringResource(R.string.the_agent_is_installed_now)) }
         },
     ) {
-        PageTitle("Install the agent first")
-        MutedText("This is done once per car, before the app can reach it. There are two ways to do it.")
+        PageTitle(stringResource(R.string.install_the_agent_first))
+        MutedText(stringResource(R.string.agent_install_intro))
 
-        SectionHeading("Option 1: the installer")
+        SectionHeading(stringResource(R.string.installer_option, 1))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
-                CardRow("It installs the agent for you", "A web page that works on an Android phone, or on a computer.")
+                CardRow(appString(R.string.installer_summary), appString(R.string.installer_platforms))
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                CardRow("You need an ENET cable", "And a USB Ethernet adapter, if your phone or computer has no Ethernet port.")
+                CardRow(appString(R.string.enet_required), appString(R.string.ethernet_adapter_hint))
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Address(AGENT_INSTALLER_URL)
-                    Button(onClick = { openAgentInstaller(context) }, Modifier.fillMaxWidth()) { Text("Open the installer") }
+                    Button(onClick = { openAgentInstaller(context) }, Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_the_installer)) }
                 }
             }
         }
 
-        SectionHeading("Option 2: by hand")
+        SectionHeading(stringResource(R.string.manual_install_option, 2))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(vertical = 4.dp)) {
-                CardRow("Follow the install guide", "Steps 1 to 3 put the agent on the car and start it.")
+                CardRow(appString(R.string.follow_install_guide), appString(R.string.install_steps, 1, 3))
                 HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                CardRow("You need SSH access to the head unit", "The installer in option 1 can switch it on.")
+                CardRow(appString(R.string.ssh_required), appString(R.string.installer_ssh_hint, 1))
                 Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Address(INSTALL_GUIDE_URL)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { openInstallGuide(context) }) { Text("Read the guide") }
-                        TextButton(onClick = { sendInstallGuide(context) }) { Text("Send it to my computer") }
+                        OutlinedButton(onClick = { openInstallGuide(context) }) { Text(stringResource(R.string.read_the_guide)) }
+                        TextButton(onClick = { sendInstallGuide(context) }) { Text(stringResource(R.string.send_it_to_my_computer)) }
                     }
                 }
             }
         }
 
-        MutedText("Come back here once the agent is on the car.")
+        MutedText(stringResource(R.string.return_after_install))
     }
 }
 

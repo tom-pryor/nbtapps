@@ -34,13 +34,14 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.PairedDevice
 
 /** What a device's row says when it has a hands-free or audio connection to the phone now. */
-const val CONNECTED_NOW = "Connected now"
+val CONNECTED_NOW: String get() = appString(R.string.connected_now)
 
 /** What a device's row says otherwise. */
-const val NOT_CONNECTED = "Not connected"
+val NOT_CONNECTED: String get() = appString(R.string.not_connected)
 
 /**
  * The devices paired with this phone, for the user to pick the car from, as [state] has them ([carPickerState]): a
@@ -74,7 +75,7 @@ fun CarPicker(
         if (state.others.isNotEmpty()) {
             // Open to begin with where the device picked is one of them, so the pick is never hidden.
             var open by rememberSaveable { mutableStateOf(state.others.any { it.device == picked }) }
-            ExpandRow("Other paired devices", otherDevicesLine(state.others.size), open, onToggle = { open = !open })
+            ExpandRow(appString(R.string.other_paired_devices), otherDevicesLine(state.others.size), open, onToggle = { open = !open })
             if (open) DeviceCard(state.others, picked, compact, onSelect)
         }
         CarNotListed(onClick = { onAction(CarPickerAction.BLUETOOTH_SETTINGS) })

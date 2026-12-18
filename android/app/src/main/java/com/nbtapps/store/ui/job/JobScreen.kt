@@ -34,11 +34,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.JobView
 import com.nbtapps.store.model.AgentText
 import com.nbtapps.store.model.JobState
@@ -50,13 +52,10 @@ import com.nbtapps.store.ui.rememberNotificationAsk
 import com.nbtapps.store.ui.restart.RestartDialog
 
 /** The words every plan and every running job carry: the head unit must stay powered until the job is done. */
-internal const val IGNITION_NOTICE =
-    "Keep the ignition on until this is done. If the head unit loses power while packages are being transferred, " +
-        "the job has to be started again. If it loses power during the install, it undoes the unfinished step " +
-        "when it next starts."
+internal val IGNITION_NOTICE: String get() = appString(R.string.ignition_notice)
 
 /** What stands over the packages that an update of the agent brought within reach. */
-internal const val NOW_AVAILABLE = "The agent that ran before was too old for these. The new one runs them:"
+internal val NOW_AVAILABLE: String get() = appString(R.string.newly_available_packages)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -77,15 +76,15 @@ fun JobScreen(
                     Text(
                         when {
                             job != null -> AgentText.state(job.job.state)
-                            uiState.removal -> "Uninstall"
-                            uiState.review == Review.None -> "Job"
-                            else -> "Install"
+                            uiState.removal -> appString(R.string.uninstall)
+                            uiState.review == Review.None -> appString(R.string.job)
+                            else -> appString(R.string.install)
                         },
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -116,24 +115,24 @@ fun JobScreen(
 @Composable
 private fun ColumnScope.ReviewContent(uiState: JobUiState, viewModel: JobViewModel, onStart: () -> Unit, onBack: () -> Unit) {
     when (val review = uiState.review) {
-        Review.None -> Text("No job has run on a head unit since the app started.")
-        Review.Planning -> Working("Asking the head unit for a plan…")
+        Review.None -> Text(stringResource(R.string.no_job))
+        Review.Planning -> Working(appString(R.string.planning))
         is Review.Failed -> {
             Text(review.reason, color = MaterialTheme.colorScheme.error)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = viewModel::plan) { Text("Try again") }
-                OutlinedButton(onClick = onBack) { Text("Back") }
+                Button(onClick = viewModel::plan) { Text(stringResource(R.string.try_again)) }
+                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             }
         }
         is Review.NeedsDownload -> {
             val context = LocalContext.current
-            Section("Download first") {
-                Text("These have to be on the phone before the head unit can be asked for a plan:")
+            Section(stringResource(R.string.download_first)) {
+                Text(stringResource(R.string.download_first_hint))
                 review.archives.forEach {
                     Text("• ${it.pkg.name} ${it.version.version} (${Formatter.formatShortFileSize(context, it.version.size)})")
                 }
-                review.error?.let { Text("The download failed: $it", color = MaterialTheme.colorScheme.error) }
-                if (review.downloading) Working("Downloading…") else Button(onClick = viewModel::downloadMissing) { Text("Download") }
+                review.error?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
+                if (review.downloading) Working(stringResource(R.string.downloading)) else Button(onClick = viewModel::downloadMissing) { Text(stringResource(R.string.download)) }
             }
         }
         is Review.Ready -> PlanContent(uiState, review.plan, viewModel, onStart, onBack)
@@ -143,23 +142,23 @@ private fun ColumnScope.ReviewContent(uiState: JobUiState, viewModel: JobViewMod
 @Composable
 private fun PlanContent(uiState: JobUiState, plan: Plan, viewModel: JobViewModel, onStart: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
-    Section("What will happen") {
-        if (plan.steps.isEmpty()) Text("Nothing.")
+    Section(stringResource(R.string.what_will_happen)) {
+        if (plan.steps.isEmpty()) Text(stringResource(R.string.nothing))
         plan.steps.forEachIndexed { index, step ->
             Text("${index + 1}. ${AgentText.step(step.action, uiState.name(step.id), step.version, step.oldVersion)}")
         }
-        if (plan.fetchBytes > 0) Text("To transfer: ${Formatter.formatShortFileSize(context, plan.fetchBytes)}")
-        if (plan.installBytes > 0) Text("On the head unit: ${Formatter.formatShortFileSize(context, plan.installBytes)}")
-        AgentText.restart(plan.restart)?.let { Text("$it. The app offers it once the job is done.") }
+        if (plan.fetchBytes > 0) Text(stringResource(R.string.to_transfer, Formatter.formatShortFileSize(context, plan.fetchBytes)))
+        if (plan.installBytes > 0) Text(stringResource(R.string.on_the_head_unit, Formatter.formatShortFileSize(context, plan.installBytes)))
+        AgentText.restart(plan.restart)?.let { Text(stringResource(R.string.restart_offer, it)) }
     }
     if (uiState.removal) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = uiState.deleteData, onCheckedChange = viewModel::setDeleteData)
-            Text("Also delete the package's own data and settings")
+            Text(stringResource(R.string.delete_package_data))
         }
     }
     if (plan.riskFlags.isNotEmpty() || plan.unknownFlags) {
-        Section("Before you start") {
+        Section(stringResource(R.string.before_you_start)) {
             plan.riskFlags.forEach { flag ->
                 Column {
                     Text(flag.label, style = MaterialTheme.typography.titleSmall)
@@ -171,11 +170,11 @@ private fun PlanContent(uiState: JobUiState, plan: Plan, viewModel: JobViewModel
         }
     }
     if (!plan.runnable) {
-        Section("This plan can't run") {
+        Section(stringResource(R.string.this_plan_cant_run)) {
             plan.missing.forEach { missing ->
                 Text(
-                    "${uiState.name(missing.requiredBy)} needs ${uiState.name(missing.id)}" +
-                        (missing.version?.let { " ($it)" } ?: "") + ", which isn't on the phone or the head unit.",
+                    appString(R.string.needs, uiState.name(missing.requiredBy), uiState.name(missing.id)) +
+                        (missing.version?.let { " ($it)" } ?: "") + appString(R.string.which_isnt_on_the_phone_or_the_head),
                     color = MaterialTheme.colorScheme.error,
                 )
             }
@@ -194,9 +193,9 @@ private fun PlanContent(uiState: JobUiState, plan: Plan, viewModel: JobViewModel
     }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Button(onClick = onStart, enabled = plan.runnable && !uiState.starting) {
-            Text(if (uiState.removal) "Uninstall" else "Start")
+            Text(if (uiState.removal) stringResource(R.string.uninstall) else stringResource(R.string.start))
         }
-        OutlinedButton(onClick = onBack) { Text("Cancel") }
+        OutlinedButton(onClick = onBack) { Text(stringResource(R.string.cancel)) }
     }
 }
 
@@ -207,7 +206,7 @@ private fun IgnitionNotice() {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Keep the ignition on", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+            Text(stringResource(R.string.keep_the_ignition_on), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
             Text(IGNITION_NOTICE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
         }
     }
@@ -226,7 +225,7 @@ private fun JobContent(
     val job = view.job
     val result = job.result
     if (result == null) {
-        Section("Step ${job.step} of ${job.steps}") {
+        Section(stringResource(R.string.step_number, job.step, job.steps)) {
             Text(uiState.name(job.id), style = MaterialTheme.typography.titleSmall)
             Text(if (job.state == JobState.PAUSED) AgentText.state(job.state) else AgentText.phase(job.phase))
             val total = job.total
@@ -235,7 +234,7 @@ private fun JobContent(
                 val context = LocalContext.current
                 LinearProgressIndicator(progress = { bytes.toFloat() / total }, modifier = Modifier.fillMaxWidth())
                 Text(
-                    "${Formatter.formatShortFileSize(context, bytes)} of ${Formatter.formatShortFileSize(context, total)}",
+                    appString(R.string.transfer_progress, Formatter.formatShortFileSize(context, bytes), Formatter.formatShortFileSize(context, total)),
                     style = MaterialTheme.typography.bodySmall,
                 )
             } else if (!view.linkLost && !view.forgotten) {
@@ -243,47 +242,45 @@ private fun JobContent(
             }
         }
         when {
-            view.forgotten -> Section("The head unit no longer has this job") {
-                Text("It lost power or its agent restarted before the install began. Nothing was changed. Plan it again.")
-                OutlinedButton(onClick = onBack) { Text("Back") }
+            view.forgotten -> Section(stringResource(R.string.job_missing)) {
+                Text(stringResource(R.string.job_interrupted))
+                OutlinedButton(onClick = onBack) { Text(stringResource(R.string.back)) }
             }
             view.reconnecting -> {
-                Section("Connecting again") {
+                Section(stringResource(R.string.reconnecting)) {
                     Text(
-                        "The head unit's agent ended the link to start its new version. " +
-                            "The app connects again by itself and then shows how the update went.",
+                        appString(R.string.agent_reconnect_hint),
                     )
-                    Working("Waiting for the agent…")
+                    Working(appString(R.string.waiting_for_agent_restart))
                 }
                 IgnitionNotice()
             }
-            view.linkLost && view.waitedOut -> Section("The agent hasn't come back") {
+            view.linkLost && view.waitedOut -> Section(stringResource(R.string.agent_still_offline)) {
                 Text(
-                    "The head unit's agent didn't connect to the app after its restart, and the app has stopped waiting. " +
-                        "Connect again to see how the update went, and check that the phone is connected to the car over Bluetooth.",
+                    appString(R.string.agent_reconnect_timeout),
                 )
-                Button(onClick = viewModel::reconnect) { Text("Connect again") }
+                Button(onClick = viewModel::reconnect) { Text(stringResource(R.string.connect_again)) }
                 if (uiState.fromPhone) OutlinedButton(onClick = viewModel::connectFromPhone) { Text(CONNECT_FROM_PHONE) }
             }
-            view.linkLost -> Section("The link was lost") {
+            view.linkLost -> Section(stringResource(R.string.transfer_link_lost)) {
                 Text(
                     when (job.state) {
-                        JobState.INSTALLING -> "The head unit finishes the install by itself. Connect again to see how it went."
-                        JobState.RESTARTING -> "The head unit's agent was restarting to finish its own update. Connect again to see how it went."
-                        else -> "The transfer waits on the head unit and goes on from where it stopped once the link is back."
+                        JobState.INSTALLING -> appString(R.string.install_continues)
+                        JobState.RESTARTING -> appString(R.string.agent_update_reconnect)
+                        else -> appString(R.string.transfer_paused)
                     },
                 )
-                Button(onClick = viewModel::reconnect) { Text("Connect again") }
+                Button(onClick = viewModel::reconnect) { Text(stringResource(R.string.connect_again)) }
                 // Where the connect only waited for the car: the one way to have the phone try itself.
                 if (uiState.fromPhone) OutlinedButton(onClick = viewModel::connectFromPhone) { Text(CONNECT_FROM_PHONE) }
             }
             else -> {
                 IgnitionNotice()
                 if (job.state == JobState.FETCHING || job.state == JobState.PAUSED) {
-                    OutlinedButton(onClick = viewModel::stop, enabled = uiState.connected) { Text("Stop") }
+                    OutlinedButton(onClick = viewModel::stop, enabled = uiState.connected) { Text(stringResource(R.string.stop)) }
                 } else {
                     Text(
-                        "The install has begun and runs to its end, with or without the phone.",
+                        appString(R.string.installation_started),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -309,42 +306,42 @@ private fun JobContent(
             }
         }
         AgentText.restart(result.restart)?.let { need ->
-            Section("Restart") {
-                Text("$need what was installed.")
+            Section(stringResource(R.string.restart)) {
+                Text(stringResource(R.string.restart_to_finish, need))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (result.restart == RestartKind.HMI) {
-                        Button(onClick = viewModel::askRestart, enabled = uiState.connectedToJob) { Text("Restart iDrive now") }
+                        Button(onClick = viewModel::askRestart, enabled = uiState.connectedToJob) { Text(stringResource(R.string.restart_idrive_now)) }
                     } else {
-                        Button(onClick = viewModel::reboot, enabled = uiState.connectedToJob) { Text("Reboot now") }
+                        Button(onClick = viewModel::reboot, enabled = uiState.connectedToJob) { Text(stringResource(R.string.reboot_now)) }
                     }
                 }
             }
         }
         if (uiState.nowAvailable.isNotEmpty()) {
             // The agent's own update went well. What needed it is one tap away: each opens its plan.
-            Section("Now available") {
+            Section(stringResource(R.string.now_available)) {
                 Text(NOW_AVAILABLE)
                 uiState.nowAvailable.forEach { item ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text(item.label, style = MaterialTheme.typography.titleSmall)
                             Text(
-                                item.installed?.let { "The head unit has $it" } ?: "Not installed",
+                                item.installed?.let { appString(R.string.head_unit_version, it) } ?: appString(R.string.not_installed),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                         OutlinedButton(onClick = { onInstall(item.id, item.version) }) {
-                            Text(if (item.installed != null) "Update" else "Install")
+                            Text(if (item.installed != null) stringResource(R.string.update) else stringResource(R.string.install))
                         }
                     }
                 }
             }
         }
-        Button(onClick = onBack) { Text("Done") }
+        Button(onClick = onBack) { Text(stringResource(R.string.done)) }
     }
     if (view.log.isNotEmpty()) {
-        Section("Log") {
+        Section(stringResource(R.string.log)) {
             Text(
                 view.log.takeLast(200).joinToString("") { line ->
                     val prefix = if (line.source == "agent") "" else "${line.source}: "

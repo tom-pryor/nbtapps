@@ -5,6 +5,8 @@ package com.nbtapps.store.ui.pairrequest
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.PhoneBluetooth
 import com.nbtapps.store.data.jobs.AgentRefusal
@@ -174,10 +176,10 @@ internal fun chosenHeadUnit(units: List<HeadUnit>, picked: String?, connection: 
  * the car's screen: the code did not come from there, and cannot be changed here.
  */
 internal fun pairRequestRefusal(code: String, name: String): String = when (code) {
-    "forbidden" -> "$name isn't waiting for a pairing code just now. The code has run out or been used, or it is for another car."
-    "rejected" -> "$name didn't take the code. It is for another car, or no longer good."
-    "unsupported" -> "The agent on $name is too old to pair a phone."
-    "bad-request" -> "$name didn't take the code."
+    "forbidden" -> appString(R.string.code_not_expected, name)
+    "rejected" -> appString(R.string.code_rejected, name)
+    "unsupported" -> appString(R.string.pairing_agent_too_old, name)
+    "bad-request" -> appString(R.string.code_not_accepted, name)
     else -> AgentText.request(code)
 }
 
@@ -482,7 +484,7 @@ class PairRequestViewModel @Inject constructor(
                         failure == null -> paired(PairRequestStep.AlreadyPaired(unit.name), unit)
                         failure is PairingNeeded -> send(unit, mine)
                         else -> step.value = PairRequestStep.NoLink(
-                            failure.message ?: "The head unit couldn't be reached",
+                            failure.message ?: appString(R.string.the_head_unit_couldnt_be_reached),
                             fromPhone = failure is NoCarLinkException,
                         )
                     }
@@ -550,7 +552,7 @@ class PairRequestViewModel @Inject constructor(
             when (val failure = result.exceptionOrNull()) {
                 null -> paired(PairRequestStep.Paired(unit.name), unit)
                 is AgentRefusal -> step.value = PairRequestStep.Refused(pairRequestRefusal(failure.code, unit.name))
-                else -> step.value = PairRequestStep.NoLink(failure.message ?: "The phone couldn't be paired")
+                else -> step.value = PairRequestStep.NoLink(failure.message ?: appString(R.string.the_phone_couldnt_be_paired))
             }
         }
     }
@@ -595,6 +597,6 @@ class PairRequestViewModel @Inject constructor(
         /** How long a car added here is waited for to be saved. */
         const val SAVE_WAIT_MS = 10_000L
 
-        const val NOT_SAVED = "The car couldn't be saved"
+        val NOT_SAVED: String get() = appString(R.string.the_car_couldnt_be_saved)
     }
 }

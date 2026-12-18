@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -31,7 +32,7 @@ import java.util.Locale
 import kotlinx.coroutines.launch
 
 /** The title over the notes of a version: "What's new in 0.9.0". */
-internal fun whatsNewTitle(notes: VersionNotes): String = "What's new in ${notes.versionName}"
+internal fun whatsNewTitle(notes: VersionNotes): String = appString(R.string.whats_new_version, notes.versionName)
 
 /**
  * The line under the title: the app and the version, with the release date where the catalogue gives one:
@@ -41,8 +42,8 @@ internal fun whatsNewByline(appName: String, notes: VersionNotes): String =
     listOfNotNull("$appName ${notes.versionName}", notes.released?.takeIf { it.isNotBlank() }?.let(::longReleaseDate))
         .joinToString(" · ")
 
-/** Day, month name and year, in English whatever the phone's language, as the app is in English only. */
-private val LONG_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM uuuu", Locale.ENGLISH)
+/** Keep the English month names in the default format. Chinese uses numeric months. */
+private val LONG_DATE: DateTimeFormatter get() = DateTimeFormatter.ofPattern(appString(R.string.release_date_pattern), Locale.ENGLISH)
 
 /**
  * A release date of the catalogue in long form: a plain date such as "2026-11-23" as "23 November 2026", and
@@ -85,7 +86,7 @@ fun WhatsNewSheet(notes: VersionNotes, onDismiss: () -> Unit) {
             Button(
                 onClick = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } },
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("OK") }
+            ) { Text(stringResource(R.string.ok)) }
         }
     }
 }
