@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.jobs
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.PrereleaseRepository
 import com.nbtapps.store.data.catalogue.CatalogueRepository
 import com.nbtapps.store.data.packages.DownloadState
@@ -66,7 +68,7 @@ fun autostartPlan(autostart: Autostart?): AutostartPlan {
 }
 
 /** Why an agent from before the switch cannot be set up to start with the car. */
-internal const val AGENT_WITHOUT_SWITCH = "The head unit's agent is too old to be switched to start with the car. Update the agent first."
+internal val AGENT_WITHOUT_SWITCH: String get() = appString(R.string.autostart_unsupported)
 
 /** Which version of the iDrive plugin to install for [AutostartPlan.InstallFirst]: see [pluginToInstall]. */
 sealed interface PluginChoice {
@@ -94,17 +96,17 @@ fun pluginToInstall(
         ?: return PluginChoice.Unavailable(NOT_IN_CATALOGUE)
     return when {
         status.needsSwitch -> PluginChoice.Unavailable(
-            "The iDrive plugin is out only in pre-release versions. To install it, turn on its pre-release versions first.",
+            appString(R.string.plugin_prerelease_only),
         )
-        !status.suits -> PluginChoice.Unavailable("Every iDrive plugin in the catalogue needs a newer agent than the head unit has. Update the agent first.")
+        !status.suits -> PluginChoice.Unavailable(appString(R.string.plugin_needs_agent))
         !VersionRange.matches(status.offered.version, needs.version) ->
-            PluginChoice.Unavailable("The catalogue has no iDrive plugin that would start this agent.")
+            PluginChoice.Unavailable(appString(R.string.plugin_incompatible))
         status.asks.isNotEmpty() -> PluginChoice.Unavailable(waitingFor(status.asks))
         else -> PluginChoice.Install(pkg, status.offered)
     }
 }
 
-private const val NOT_IN_CATALOGUE = "The catalogue doesn't have the iDrive plugin."
+private val NOT_IN_CATALOGUE: String get() = appString(R.string.plugin_not_found)
 
 /** Where setting up one head unit to start the agent with the car stands: see [AutostartSetup]. */
 sealed interface AutostartStep {
@@ -329,7 +331,7 @@ class AutostartSetup(
             publish(mine, done.copy(restartError = null))
             work = scope.launch {
                 val failure = jobs.restart(last.headUnitId, "hmi").exceptionOrNull()
-                finish(mine, if (failure == null) AutostartStep.Restarting else done.copy(restartError = failure.message ?: "The head unit didn't answer"))
+                finish(mine, if (failure == null) AutostartStep.Restarting else done.copy(restartError = failure.message ?: appString(R.string.no_answer)))
             }
         }
     }
@@ -511,7 +513,7 @@ class AutostartSetup(
 
     /** Why a fix could not be done, for [Done.fixFailed][AutostartStep.Done.fixFailed]. */
     private fun fixFailure(headUnitId: String, failure: Throwable): String =
-        if (connectedTo(headUnitId) == null) FIX_LINK_LOST else failure.message ?: "The head unit didn't answer."
+        if (connectedTo(headUnitId) == null) FIX_LINK_LOST else failure.message ?: appString(R.string.the_head_unit_didnt_answer_sentence)
 
     /**
      * Shows [step] as the question of the run [mine] and waits for the answer. Null where the run was replaced
@@ -535,7 +537,7 @@ class AutostartSetup(
         show(AutostartStep.SwitchingOn)
         if (connectedTo(headUnitId) == null) return AutostartStep.Failed(LINK_LOST)
         val failure = jobs.setAutostart(true).exceptionOrNull() ?: return AutostartStep.Done(changed = true)
-        return failed(headUnitId, failure, "The head unit didn't answer")
+        return failed(headUnitId, failure, appString(R.string.no_answer))
     }
 
     /**
@@ -549,7 +551,7 @@ class AutostartSetup(
         needs: PackageNeed,
         show: (AutostartStep) -> Unit,
     ): AutostartStep.Failed? {
-        val index = freshIndex(catalogue, freshenMs) ?: return AutostartStep.Failed("The catalogue couldn't be loaded. Check the phone's internet connection, then retry.")
+        val index = freshIndex(catalogue, freshenMs) ?: return AutostartStep.Failed(appString(R.string.catalogue_retry))
         val switchedOn = prereleases.switchedOn.first()
         val installed = connected.installed
         val agentVersion = connected.info.agentVersion
@@ -568,16 +570,16 @@ class AutostartSetup(
             download(missing)?.let { return it }
         }
         val offers = prep.needed.map { item ->
-            store.packages.value.find { it.sha256 == item.version.sha256 } ?: return AutostartStep.Failed("The iDrive plugin isn't on the phone. Retry to download it again.")
+            store.packages.value.find { it.sha256 == item.version.sha256 } ?: return AutostartStep.Failed(appString(R.string.plugin_retry))
         }
 
         show(AutostartStep.Installing())
         if (connectedTo(headUnitId) == null) return AutostartStep.Failed(LINK_LOST)
         val plan = jobs.plan(listOf(InstallTarget(choice.pkg.id, choice.version.version)), emptyList(), offers)
-            .getOrElse { return failed(headUnitId, it, "The head unit didn't answer") }
+            .getOrElse { return failed(headUnitId, it, appString(R.string.no_answer)) }
         if (!plan.runnable) return AutostartStep.Failed(notRunnable(plan, index))
         val planId = requireNotNull(plan.planId)
-        jobs.start(plan).exceptionOrNull()?.let { return failed(headUnitId, it, "The install couldn't be started") }
+        jobs.start(plan).exceptionOrNull()?.let { return failed(headUnitId, it, appString(R.string.install_start_failed)) }
         show(AutostartStep.Installing(planId))
 
         // The job's end, or the link's, whichever comes first.
@@ -602,7 +604,7 @@ class AutostartSetup(
             }
         }.filterNotNull().first()
         val failure = outcome.exceptionOrNull() ?: return null
-        return AutostartStep.Failed("The iDrive plugin couldn't be downloaded: ${failure.message}")
+        return AutostartStep.Failed(appString(R.string.plugin_download_failed, failure.message))
     }
 
     /**
@@ -623,8 +625,8 @@ class AutostartSetup(
     /** Why the agent's [plan] for the plugin cannot run, in the app's words. */
     private fun notRunnable(plan: Plan, index: CatalogueIndex): String {
         plan.problems.firstOrNull()?.let { return AgentText.problem(it.code, nameOf(index, it.id)) }
-        plan.missing.firstOrNull()?.let { return "${nameOf(index, it.requiredBy)} needs ${nameOf(index, it.id)}, and the catalogue has no version of it for this head unit" }
-        return "The head unit can't install the iDrive plugin"
+        plan.missing.firstOrNull()?.let { return appString(R.string.dependency_unavailable, nameOf(index, it.requiredBy), nameOf(index, it.id)) }
+        return appString(R.string.plugin_install_unavailable)
     }
 
     /** Why the plugin's job, which ended as [view] shows, did not succeed, in the app's words. */
@@ -632,16 +634,16 @@ class AutostartSetup(
         val step = view.job.result?.steps?.firstOrNull { it.error != null }
         step?.error?.let { return AgentText.problem(it.code, nameOf(index, step.id)) }
         return when (view.job.state) {
-            JobState.CANCELLED -> "The install of the iDrive plugin was stopped"
-            else -> "The install of the iDrive plugin failed"
+            JobState.CANCELLED -> appString(R.string.plugin_install_stopped)
+            else -> appString(R.string.plugin_install_failed)
         }
     }
 
     private companion object {
-        const val NO_LINK = "The app has no link to the head unit. Connect to it, then retry."
-        const val LINK_LOST = "The app lost its link to the head unit. Connect again, then retry."
+        val NO_LINK: String get() = appString(R.string.autostart_connect)
+        val LINK_LOST: String get() = appString(R.string.autostart_reconnect)
 
         /** Why a fix could not be done when the link was gone: the agent starts with the car by then. */
-        const val FIX_LINK_LOST = "The app lost its link to the head unit before it could put this right."
+        val FIX_LINK_LOST: String get() = appString(R.string.fix_link_lost)
     }
 }

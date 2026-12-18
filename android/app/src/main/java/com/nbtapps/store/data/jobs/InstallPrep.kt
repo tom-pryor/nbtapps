@@ -2,10 +2,13 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.jobs
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.CatalogueIndex
 import com.nbtapps.store.model.CataloguePackage
 import com.nbtapps.store.model.InstalledPackage
 import com.nbtapps.store.model.PackageVersion
+import com.nbtapps.store.quantityText
 
 /** What a job that installs a version takes, as the phone works it out before it asks the agent for a plan. */
 internal class InstallPrep(
@@ -44,10 +47,9 @@ internal fun installPrep(
 internal fun waitingFor(asks: List<PrereleaseAsk>): String {
     val needs = andList(asks.map { "${it.name} ${it.version}" })
     val names = andList(asks.map { it.name })
-    val which = if (asks.size == 1) "which is a pre-release" else "which are pre-releases"
-    return "Needs $needs, $which. To install this version, turn on pre-release versions of $names first."
+    return quantityText(R.plurals.needs_prereleases, asks.size, needs, names)
 }
 
 /** "A", "A and B", "A, B and C". */
 private fun andList(items: List<String>): String =
-    if (items.size < 2) items.joinToString() else items.dropLast(1).joinToString() + " and " + items.last()
+    if (items.size < 2) items.joinToString() else items.dropLast(1).joinToString() + appString(R.string.list_and) + items.last()

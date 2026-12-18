@@ -25,10 +25,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.ui.headunits.AutostartSetupCard
 import com.nbtapps.store.ui.headunits.CONNECT_FROM_PHONE
 import com.nbtapps.store.ui.headunits.CheckFixDialog
@@ -57,10 +59,10 @@ fun PairingScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Pair this phone") },
+                title = { Text(stringResource(R.string.pair_this_phone)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -77,14 +79,14 @@ fun PairingScreen(
             val name = uiState.headUnitName
             when {
                 !uiState.loaded -> CircularProgressIndicator()
-                name == null -> Text("Head unit not found.")
+                name == null -> Text(stringResource(R.string.head_unit_not_found))
                 else -> when (val step = uiState.step) {
-                    PairingStep.Connecting -> Working("Connecting to the agent…")
+                    PairingStep.Connecting -> Working(appString(R.string.connecting_to_the_agent))
                     is PairingStep.EnterCode -> CodeStep(name, step, uiState, viewModel::setCode, viewModel::setEnableAutostart, viewModel::pair)
                     PairingStep.Paired -> {
-                        Text("This phone is paired with $name.", style = MaterialTheme.typography.titleMedium)
+                        Text(stringResource(R.string.this_phone_is_paired_with, name), style = MaterialTheme.typography.titleMedium)
                         Text(
-                            "It stays paired until its phones are forgotten on the car's screen, or $name is removed from this app.",
+                            appString(R.string.pairing_duration, name),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         uiState.setup?.let { setup ->
@@ -99,18 +101,16 @@ fun PairingScreen(
                             )
                         }
                         if (uiState.showsChecks) ChecksLine(checksLine(uiState.openChecks, name)) { onOpenHeadUnit(viewModel.headUnitId) }
-                        Button(onClick = onBack) { Text("Done") }
+                        Button(onClick = onBack) { Text(stringResource(R.string.done)) }
                     }
                     is PairingStep.NoLink -> {
-                        Text("The code from the car's screen goes to $name over the app's link to it, and there is none now.")
+                        Text(stringResource(R.string.pairing_no_link, name))
                         Text(
-                            "With wireless Android Auto on, show the pairing code on the car (NBTApp, then Pair a phone) and keep this " +
-                                "screen open: a recent agent has the car connect to this app by itself within a few seconds, and with an " +
-                                "older one, tap Connect to the agent once Android Auto is up.",
+                            appString(R.string.pairing_android_auto),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         step.reason?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                        Button(onClick = viewModel::connect) { Text("Connect to the agent") }
+                        Button(onClick = viewModel::connect) { Text(stringResource(R.string.connect_to_the_agent)) }
                         if (step.fromPhone) OutlinedButton(onClick = viewModel::connectFromPhone) { Text(CONNECT_FROM_PHONE) }
                         if (step.reason != null) CopyDiagnosticsButton(viewModel::diagnostics)
                     }
@@ -126,7 +126,7 @@ fun PairingScreen(
 
 /** What a screen that pairs the phone says where the head unit [name] no longer takes the phone's key. */
 internal fun staleKeyText(name: String): String =
-    "$name no longer knows this phone: its paired phones were forgotten on the car. Pair it again to go on."
+    appString(R.string.pairing_stale, name)
 
 /** Why the phone is to be paired, then the code's form: see [PairingCodeForm]. */
 @Composable
@@ -141,7 +141,7 @@ private fun CodeStep(
     if (step.stale) {
         Text(staleKeyText(name))
     } else {
-        Text("$name wants this phone paired before the app can do anything on it. It is done once.")
+        Text(stringResource(R.string.pairing_required_once, name))
     }
     PairingCodeForm(
         entry = CodeEntry(uiState.code, uiState.working, uiState.error),

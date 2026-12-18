@@ -4,6 +4,8 @@ package com.nbtapps.store.data.ssh
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import java.io.File
 import java.io.IOException
 import java.security.GeneralSecurityException
@@ -113,9 +115,9 @@ class KeystoreSshIdentity(
                 val store = KeyStore.getInstance(KEYSTORE).apply { load(null) }
                 read(store) ?: make(store)
             } catch (e: GeneralSecurityException) {
-                throw IOException("The phone's key store failed: ${e.message ?: e.javaClass.simpleName}", e)
+                throw IOException(appString(R.string.keystore_failed, e.message ?: e.javaClass.simpleName), e)
             } catch (e: ProviderException) {
-                throw IOException("The phone's key store failed: ${e.message ?: e.javaClass.simpleName}", e)
+                throw IOException(appString(R.string.keystore_failed, e.message ?: e.javaClass.simpleName), e)
             }
         }.also { cached = it }
     }
@@ -171,7 +173,7 @@ class KeystoreSshIdentity(
             file.parentFile?.mkdirs()
             val temporary = File(file.path + ".new")
             temporary.writeBytes(byteArrayOf(FORMAT) + iv + sealed)
-            if (!temporary.renameTo(file)) throw IOException("The SSH key could not be saved")
+            if (!temporary.renameTo(file)) throw IOException(appString(R.string.ssh_key_not_saved))
         } finally {
             seed.fill(0)
         }

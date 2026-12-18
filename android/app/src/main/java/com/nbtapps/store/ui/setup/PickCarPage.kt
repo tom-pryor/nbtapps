@@ -13,7 +13,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.PairedDevice
 import com.nbtapps.store.ui.headunits.AddHeadUnitFlow
 import com.nbtapps.store.ui.headunits.CarPickerFlow
@@ -47,7 +50,7 @@ internal fun PickCarPage(
             uiState.saveError?.let { Text(it, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center) }
             if (selected != null) {
                 Text(
-                    "The app will call it ${selected.name}.",
+                    appString(R.string.car_display_name, selected.name),
                     Modifier.fillMaxWidth(),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -55,7 +58,7 @@ internal fun PickCarPage(
                 )
             }
             Button(onClick = onConnect, Modifier.fillMaxWidth(), enabled = selected != null && !uiState.saving) {
-                Text(if (selected != null) "Connect to ${selected.name}" else "Connect")
+                Text(if (selected != null) stringResource(R.string.connect_to, selected.name) else stringResource(R.string.connect))
             }
             if (uiState.takesAddress) {
                 TextButton(
@@ -64,12 +67,12 @@ internal fun PickCarPage(
                         addingAddress = true
                     },
                     Modifier.fillMaxWidth(),
-                ) { Text("Use a network address") }
+                ) { Text(stringResource(R.string.use_a_network_address)) }
             }
         },
     ) {
-        PageTitle("Which car?")
-        MutedText("The cars paired with this phone. The one it is connected to now comes first.")
+        PageTitle(stringResource(R.string.which_car))
+        MutedText(stringResource(R.string.paired_cars_summary))
         CarPickerFlow(selected = selected?.address, onPick = onSelect)
     }
 

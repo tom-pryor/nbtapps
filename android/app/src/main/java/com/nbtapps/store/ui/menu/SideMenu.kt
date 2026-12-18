@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /** Material's own sheet goes to 360 dp, which is the whole width of a small phone: nothing is left beside it to tap. */
 private val MENU_WIDTH = 300.dp
@@ -52,7 +53,7 @@ internal fun menuGivesWay(screenKnown: Boolean, tabOnTop: Boolean): Boolean = sc
 @Composable
 fun MenuButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
-        Icon(painterResource(R.drawable.ic_menu), contentDescription = "Open menu")
+        Icon(painterResource(R.drawable.ic_menu), contentDescription = stringResource(R.string.open_menu))
     }
 }
 
@@ -80,7 +81,7 @@ fun SideMenu(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 Text(
-                    "Version $versionName",
+                    appString(R.string.version_number, versionName),
                     Modifier.padding(top = 2.dp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyMedium,
@@ -96,10 +97,10 @@ fun SideMenu(
                 overflow = TextOverflow.Ellipsis,
             )
             SshItem(ssh, onClick = { onOpenSsh(ssh.target) })
-            Item("Restart iDrive", restart.line, restart.greyed, R.drawable.ic_restart, onClick = onRestart)
+            Item(appString(R.string.restart_idrive), restart.line, restart.greyed, R.drawable.ic_restart, onClick = onRestart)
             HorizontalDivider(Modifier.padding(start = 28.dp, end = 28.dp, top = 8.dp, bottom = 8.dp))
             NavigationDrawerItem(
-                label = { Text("About", style = MaterialTheme.typography.labelLarge) },
+                label = { Text(stringResource(R.string.about), style = MaterialTheme.typography.labelLarge) },
                 selected = false,
                 onClick = onOpenAbout,
                 modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
@@ -115,14 +116,14 @@ fun SideMenu(
 private fun SshItem(item: SshMenuItem, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Item(
-        "SSH",
+        appString(R.string.ssh),
         item.line,
         item.greyed,
         R.drawable.ic_terminal,
         onClick,
         badge = when {
             item.install -> {
-                { Text("Install…", style = MaterialTheme.typography.labelLarge, color = colors.primary) }
+                { Text(stringResource(R.string.install_prompt), style = MaterialTheme.typography.labelLarge, color = colors.primary) }
             }
             item.dot -> {
                 { Box(Modifier.size(8.dp).background(colors.primary, CircleShape)) }

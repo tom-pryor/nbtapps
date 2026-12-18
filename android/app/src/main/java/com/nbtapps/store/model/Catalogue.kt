@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.model
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
 
@@ -181,11 +183,14 @@ data class PackageDependency(
     val version: String? = null,
 )
 
-enum class RiskFlag(val id: String, val label: String, val explanation: String) {
-    RUNS_SCRIPTS("runs-scripts", "Runs scripts", "Runs its own scripts on the head unit during install or removal."),
-    MODIFIES_SYSTEM("modifies-system", "Modifies system files", "Writes outside its own folders or replaces stock head-unit files."),
-    NEEDS_REBOOT("needs-reboot", "Needs restart", "The head unit or its HMI restarts to finish the install."),
-    STARTS_PROGRAM("starts-program", "Starts a program", "The head unit starts a program of the package when the phone opens one of its channels.");
+enum class RiskFlag(val id: String, private val labelId: Int, private val explanationId: Int) {
+    RUNS_SCRIPTS("runs-scripts", R.string.risk_scripts, R.string.risk_scripts_description),
+    MODIFIES_SYSTEM("modifies-system", R.string.risk_system, R.string.risk_system_description),
+    NEEDS_REBOOT("needs-reboot", R.string.risk_restart, R.string.risk_restart_description),
+    STARTS_PROGRAM("starts-program", R.string.risk_program, R.string.risk_program_description);
+
+    val label: String get() = appString(labelId)
+    val explanation: String get() = appString(explanationId)
 
     companion object {
         fun fromId(id: String): RiskFlag? = entries.find { it.id == id }
@@ -200,7 +205,7 @@ enum class RiskFlag(val id: String, val label: String, val explanation: String) 
  * manifest of a later format ([PackageManifest.laterFormat]), or a risk flag of a later version, from a catalogue or
  * from the agent's plan ([RiskFlag.anyUnknown]), so that one is never hidden.
  */
-const val LATER_FEATURES_WARNING = "Uses features this version of the app doesn't know. Update the app to see everything it does."
+val LATER_FEATURES_WARNING: String get() = appString(R.string.risk_unknown)
 
 /** A package's `v1/details/<id>.json`: the long-form listing, fetched when the detail screen opens. */
 @Serializable

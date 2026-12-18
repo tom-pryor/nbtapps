@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.ssh
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.PrereleaseRepository
 import com.nbtapps.store.data.catalogue.CatalogueRepository
@@ -273,12 +275,12 @@ fun sshOffered(catalogue: CatalogueState, installed: List<InstalledPackage>, age
 
 /** What the app says where the agent did not take a throw of the switch, or the link failed under it. */
 fun sshSwitchError(failure: Throwable): String {
-    val code = (failure as? AgentRefusal)?.code ?: return failure.message ?: "The head unit didn't answer"
+    val code = (failure as? AgentRefusal)?.code ?: return failure.message ?: appString(R.string.no_answer)
     return when (code) {
-        ChannelError.BUSY -> "The head unit is busy with a job. Try again once it has finished."
-        ChannelError.NOT_FOUND -> "SSH access isn't installed on the head unit any more."
-        ChannelError.UNSUPPORTED -> "This head unit's agent can't switch SSH access. Update the agent."
-        IO_ERROR -> "The head unit couldn't change the switch."
+        ChannelError.BUSY -> appString(R.string.job_busy)
+        ChannelError.NOT_FOUND -> appString(R.string.ssh_not_installed)
+        ChannelError.UNSUPPORTED -> appString(R.string.ssh_switch_unsupported)
+        IO_ERROR -> appString(R.string.ssh_switch_failed)
         else -> failure.message ?: AgentText.request(code)
     }
 }

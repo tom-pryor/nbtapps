@@ -34,15 +34,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.EchoReport
 import com.nbtapps.store.model.EchoSize
 import com.nbtapps.store.model.PairedDevice
+import com.nbtapps.store.quantityText
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,10 +67,10 @@ fun SppTestScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Bluetooth serial test") },
+                title = { Text(stringResource(R.string.bluetooth_serial_test)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -82,8 +85,7 @@ fun SppTestScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(
-                "Sends data to the echo service on the head unit over a Bluetooth serial link and checks what " +
-                    "comes back. Start the echo tool on the head unit first.",
+                appString(R.string.echo_intro),
                 style = MaterialTheme.typography.bodyMedium,
             )
             if (!uiState.permissionGranted) {
@@ -92,7 +94,7 @@ fun SppTestScreen(
             }
             DeviceCard(uiState.devices, uiState.selectedAddress, viewModel::selectDevice)
             SettingsCard(uiState, viewModel::setUuid, viewModel::setSize)
-            Button(onClick = viewModel::runEcho, enabled = uiState.canRun) { Text("Run echo test") }
+            Button(onClick = viewModel::runEcho, enabled = uiState.canRun) { Text(stringResource(R.string.run_echo_test)) }
             RunStatus(uiState.run)
         }
     }
@@ -102,9 +104,9 @@ fun SppTestScreen(
 private fun PermissionCard(onAllow: () -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Bluetooth access", style = MaterialTheme.typography.titleMedium)
-            Text("The test needs the Nearby devices permission to list paired devices and connect to the car.")
-            OutlinedButton(onClick = onAllow) { Text("Allow") }
+            Text(stringResource(R.string.bluetooth_access), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.echo_permission_hint))
+            OutlinedButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
         }
     }
 }
@@ -113,9 +115,9 @@ private fun PermissionCard(onAllow: () -> Unit) {
 private fun DeviceCard(devices: List<PairedDevice>, selectedAddress: String?, onSelect: (String) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Paired device", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.paired_device), style = MaterialTheme.typography.titleMedium)
             if (devices.isEmpty()) {
-                Text("No paired devices. Switch Bluetooth on and pair the phone with the car.")
+                Text(stringResource(R.string.echo_no_devices))
             }
             Column(Modifier.selectableGroup()) {
                 devices.forEach { device ->
@@ -143,11 +145,11 @@ private fun DeviceCard(devices: List<PairedDevice>, selectedAddress: String?, on
 private fun SettingsCard(uiState: SppTestUiState, onUuidChange: (String) -> Unit, onSizeChange: (EchoSize) -> Unit) {
     Card(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Test", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.test), style = MaterialTheme.typography.titleMedium)
             OutlinedTextField(
                 value = uiState.uuid,
                 onValueChange = onUuidChange,
-                label = { Text("Service UUID") },
+                label = { Text(stringResource(R.string.service_uuid)) },
                 isError = uiState.uuidError != null,
                 supportingText = uiState.uuidError?.let { { Text(it) } },
                 singleLine = true,
@@ -172,14 +174,14 @@ private fun RunStatus(run: EchoRunState) {
         EchoRunState.Idle -> Unit
         is EchoRunState.Running -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                if (run.received == 0) "Connecting…" else "${run.received / 1024} of ${run.total / 1024} KB echoed",
+                if (run.received == 0) appString(R.string.connecting_progress) else appString(R.string.of_kb_echoed, run.received / 1024, run.total / 1024),
             )
             LinearProgressIndicator(
                 progress = { run.received.toFloat() / run.total },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        is EchoRunState.Failed -> Text("Failed: ${run.reason}", color = MaterialTheme.colorScheme.error)
+        is EchoRunState.Failed -> Text(stringResource(R.string.echo_failed, run.reason), color = MaterialTheme.colorScheme.error)
         is EchoRunState.Done -> ReportCard(run.report)
     }
 }
@@ -190,22 +192,22 @@ private fun ReportCard(report: EchoReport) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (report.intact) {
                 Text(
-                    "All ${report.bytesReceived} bytes came back unchanged",
+                    quantityText(R.plurals.echo_unchanged, report.bytesReceived, report.bytesReceived),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )
             } else {
                 Text(
-                    "Data came back changed, first at byte ${report.firstMismatchAt}",
+                    appString(R.string.echo_mismatch, report.firstMismatchAt),
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
             }
-            Text("First round trip: ${report.roundTripMillis} ms")
-            Text("Total time: ${String.format(Locale.US, "%.1f", report.totalMillis / 1000.0)} s")
-            Text("Echo rate: ${String.format(Locale.US, "%.1f", report.kiloBytesPerSecond)} KB/s")
+            Text(stringResource(R.string.echo_round_trip, report.roundTripMillis))
+            Text(stringResource(R.string.echo_total_time, String.format(Locale.US, "%.1f", report.totalMillis / 1000.0)))
+            Text(stringResource(R.string.echo_rate, String.format(Locale.US, "%.1f", report.kiloBytesPerSecond)))
             Text(
-                "Each byte crosses the link twice, so one direction alone can be faster.",
+                appString(R.string.echo_rate_hint),
                 style = MaterialTheme.typography.bodySmall,
             )
         }

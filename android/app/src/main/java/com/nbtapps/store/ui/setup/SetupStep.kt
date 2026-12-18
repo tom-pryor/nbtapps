@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.setup
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AutostartSetupState
 import com.nbtapps.store.data.jobs.AutostartStep
 import com.nbtapps.store.data.jobs.ConnectionState
@@ -62,7 +64,7 @@ data class SetupAnswers(
 )
 
 /** The reason the Connect page gives where the app has no link to the car and is opening none. */
-internal const val NO_LINK = "The app has no link to it now."
+internal val NO_LINK: String get() = appString(R.string.the_app_has_no_link_to_it_now)
 
 /**
  * The page the set-up shows, from what the user has answered and seen ([answers]), the app's link as it stands

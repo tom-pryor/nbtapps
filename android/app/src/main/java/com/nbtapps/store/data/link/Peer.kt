@@ -2,8 +2,11 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.json.JsonProfileException
 import com.nbtapps.store.data.json.StrictJson
+import com.nbtapps.store.quantityText
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
@@ -196,7 +199,7 @@ class Peer(
             while (isOpen) {
                 val count = link.input.read(buffer)
                 if (count < 0) {
-                    close("The head unit closed the link")
+                    close(appString(R.string.the_head_unit_closed_the_link))
                     break
                 }
                 if (count > 0) {
@@ -232,13 +235,13 @@ class Peer(
                 }
             }
         } catch (e: FrameException) {
-            close("The link broke: ${e.message}")
+            close(appString(R.string.the_link_broke, e.message))
         } catch (e: IOException) {
-            close("The link to the head unit was lost")
+            close(appString(R.string.unit_link_lost))
         } finally {
-            close("The link was closed")
+            close(appString(R.string.the_link_was_closed))
         }
-        closeReason ?: "The link was closed"
+        closeReason ?: appString(R.string.the_link_was_closed)
     }
 
     /**
@@ -393,7 +396,7 @@ class Peer(
     /** Sends [message] in one frame, and returns the payload it went as. */
     private suspend fun sendMessage(message: JsonObject): ByteArray {
         val payload = encode(message)
-        if (payload.size > maxFrame) throw LinkClosedException("A message of ${payload.size} bytes doesn't fit in one frame on this link")
+        if (payload.size > maxFrame) throw LinkClosedException(quantityText(R.plurals.message_frame_size, payload.size, payload.size))
         send(FrameCodec.encode(FrameCodec.TYPE_MSG, 0, 0, payload))
         return payload
     }
@@ -414,14 +417,14 @@ class Peer(
                     link.output.flush()
                     true
                 } catch (e: IOException) {
-                    close("The link to the head unit was lost")
+                    close(appString(R.string.unit_link_lost))
                     false
                 }
             }
             // Only a frame that did not go out fails here. The other side may answer one that did and end the link
             // straight after, as the agent does after system.restart, and the reader can have taken both in before
             // this line: the answer is then the request's, and the link's end is for whatever comes next.
-            if (!sent) throw LinkClosedException(closeReason ?: "The link to the head unit was lost")
+            if (!sent) throw LinkClosedException(closeReason ?: appString(R.string.unit_link_lost))
         }
     }
 
@@ -526,7 +529,7 @@ private const val CHANNEL_CLOSE = "channel.close"
  * Why a link is ended that was silent for longer than the other side allows ([Peer]'s `silenceMs`): for the user,
  * who connects again.
  */
-const val WENT_SILENT = "The link was silent for too long, and the head unit has let it go. Connect again."
+val WENT_SILENT: String get() = appString(R.string.link_silent_timeout)
 
 /**
  * Milliseconds on a clock that is never set back. It stops while the phone is in deep sleep, so the app gives its

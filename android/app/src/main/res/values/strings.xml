@@ -2,4 +2,1424 @@
 <!-- Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps) -->
 <resources>
     <string name="app_name">NBTApps</string>
+
+    <!-- AboutScreen -->
+    <string name="about">About</string>
+    <string name="about_nbtapps">About NBTApps</string>
+    <string name="more">More</string>
+    <string name="back">Back</string>
+
+    <!-- AboutViewModel -->
+    <string name="version">Version</string>
+    <string name="whats_new">What\'s new</string>
+    <string name="version_notes">The notes of version %1$s</string>
+    <string name="the_changelog_on_github">The changelog on GitHub</string>
+    <string name="open_source_licences">Open-source licences</string>
+    <string name="licence_projects_summary">The code this app includes</string>
+    <string name="nbtapps_on_github">NBTApps on GitHub</string>
+    <string name="source_and_issues">Source and issues</string>
+    <string name="source_issues_and_releases">Source, issues and releases</string>
+
+    <!-- LicencesScreen -->
+    <string name="the_licences_couldnt_be_read_from_this_copy">The licences couldn\'t be read from this copy of the app.</string>
+    <string name="licence_project">The licence of %1$s.</string>
+    <string name="licence_projects">The licence of %1$s and %2$s.</string>
+
+    <!-- WhatsNewScreen -->
+    <string name="the_notes_of_version_arent_on_this_phone">The notes of version %1$s aren\'t on this phone yet.</string>
+    <string name="open_the_changelog_on_github">Open the changelog on GitHub</string>
+
+    <!-- CataloguePackageScreen -->
+    <string name="package_title">Package</string>
+    <string name="this_package_isnt_in_the_catalogue">This package isn\'t in the catalogue.</string>
+    <string name="prerelease_question">Turn on pre-releases of %1$s?</string>
+    <string name="agent_prerelease_warning">Pre-release versions of the agent are still being tested and may not work as well. A head unit that has one can\'t be taken back to an older agent from the app: the only way back is to reinstall the agent from a USB stick. This applies to every head unit.</string>
+    <string name="prerelease_warning">Pre-release versions are still being tested and may not work as well. The newest version is then offered, pre-release or not, on every head unit. If you turn this off later, a head unit keeps what it has until a newer stable version is out.</string>
+    <string name="prerelease_enabled">On for every head unit: the newest version is offered, pre-release or not. Turned off, a head unit keeps what it has until a newer stable version is out.</string>
+    <string name="agent_prerelease_summary">Versions of the agent that are still being tested. The only way back from one is to reinstall the agent from a USB stick.</string>
+    <string name="prerelease_summary">Versions that are still being tested, before everyone gets them. They may not work as well.</string>
+    <string name="turn_on">Turn on</string>
+    <string name="cancel">Cancel</string>
+    <string name="pre_release_versions">Pre-release versions</string>
+    <string name="offer_pre_release_versions">Offer pre-release versions</string>
+    <string name="the_catalogue">the catalogue</string>
+    <string name="an_outside_developer">an outside developer</string>
+    <string name="close">Close</string>
+    <string name="label_open">Open</string>
+    <string name="closed">Closed</string>
+    <string name="community_package">Community package</string>
+    <string name="about_community_packages">About community packages</string>
+    <string name="community_author">Made by %1$s, not by %2$s.</string>
+    <string name="community_signature">%1$s reviewed each version listed here and signed it. It downloads from the developer\'s own release, and the phone and the head unit both check that it is the file that was signed.</string>
+    <string name="settings">Settings</string>
+    <string name="installed">Installed: %1$s</string>
+    <string name="get_it">Get it</string>
+    <string name="installed_on">On %1$s %2$s</string>
+    <string name="the_installed_version">The installed version</string>
+    <string name="installed_prerelease_only">%1$s has a pre-release of it. There is no stable version yet.</string>
+    <string name="prerelease_only_hint">Only pre-release versions of this package are out so far. To install it, turn on pre-release versions.</string>
+    <string name="install">Install</string>
+    <string name="uninstall">Uninstall</string>
+    <string name="version_number">Version %1$s</string>
+    <string name="downloading">Downloading…</string>
+    <string name="additional_dependencies">Also needs %1$s.</string>
+    <string name="download_error">The download failed: %1$s</string>
+    <string name="download_dependencies">Download what it needs (%1$s)</string>
+    <string name="download_version">Download %1$s (%2$s)</string>
+    <string name="version_ready">Version %1$s is on this phone, checked and ready to install.</string>
+    <string name="version_requirement">Version %1$s %2$s.</string>
+    <string name="needs_which_is_a_pre_release">Needs %1$s %2$s, which is a pre-release.</string>
+    <string name="enable_prereleases">Turn on pre-releases of %1$s</string>
+    <string name="up_to_date">%1$s has this version or a newer one.</string>
+    <string name="update_on">Update on %1$s</string>
+    <string name="install_on">Install on %1$s</string>
+    <string name="action_update_or_uninstall">update or uninstall</string>
+    <string name="action_update">update</string>
+    <string name="action_install">install</string>
+    <string name="connect_to_install">Connect to %1$s to %2$s it, from its name at the top of this screen. The download needs no car.</string>
+    <string name="connect_to_uninstall">Connect to %1$s to uninstall it, from its name at the top of this screen.</string>
+    <string name="agent_cannot_uninstall">The agent can\'t be uninstalled. Everything else on the head unit needs it.</string>
+    <string name="update_or_uninstall">Update or uninstall</string>
+    <string name="update">Update</string>
+    <string name="busy_action">A job is running on a head unit. %1$s once it has finished.</string>
+    <string name="latest_version">Latest version: %1$s</string>
+    <string name="needs_agent">Needs agent %1$s</string>
+    <string name="needs_app">Needs app %1$s</string>
+    <string name="before_you_install">Before you install</string>
+    <string name="depends_on">Depends on</string>
+    <string name="dependency_missing">%1$s (not in this catalogue)</string>
+    <string name="description_error">Couldn\'t load the description: %1$s</string>
+    <string name="try_again">Try again</string>
+    <string name="show_less">Show less</string>
+    <string name="show_more">Show more</string>
+    <string name="website">Website</string>
+    <string name="all_versions">All versions</string>
+    <string name="installed_action">Installed</string>
+    <string name="released">Released %1$s</string>
+    <string name="needs_newer_app">Needs a newer version of the app</string>
+    <string name="range_at_least">%1$s or later</string>
+    <string name="range_at_most">%1$s or earlier</string>
+    <string name="range_above">above %1$s</string>
+    <string name="range_below">below %1$s</string>
+
+    <!-- CataloguePackageViewModel -->
+    <string name="versions_on_website">\u0020For the rest, see the package\'s website.</string>
+    <string name="show_fewer">Show fewer</string>
+    <plurals name="show_all_releases">
+        <item quantity="one">Show all %1$d release</item>
+        <item quantity="other">Show all %1$d releases</item>
+    </plurals>
+    <plurals name="show_recent_releases">
+        <item quantity="one">Show %1$d of %2$d release</item>
+        <item quantity="other">Show %1$d of %2$d releases</item>
+    </plurals>
+    <plurals name="recent_releases">
+        <item quantity="one">Showing the newest %1$d of %2$d release.</item>
+        <item quantity="other">Showing the newest %1$d of %2$d releases.</item>
+    </plurals>
+    <plurals name="show_all_versions">
+        <item quantity="one">Show all %1$d version</item>
+        <item quantity="other">Show all %1$d versions</item>
+    </plurals>
+    <plurals name="show_recent_versions">
+        <item quantity="one">Show %1$d of %2$d version</item>
+        <item quantity="other">Show %1$d of %2$d versions</item>
+    </plurals>
+    <plurals name="versions_shown">
+        <item quantity="one">Showing the newest %1$d of %2$d version%3$s</item>
+        <item quantity="other">Showing the newest %1$d of %2$d versions%3$s</item>
+    </plurals>
+    <string name="including_installed">, and the installed one.</string>
+    <string name="installed_version">Installed %1$s</string>
+    <string name="update_to">Update to %1$s</string>
+    <string name="app_version_required">%1$s: %2$s. This app is %3$s.</string>
+    <string name="agent_version_required">Needs agent %1$s; this head unit\'s agent is %2$s.</string>
+    <string name="incompatible_dependency">Needs %1$s, which this catalogue doesn\'t have in a version that fits.</string>
+
+    <!-- CatalogueScreen -->
+    <string name="catalogue">Catalogue</string>
+    <string name="restart_to_finish_on">%1$s what was installed on %2$s.</string>
+    <string name="search_packages">Search packages</string>
+    <string name="refreshing_catalogue">Refreshing the catalogue and %1$s…</string>
+    <string name="refresh_failed">Couldn\'t refresh: %1$s</string>
+    <string name="refresh_unit_failed">Couldn\'t refresh %1$s: %2$s</string>
+    <string name="source">Source: %1$s</string>
+    <string name="couldnt_load_the_catalogue">Couldn\'t load the catalogue: %1$s</string>
+    <string name="no_packages_match">No packages match.</string>
+    <string name="installed_empty">Nothing from this catalogue is installed on %1$s.</string>
+    <string name="updates_empty">No updates for %1$s.</string>
+    <string name="catalogue_empty">This catalogue has no packages.</string>
+    <string name="updates_available">Updates available</string>
+    <string name="all_packages">All packages</string>
+    <string name="prerelease_dependency">%1$s needs %2$s %3$s, a pre-release</string>
+    <string name="more_prerelease_dependencies">%1$s needs pre-releases of %2$s and %3$d more</string>
+    <string name="needs_app_update">%1$s needs a newer version of the app</string>
+    <string name="required_agent_version">%1$s needs agent %2$s</string>
+    <string name="running_agent_version">%1$s runs agent %2$s.</string>
+    <string name="waiting_for_agent">%1$s %2$s needs the newer one.</string>
+    <string name="more_waiting_for_agent">%1$s %2$s and %3$d more need the newer one.</string>
+    <string name="trial_update_unavailable">This copy can\'t update itself: it is a trial or test build, signed with another key than the release. To move to the release, uninstall this copy first; its saved head units and pairings go with it.</string>
+    <string name="android_too_old">It needs a newer version of Android than this phone has.</string>
+    <string name="allow_app_updates">Android has to be told, once, that this app may install its own updates. Allow it in Android\'s settings and come back: the update goes on from here.</string>
+    <string name="app_installing">Installing. The app closes when the new version is in place, and may need opening again.</string>
+    <string name="confirm_update">Android is asking whether to install the update.</string>
+    <string name="update_wait_job">A job is running on a head unit. Update the app once it has finished.</string>
+    <string name="update_wait_terminal">A terminal is open on a head unit. Close it, then update the app.</string>
+    <string name="update_wait_port">SSH access for other apps is on. Turn it off, then update the app.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="all">All</string>
+    <string name="updates">Updates</string>
+    <string name="just_now">just now</string>
+    <string name="as_of">as of %1$s</string>
+    <string name="installed_list_from">Installed list from %1$s · %2$s</string>
+    <string name="head_unit">Head unit</string>
+    <string name="set_up_your_car">Set up your car</string>
+    <string name="setup_banner">Add your car to install these on it. It takes four short steps.</string>
+    <string name="set_up">Set up</string>
+    <string name="app_update_available">%1$s %2$s is available</string>
+    <string name="installed_version_and_size">This phone has %1$s. The download is %2$s.</string>
+    <string name="agent_is_available">Agent %1$s is available</string>
+    <string name="see_the_update">See the update</string>
+    <string name="version_transition">From %1$s to %2$s</string>
+    <string name="pre_release">Pre-release</string>
+    <string name="pre_release_only">Pre-release only</string>
+    <string name="community">Community</string>
+
+    <!-- WhatsNewSheet -->
+    <string name="whats_new_version">What\'s new in %1$s</string>
+    <string name="ok">OK</string>
+
+    <!-- DebugCard -->
+    <string name="connect_to_the_head_unit_to_use_ssh">Connect to the head unit to use SSH</string>
+    <string name="debug">Debug</string>
+
+    <!-- HeadUnitDetailScreen -->
+    <string name="head_unit_not_found">Head unit not found.</string>
+    <string name="checks_clear">Nothing put onto the head unit by hand is in the way.</string>
+    <string name="checks_dismissed">What the checks found is put aside. Check again shows it once more.</string>
+    <string name="hide_the_list">Hide the list</string>
+    <plurals name="folders_to_move">
+        <item quantity="one">%1$d folder to move aside</item>
+        <item quantity="other">%1$d folders to move aside</item>
+    </plurals>
+    <plurals name="paths_to_remove">
+        <item quantity="one">%1$d path to remove</item>
+        <item quantity="other">%1$d paths to remove</item>
+    </plurals>
+    <string name="show_list_prefix">Show the\u0020</string>
+    <string name="list_and">\u0020and\u0020</string>
+    <string name="checks">Checks</string>
+    <string name="checks_pending">The head unit hasn\'t been checked yet for what was put onto it by hand.</string>
+    <string name="checks_connect">Connect to the agent on this head unit to put these right.</string>
+    <string name="check_again">Check again</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="connection">Connection</string>
+    <string name="link_unsupported">This version of the app can\'t open a link to a head unit\'s agent yet. What is shown below is what the agent last reported, if it ever did.</string>
+    <string name="connect_to_the_agent">Connect to the agent</string>
+    <string name="connecting_to_the_agent">Connecting to the agent…</string>
+    <string name="connected_to_the_agent">Connected to the agent: %1$s</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="pairing_forgotten">The head unit no longer knows this phone: its paired phones were forgotten. Pair it again to go on.</string>
+    <string name="pairing_required">The agent answered, and wants this phone paired before it says more.</string>
+    <string name="pair_this_phone">Pair this phone</string>
+    <string name="connect_again">Connect again</string>
+    <string name="bluetooth_ready">Bluetooth is on and the phone is paired with the car.</string>
+    <string name="allow">Allow</string>
+    <string name="last_job">Last job</string>
+    <string name="job_in_progress">Job in progress</string>
+    <string name="job_missing">The head unit no longer has this job</string>
+    <string name="job_link_lost">The link was lost while the job was running</string>
+    <string name="show_result">Show result</string>
+    <string name="show_progress">Show progress</string>
+    <string name="agent">Agent</string>
+    <string name="package_space">Free for packages: %1$s</string>
+    <string name="transfer_space">Free for transfers: %1$s</string>
+    <string name="profile_as_of">As of %1$s</string>
+    <string name="restart_to_finish">%1$s what was installed.</string>
+    <string name="restart_idrive">Restart iDrive</string>
+    <string name="reboot">Reboot</string>
+    <string name="get_the_agent_logs">Get the agent\'s logs</string>
+    <string name="autostart_unavailable">It is switched on, but nothing starts the agent.\u0020</string>
+    <plurals name="autostart_failed_starts">
+        <item quantity="one">%1$d start with the car is on record after which the agent didn\'t keep running. After a few of these in a row the car stops trying.</item>
+        <item quantity="other">%1$d starts with the car are on record after which the agent didn\'t keep running. After a few of these in a row the car stops trying.</item>
+    </plurals>
+    <string name="autostart_on_summary">The iDrive plugin starts the agent each time the head unit starts.</string>
+    <string name="autostart_off_summary">Off: after the head unit has restarted, the agent has to be started by hand before the app can reach it.</string>
+    <string name="start_with_the_car">Start with the car</string>
+    <string name="start_the_agent_when_the_car_starts">Start the agent when the car starts</string>
+    <string name="show_the_idrive_plugin">Show the iDrive plugin</string>
+    <string name="have_the_car_try_again">Have the car try again</string>
+    <string name="installed_packages">Installed packages</string>
+    <string name="packages_unknown">Not known yet: the app hasn\'t been connected to this head unit\'s agent.</string>
+    <string name="packages_empty">Nothing is installed.</string>
+    <string name="connect_to_uninstall_package">Connect to the agent to uninstall a package.</string>
+    <string name="get_logs">Get logs</string>
+    <string name="reset_bluetooth_explanation">The car ends this phone\'s Bluetooth link to the head unit, and the app connects again by itself. This is for when the phone connects but nothing happens.</string>
+    <string name="troubleshooting">Troubleshooting</string>
+    <string name="reset_bluetooth_link">Reset Bluetooth link</string>
+    <string name="reset_bluetooth_summary">For when the phone connects but nothing happens.</string>
+    <string name="reset_bluetooth_button">Reset…</string>
+    <string name="reset_bluetooth_title">Reset the Bluetooth link?</string>
+    <string name="reset">Reset</string>
+
+    <!-- HeadUnitDetailViewModel -->
+    <string name="no_answer">The head unit didn\'t answer</string>
+    <string name="reset_bluetooth_next">No Bluetooth link was up, so the car will end the next one this phone opens within %1$s.</string>
+    <string name="reset_bluetooth_reconnected">The car ended the Bluetooth link, and the app connected again.</string>
+    <string name="reset_bluetooth_disconnected">The car ended the Bluetooth link. The app couldn\'t connect again by itself.</string>
+    <string name="reset_bluetooth_by_app">The car didn\'t end the Bluetooth link in time, so the app ended it and connected again.</string>
+    <string name="reset_bluetooth_reconnect_failed">The car didn\'t end the Bluetooth link in time, so the app ended it. It couldn\'t connect again by itself.</string>
+    <plurals name="minutes">
+        <item quantity="one">a minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="one">%1$d seconds</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+
+    <!-- AddHeadUnitDialog -->
+    <string name="add_head_unit">Add head unit</string>
+    <string name="name">Name</string>
+    <string name="bluetooth">Bluetooth</string>
+    <string name="network_address">Network address</string>
+    <string name="network_bench_only">For the test bench only: a car is reached over Bluetooth. Not needed when the car is picked above.</string>
+    <string name="host_or_ip_address">Host or IP address</string>
+    <string name="port">Port</string>
+    <string name="add">Add</string>
+    <string name="bluetooth_missing">This phone has no Bluetooth.</string>
+    <string name="bluetooth_permission_hint">To list the devices paired with this phone, the app needs the Nearby devices permission.</string>
+    <string name="bluetooth_enable_to_pick">Bluetooth is off. Switch it on to pick the car.</string>
+    <string name="bluetooth_pair_first">No paired devices. Pair the phone with the car in the phone\'s Bluetooth settings first.</string>
+    <string name="not_over_bluetooth">Not over Bluetooth</string>
+
+    <!-- AdvancedAutostart -->
+    <string name="advanced">Advanced</string>
+    <string name="autostart_is_on">Autostart is on</string>
+    <string name="autostart_is_off">Autostart is off</string>
+    <string name="autostart_off_title">The agent won\'t start by itself</string>
+    <string name="autostart_off_warning">With autostart off, you start the agent by hand on the car every time you want to use the app, after each start of the car.</string>
+
+    <!-- AutostartChecklist -->
+    <string name="checked_the_head_unit">Checked the head unit</string>
+    <string name="got_the_idrive_plugin">Got the iDrive plugin</string>
+    <string name="installed_the_idrive_plugin">Installed the iDrive plugin</string>
+    <string name="switched_on">Switched on</string>
+    <string name="done">Done</string>
+    <string name="under_way">Under way</string>
+    <string name="to_come">To come</string>
+    <string name="failed">Failed</string>
+    <string name="skip">Skip</string>
+    <string name="retry">Retry</string>
+    <string name="restart_idrive_now">Restart iDrive now</string>
+
+    <!-- AutostartSetupCard -->
+    <string name="enable_autostart">Enable autostart</string>
+    <string name="enable_autostart_summary">The agent then starts with the car. The iDrive plugin does the starting, and is installed if the car doesn\'t have it. Last, if an app was installed on the head unit by hand, you are asked about it.</string>
+    <string name="checking_the_head_unit">Checking the head unit…</string>
+    <string name="put_it_right">Put it right</string>
+    <string name="putting_this_right">Putting this right: %1$s…</string>
+    <string name="getting_the_idrive_plugin">Getting the iDrive plugin…</string>
+    <string name="installing_the_idrive_plugin">Installing the iDrive plugin…</string>
+    <string name="switching_on">Switching on…</string>
+    <string name="manual_install_summary">\u0020Of what was installed by hand, %1$s.</string>
+    <string name="fix_still_listed">%1$s The head unit\'s page still has it.</string>
+    <string name="autostart_now_enabled">The agent now starts with the car.</string>
+    <string name="autostart_already_enabled">The agent already starts with the car.</string>
+    <plurals name="move_and_keep_folders">
+        <item quantity="one">moves %1$d folder aside, where it is kept</item>
+        <item quantity="other">moves %1$d folders aside, where they are kept</item>
+    </plurals>
+    <plurals name="remove_paths">
+        <item quantity="one">removes %1$d path</item>
+        <item quantity="other">removes %1$d paths</item>
+    </plurals>
+    <string name="list_comma_and">, and\u0020</string>
+    <string name="fix_explanation">Last, the checks found this on the head unit. Its fix %1$s. Each one is shown to you before anything changes; Skip leaves it all as it is, and the head unit\'s page keeps it.</string>
+    <string name="fix_files_changed">The files changed since they were listed. %1$s</string>
+    <plurals name="folders_moved">
+        <item quantity="one">%1$d folder was moved aside</item>
+        <item quantity="other">%1$d folders were moved aside</item>
+    </plurals>
+    <plurals name="paths_removed">
+        <item quantity="one">%1$d path was removed</item>
+        <item quantity="other">%1$d paths were removed</item>
+    </plurals>
+    <string name="files_remaining">Something is still there: the head unit\'s page shows what.</string>
+    <string name="restart_to_complete">iDrive has to restart to finish. That restarts the whole head unit, and the app loses its link.</string>
+    <string name="restart_to_load_plugin">iDrive has to restart before it loads the plugin. That restarts the whole head unit, and the app loses its link.</string>
+    <plurals name="autostart_restarting">
+        <item quantity="one">iDrive is restarting. The agent starts about %1$d second after it is back. Connect again then.</item>
+        <item quantity="other">iDrive is restarting. The agent starts about %1$d seconds after it is back. Connect again then.</item>
+    </plurals>
+    <string name="setting_up">Setting up</string>
+    <string name="hide">Hide</string>
+
+    <!-- CarPicker -->
+    <string name="connected_now">Connected now</string>
+    <string name="not_connected">Not connected</string>
+    <string name="other_paired_devices">Other paired devices</string>
+
+    <!-- CarPickerState -->
+    <plurals name="non_car_devices">
+        <item quantity="one">%1$d that doesn\'t look like a car</item>
+        <item quantity="other">%1$d that don\'t look like cars</item>
+    </plurals>
+    <string name="switch_bluetooth_on">Switch Bluetooth on</string>
+    <string name="open_bluetooth_settings">Open Bluetooth settings</string>
+    <string name="open_app_settings">Open app settings</string>
+    <string name="nearby_permission_title">To find the car, the app needs the Nearby devices permission.</string>
+    <string name="nearby_permission_refused">The Nearby devices permission was refused, and Android won\'t ask for it again.</string>
+    <string name="nearby_permission_settings">Allow it on the app\'s page in Android\'s settings, under Permissions. %1$s</string>
+    <string name="bluetooth_enable_to_find">Bluetooth is off. Switch it on to find the car.</string>
+    <string name="bluetooth_unavailable">This phone has no Bluetooth, so it can\'t reach a car.</string>
+    <string name="bluetooth_none_paired">This phone isn\'t paired with any Bluetooth device yet.</string>
+    <string name="bluetooth_pair_then_return">Pair it with the car in Bluetooth settings, then come back here.</string>
+    <string name="nearby_permission_reason">Android asks for this before an app may list the phone\'s paired Bluetooth devices or connect to one. NBTApps uses it only to find the car and reach it.</string>
+    <string name="car_not_listed">Car not listed? Pair it in Bluetooth settings, then come back here.</string>
+    <string name="bluetooth_settings">Bluetooth settings</string>
+
+    <!-- CheckFixDialog -->
+    <plurals name="items_to_check">
+        <item quantity="one">%1$d thing on %2$s needs a look.</item>
+        <item quantity="other">%1$d things on %2$s need a look.</item>
+    </plurals>
+    <string name="show">Show</string>
+    <string name="check_files_changed">The files on the head unit changed since they were listed. This is the list as it is now.</string>
+    <string name="check_restart_required">iDrive has to restart afterwards. That restarts the whole head unit, and the app loses its link.</string>
+    <plurals name="moved_folder_count">
+        <item quantity="one">%1$d folder was moved aside.</item>
+        <item quantity="other">%1$d folders were moved aside.</item>
+    </plurals>
+    <plurals name="removed_path_count">
+        <item quantity="one">%1$d path was removed.</item>
+        <item quantity="other">%1$d paths were removed.</item>
+    </plurals>
+    <string name="nothing_was_changed">Nothing was changed.</string>
+    <string name="done_sentence">Done.</string>
+    <string name="remaining_files_suffix">\u0020Something is still there: the head unit\'s page shows what.</string>
+    <string name="stopped_first">Stopped first: %1$s.</string>
+    <plurals name="folders_to_keep">
+        <item quantity="one">This folder is moved aside, not removed, and kept where it goes:</item>
+        <item quantity="other">These %1$d folders are moved aside, not removed, and kept where they go:</item>
+    </plurals>
+    <plurals name="items_to_remove">
+        <item quantity="one">This is removed from the head unit:</item>
+        <item quantity="other">These %1$d are removed from the head unit:</item>
+    </plurals>
+    <string name="reading_what_is_on_the_head_unit">Reading what is on the head unit…</string>
+    <string name="working">Working…</string>
+    <string name="nothing_is_in_the_way_any_more">Nothing is in the way any more.</string>
+    <string name="remove">Remove</string>
+    <string name="moved_aside">Moved aside:</string>
+    <string name="left_on_the_head_unit">Left on the head unit:</string>
+    <string name="and_more">and %1$d more.</string>
+    <string name="restart_from_details">iDrive has to restart to finish. Restart iDrive is on the head unit\'s page.</string>
+    <string name="to">to %1$s</string>
+
+    <!-- ConnectQuestion -->
+    <string name="connect_close_both">A terminal is open on %1$s, and SSH access for other apps is on for it. Connecting to %2$s closes the terminal and turns SSH access for other apps off.</string>
+    <string name="connect_close_both_different">A terminal is open on %1$s, and SSH access for other apps is on for %2$s. Connecting to %3$s closes the terminal and turns SSH access for other apps off.</string>
+    <string name="connect_close_terminal">A terminal is open on %1$s. Connecting to %2$s closes it.</string>
+    <string name="connect_close_ssh">SSH access for other apps is on for %1$s. Connecting to %2$s turns it off.</string>
+    <string name="connect_question">Connect to %1$s?</string>
+    <string name="the_other_head_unit">the other head unit</string>
+    <string name="connect">Connect</string>
+
+    <!-- CopyDiagnostics -->
+    <string name="copy_diagnostics">Copy diagnostics</string>
+    <string name="connect_from_the_phone">Connect from the phone</string>
+    <string name="nbtapps_diagnostics">NBTApps diagnostics</string>
+
+    <!-- HeadUnitForm -->
+    <string name="name_is_required">Name is required</string>
+    <string name="choose_car_or_address">Pick the car under Bluetooth, or enter a network address</string>
+    <string name="choose_bluetooth_car">Pick the car under Bluetooth</string>
+    <string name="host_is_required">Host is required</string>
+    <string name="host_cant_contain_spaces">Host can\'t contain spaces</string>
+    <string name="port_range">Port must be %1$d–%2$d</string>
+
+    <!-- HeadUnitIndicator -->
+    <string name="head_unit_details">Head unit details</string>
+    <string name="connect_to">Connect to %1$s</string>
+    <string name="a_job_is_running_on">A job is running on %1$s.</string>
+
+    <!-- HeadUnitIndicatorViewModel -->
+    <string name="connected">Connected</string>
+    <string name="connecting">Connecting</string>
+    <string name="not_paired">Not paired</string>
+    <string name="connection_failed">Connection failed</string>
+    <string name="connected_via">Connected: %1$s</string>
+    <string name="connecting_progress">Connecting…</string>
+    <string name="unknown_phone">The head unit no longer knows this phone. Pair it again.</string>
+    <string name="phone_unpaired">This phone isn\'t paired with the head unit yet</string>
+    <string name="link_unavailable">This version of the app can\'t open a link to this head unit</string>
+
+    <!-- HeadUnitsScreen -->
+    <string name="head_units">Head units</string>
+    <string name="bluetooth_test">Bluetooth test</string>
+    <string name="add_a_car">Add a car</string>
+    <string name="setup_empty">No car added yet. The set-up adds it and pairs this phone with it.</string>
+
+    <!-- JobScreen -->
+    <string name="ignition_notice">Keep the ignition on until this is done. If the head unit loses power while packages are being transferred, the job has to be started again. If it loses power during the install, it undoes the unfinished step when it next starts.</string>
+    <string name="newly_available_packages">The agent that ran before was too old for these. The new one runs them:</string>
+    <string name="job">Job</string>
+    <string name="no_job">No job has run on a head unit since the app started.</string>
+    <string name="planning">Asking the head unit for a plan…</string>
+    <string name="download_first">Download first</string>
+    <string name="download_first_hint">These have to be on the phone before the head unit can be asked for a plan:</string>
+    <string name="download">Download</string>
+    <string name="what_will_happen">What will happen</string>
+    <string name="nothing">Nothing.</string>
+    <string name="to_transfer">To transfer: %1$s</string>
+    <string name="on_the_head_unit">On the head unit: %1$s</string>
+    <string name="restart_offer">%1$s. The app offers it once the job is done.</string>
+    <string name="delete_package_data">Also delete the package\'s own data and settings</string>
+    <string name="before_you_start">Before you start</string>
+    <string name="this_plan_cant_run">This plan can\'t run</string>
+    <string name="needs">%1$s needs %2$s</string>
+    <string name="which_isnt_on_the_phone_or_the_head">, which isn\'t on the phone or the head unit.</string>
+    <string name="start">Start</string>
+    <string name="keep_the_ignition_on">Keep the ignition on</string>
+    <string name="step_number">Step %1$d of %2$d</string>
+    <string name="transfer_progress">%1$s of %2$s</string>
+    <string name="job_interrupted">It lost power or its agent restarted before the install began. Nothing was changed. Plan it again.</string>
+    <string name="reconnecting">Connecting again</string>
+    <string name="agent_reconnect_hint">The head unit\'s agent ended the link to start its new version. The app connects again by itself and then shows how the update went.</string>
+    <string name="waiting_for_agent_restart">Waiting for the agent…</string>
+    <string name="agent_still_offline">The agent hasn\'t come back</string>
+    <string name="agent_reconnect_timeout">The head unit\'s agent didn\'t connect to the app after its restart, and the app has stopped waiting. Connect again to see how the update went, and check that the phone is connected to the car over Bluetooth.</string>
+    <string name="transfer_link_lost">The link was lost</string>
+    <string name="install_continues">The head unit finishes the install by itself. Connect again to see how it went.</string>
+    <string name="agent_update_reconnect">The head unit\'s agent was restarting to finish its own update. Connect again to see how it went.</string>
+    <string name="transfer_paused">The transfer waits on the head unit and goes on from where it stopped once the link is back.</string>
+    <string name="stop">Stop</string>
+    <string name="installation_started">The install has begun and runs to its end, with or without the phone.</string>
+    <string name="restart">Restart</string>
+    <string name="reboot_now">Reboot now</string>
+    <string name="now_available">Now available</string>
+    <string name="head_unit_version">The head unit has %1$s</string>
+    <string name="not_installed">Not installed</string>
+    <string name="log">Log</string>
+
+    <!-- JobViewModel -->
+    <string name="connect_to_the_head_unit_agent_first">Connect to the head unit\'s agent first.</string>
+    <string name="the_catalogue_couldnt_be_loaded">The catalogue couldn\'t be loaded.</string>
+    <string name="the_catalogue_no_longer_has_this_version">The catalogue no longer has this version.</string>
+    <string name="the_head_unit_didnt_answer_sentence">The head unit didn\'t answer.</string>
+
+    <!-- LogPullScreen -->
+    <string name="logs_of">Logs of %1$s</string>
+    <string name="share_logs_warning">The files go into a ZIP on this phone, which you can then send to whoever asked for them. Look through them first if you like: a log may say more about the car than you want to pass on.</string>
+    <string name="logs_require_connection">Connect to the head unit to get its logs. Its agent has to be one that can send them.</string>
+    <string name="no_package_logs">There are no log files of this package on the head unit.</string>
+    <string name="older_logs_omitted">The head unit has older files too, which it couldn\'t list in one answer.</string>
+    <string name="log_tail">Only the last %1$d KB of each file</string>
+    <string name="log_transfer_estimate">%1$s in all. Estimate over Bluetooth: up to %2$s; logs mostly compress to much less.</string>
+    <string name="file_modified">\u0020· changed\u0020</string>
+    <string name="getting_file_of">Getting file %1$d of %2$d…</string>
+    <string name="got">Got %1$s.</string>
+    <string name="logs_incomplete">Got %1$s of %2$d. The ZIP\'s info.txt says why the others are missing.</string>
+    <string name="share_again">Share again</string>
+    <string name="logs_zip_gone">The ZIP is gone from the phone. Get the logs again to share them.</string>
+    <string name="stopped_nothing_was_kept">Stopped. Nothing was kept.</string>
+    <plurals name="file_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="about_seconds">
+        <item quantity="one">about %1$d seconds</item>
+        <item quantity="other">about %1$d seconds</item>
+    </plurals>
+    <plurals name="about_minutes">
+        <item quantity="one">about %1$d minute</item>
+        <item quantity="other">about %1$d minutes</item>
+    </plurals>
+    <string name="send_the_logs">Send the logs</string>
+
+    <!-- LogPullViewModel -->
+    <string name="agent_noun">the agent</string>
+
+    <!-- SideMenu -->
+    <string name="open_menu">Open menu</string>
+    <string name="install_prompt">Install…</string>
+
+    <!-- SideMenuViewModel -->
+    <string name="no_head_unit_connected">No head unit connected</string>
+    <string name="connect_to_a_head_unit_first">Connect to a head unit first</string>
+    <string name="ssh_access_isnt_installed_on_this_head_unit">SSH access isn\'t installed on this head unit</string>
+
+    <!-- CodePairing -->
+    <string name="the_phone_couldnt_be_paired">The phone couldn\'t be paired</string>
+
+    <!-- PairingCodeForm -->
+    <string name="no_plugin_help">No NBTApp entry on the car\'s screen?</string>
+    <string name="no_plugin_instructions">The iDrive plugin isn\'t on this car yet. Get a code over SSH instead, in a shell on the head unit. First see which version of the agent is installed:</string>
+    <string name="request_code_for_version">Then ask it for a code, with that version in place of 1.4.0:</string>
+    <string name="pairing_plugin_once">With autostart on, the app installs the plugin once the phone is paired, so this is needed only once.</string>
+    <string name="pairing_code_instructions">It shows %1$d digits in two rows, good for %2$d minutes. Type them here, top row first. After %3$d wrong codes the car shows none for %4$d seconds.</string>
+    <string name="code_from_the_car_screen">Code from the car\'s screen</string>
+    <string name="pairing">Pairing…</string>
+    <string name="pair">Pair</string>
+
+    <!-- PairingScreen -->
+    <string name="this_phone_is_paired_with">This phone is paired with %1$s.</string>
+    <string name="pairing_duration">It stays paired until its phones are forgotten on the car\'s screen, or %1$s is removed from this app.</string>
+    <string name="pairing_no_link">The code from the car\'s screen goes to %1$s over the app\'s link to it, and there is none now.</string>
+    <string name="pairing_android_auto">With wireless Android Auto on, show the pairing code on the car (NBTApp, then Pair a phone) and keep this screen open: a recent agent has the car connect to this app by itself within a few seconds, and with an older one, tap Connect to the agent once Android Auto is up.</string>
+    <string name="pairing_stale">%1$s no longer knows this phone: its paired phones were forgotten on the car. Pair it again to go on.</string>
+    <string name="pairing_required_once">%1$s wants this phone paired before the app can do anything on it. It is done once.</string>
+
+    <!-- PairRequestActivity -->
+    <string name="paired_with">Paired with %1$s</string>
+
+    <!-- PairRequestScreen -->
+    <string name="car_noun">the car</string>
+    <string name="already_paired">This phone is already paired with %1$s.</string>
+    <string name="no_code_needed">There was nothing to send the code for.</string>
+    <string name="code">Code</string>
+    <string name="ran_out">, ran out</string>
+    <string name="code_expired">Ran out</string>
+    <string name="good_for">Good for</string>
+    <string name="use_a_network_address">Use a network address</string>
+    <string name="which_car">Which car?</string>
+    <string name="the_cars_paired_with_this_phone">The cars paired with this phone</string>
+    <string name="a_different_car">A different car…</string>
+    <string name="pairing_with">Pairing with %1$s</string>
+    <string name="keep_ignition_on">Keep the phone in the car, with the ignition on.</string>
+    <string name="open_nbtapps">Open NBTApps</string>
+    <string name="car_stays_saved">%1$s stays in NBTApps</string>
+    <string name="selected_for_next_code">It is picked already when the next code comes.</string>
+
+    <!-- PairRequestText -->
+    <string name="pairing_prompt">Another app sent a pairing code.</string>
+    <string name="pairing_prompt_new">Another app sent a pairing code. NBTApps installs apps on your car\'s head unit, and pairing lets it reach yours.</string>
+    <string name="added_when_paired">It is added to the app when you pair.</string>
+    <string name="selected_connected_car">Picked for you: it is the car this phone is connected to.</string>
+    <string name="pair_with">Pair with %1$s</string>
+    <string name="get_new_code">Get a new code from the app that sent this one.</string>
+    <string name="pairing_link_delay">If the car has only just started, this can take half a minute. The code is sent as soon as the link is up.</string>
+    <string name="added_to_the_app">%1$s added to the app</string>
+    <string name="opening_a_link_to_the_agent">Opening a link to the agent…</string>
+    <string name="sending_the_code">Sending the code</string>
+    <string name="pairing_keep_open">Stay on this screen until the phone is paired. Leaving now gives the attempt up.</string>
+    <string name="code_accepted">The car took the code. You can go back to the app that sent it at any time.</string>
+    <string name="pairing_restart_warning">Every app on this phone loses its link to the car when iDrive restarts, the one that sent the code too.</string>
+    <string name="setup_continues">This goes on if you leave. The car\'s page in NBTApps shows the same card.</string>
+    <string name="pairing_code_expired">This code ran out</string>
+    <string name="pairing_unsuccessful">The code didn\'t pair this phone.</string>
+    <string name="code_no_link">The code couldn\'t go to %1$s: the app has no link to it.</string>
+    <string name="code_not_editable">%1$s A code can\'t be typed or changed here.</string>
+    <string name="nothing_sent">Nothing was sent to %1$s. %2$s</string>
+
+    <!-- PairRequestViewModel -->
+    <string name="code_not_expected">%1$s isn\'t waiting for a pairing code just now. The code has run out or been used, or it is for another car.</string>
+    <string name="code_rejected">%1$s didn\'t take the code. It is for another car, or no longer good.</string>
+    <string name="pairing_agent_too_old">The agent on %1$s is too old to pair a phone.</string>
+    <string name="code_not_accepted">%1$s didn\'t take the code.</string>
+    <string name="the_head_unit_couldnt_be_reached">The head unit couldn\'t be reached</string>
+    <string name="the_car_couldnt_be_saved">The car couldn\'t be saved</string>
+
+    <!-- RestartDialog -->
+    <string name="restart_idrive_question">Restart iDrive?</string>
+    <string name="restart_idrive_hint">iDrive on the head unit restarts and the link to this phone ends. Tap Connect on Head units when it is back.</string>
+    <string name="restart_closes_both">The open terminal and the SSH port for other apps close too.</string>
+    <string name="restart_closes_terminal">The open terminal closes too.</string>
+    <string name="restart_closes_port">The SSH port for other apps closes too.</string>
+    <string name="restarting">Restarting…</string>
+
+    <!-- RestartQuestion -->
+    <string name="restart_connection_ended">The link ended before the head unit answered. iDrive may be restarting.</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_of">Settings of %1$s</string>
+    <string name="settings_connect">Connect to the head unit to see and change its settings. Its agent has to be one that can send them.</string>
+    <string name="go_back">Go back</string>
+    <string name="update_the_agent">Update the agent</string>
+    <string name="discard_changes">Discard changes?</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+    <plurals name="unsaved_changes">
+        <item quantity="one">%1$d change has not been saved. If you leave now they are lost.</item>
+        <item quantity="other">%1$d changes have not been saved. If you leave now they are lost.</item>
+    </plurals>
+    <string name="settings_read_on_open">The settings are read from the head unit each time this screen opens.</string>
+    <string name="reading_settings">Reading the settings…</string>
+    <string name="settings_link_lost">The link to the head unit was lost. Your changes are kept here; connect again from the head unit\'s page to save them.</string>
+    <string name="settings_install_running">An install is running on the head unit. Settings can be saved when it has finished; your changes are kept until then.</string>
+    <string name="settings_read_hint">Read from the head unit when this screen opened.\u0020</string>
+    <string name="changes_effect_hint">Changes take effect %1$s.</string>
+    <string name="setting_effect_hint">Each setting says when a change takes effect.</string>
+    <string name="hide_the_advanced_settings">Hide the advanced settings</string>
+    <string name="show_the_advanced_settings">Show the advanced settings</string>
+    <plurals name="option_count">
+        <item quantity="one">%1$d option</item>
+        <item quantity="other">%1$d options</item>
+    </plurals>
+    <string name="changed">\u0020· %1$d changed</string>
+    <string name="saved">Saved</string>
+    <plurals name="change_count">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <string name="save">Save</string>
+    <string name="saving">Saving…</string>
+    <string name="save_when_the_install_has_finished">Save when the install has finished</string>
+    <string name="correct_the_values_in_red_to_save">Correct the values in red to save</string>
+    <string name="not_saved_yet">Not saved yet</string>
+    <string name="manual_boolean_value">Set by hand on the head unit to \"%1$s\", which isn\'t on or off. It is left as it is, unless you switch it or reset it.</string>
+    <string name="manual_unsupported_value">Set by hand on the head unit to a value the app doesn\'t take. It is left as it is, unless you give another or reset it.</string>
+
+    <!-- SettingsViewModel -->
+    <string name="read_only_setting">This setting needs a newer version of the app. It can only be reset from here.</string>
+    <plurals name="saved_changes">
+        <item quantity="one">%1$d of %2$d changes were saved.\u0020</item>
+        <item quantity="other">%1$d of %2$d changes were saved.\u0020</item>
+    </plurals>
+    <string name="nothing_saved">Nothing was saved:\u0020</string>
+    <plurals name="correct_refused_changes">
+        <item quantity="one">the head unit refused one change. Correct it and save again; your other changes are kept.</item>
+        <item quantity="other">the head unit refused %1$d changes. Correct them and save again; your other changes are kept.</item>
+    </plurals>
+    <string name="save_busy">An install is running on the head unit. Save again when it has finished; your changes are kept.</string>
+    <string name="save_link_lost">The link to the head unit was lost. Your changes are kept here; connect again to save them.</string>
+    <plurals name="changes_in_effect">
+        <item quantity="one">%1$d change is in effect now.</item>
+        <item quantity="other">%1$d changes are in effect now.</item>
+    </plurals>
+    <plurals name="changes_take_effect_sentence">
+        <item quantity="one">%1$d change takes effect %2$s.</item>
+        <item quantity="other">%1$d changes take effect %2$s.</item>
+    </plurals>
+    <string name="at_once">at once</string>
+    <string name="when_is_next_started">when %1$s is next started</string>
+    <string name="when_idrive_next_restarts">when iDrive next restarts</string>
+    <string name="when_the_head_unit_next_restarts">when the head unit next restarts</string>
+    <string name="later">later</string>
+    <string name="setting_on">on</string>
+    <string name="setting_off">off</string>
+    <string name="number_range">%1$s to %2$s</string>
+    <plurals name="max_bytes">
+        <item quantity="one">up to %1$d byte</item>
+        <item quantity="other">up to %1$d bytes</item>
+    </plurals>
+    <plurals name="max_characters">
+        <item quantity="one">up to %1$d character</item>
+        <item quantity="other">up to %1$d characters</item>
+    </plurals>
+    <string name="changed_was">Changed · was\u0020</string>
+    <string name="not_set">not set</string>
+    <string name="set_by_hand">set by hand</string>
+    <string name="not_known">not known</string>
+    <string name="changed_back_to_not_set">Changed · back to not set</string>
+    <string name="uses">\u0020· uses %1$s</string>
+    <string name="not_set_label">Not set</string>
+    <string name="label_default">Default: %1$s</string>
+    <string name="no_default">No default</string>
+    <string name="takes_effect">Takes effect\u0020</string>
+    <string name="label_set">Set</string>
+    <string name="manual_label">Set by hand</string>
+    <string name="cannot_display">Can\'t be shown</string>
+
+    <!-- ConnectPage -->
+    <string name="car_in_range">The car is in reach over Bluetooth</string>
+    <string name="car_not_connected">The car isn\'t connected to this phone over Bluetooth. Is the ignition on?</string>
+    <string name="agent_running_question">Is the agent running?</string>
+    <string name="agent_start_instructions">On the car\'s screen: NBTApp, then Start the agent. On a car without the plugin, start it over SSH, as in step %1$d of the install guide.</string>
+    <string name="car_just_started">Has the car only just started?</string>
+    <string name="retry_in_half_minute">Give it half a minute and try again.</string>
+    <string name="wireless_android_auto">Is wireless Android Auto on?</string>
+    <string name="wireless_android_auto_instructions">It can hold the car\'s one link for phone apps. With a recent agent it can stay on: show the pairing code on the car (NBTApp, then Pair a phone; on a car without the plugin, nbtctl pair over SSH, as in step %1$d of the install guide) and keep this page open. The car connects to this app by itself within a few seconds, and the set-up goes on. With an older agent, wait until Android Auto is up, then try again.</string>
+    <string name="pick_another_car">Pick another car</string>
+    <string name="connecting_to">Connecting to %1$s</string>
+    <string name="couldnt_reach_the_agent">Couldn\'t reach the agent</string>
+    <string name="agent_start_delay">The agent starts a little after iDrive does. If the car has only just started, this can take half a minute.</string>
+    <string name="no_agent_answer">No agent answered on %1$s</string>
+    <string name="bluetooth_serial_notice">While the app is connected, the car maker\'s own phone features over Bluetooth serial don\'t work. Calls and music are not affected.</string>
+    <string name="what_to_check">What to check</string>
+    <string name="open_the_install_guide">Open the install guide</string>
+
+    <!-- FinishPages -->
+    <string name="not_now">Not now</string>
+    <string name="label_continue">Continue</string>
+    <string name="setup_restart_needed">iDrive has to restart before the agent starts with the car. Restart it from %1$s\'s page when it suits.</string>
+    <string name="setup_incomplete">Setting the car up to start the agent didn\'t finish. %1$s\'s page shows where it stands.</string>
+    <string name="setup_continuing">Setting the car up to start the agent goes on by itself. %1$s\'s page shows where it stands.</string>
+    <string name="start_agent_manually">Autostart is off: start the agent on the car each time before you connect.</string>
+    <string name="setup_paired">This phone is paired with %1$s. The app is now setting the car up to start the agent by itself.</string>
+    <string name="browse_the_catalogue">Browse the catalogue</string>
+    <string name="open_car">Open %1$s</string>
+    <string name="car_setup_complete">%1$s is set up</string>
+    <string name="car_added">Car added</string>
+    <string name="phone_paired">Phone paired</string>
+    <string name="agent_starts_with_the_car">Agent starts with the car</string>
+    <string name="setup_finished_hint">From here on, packages are installed, updated and removed from the catalogue. The car is under Head units.</string>
+
+    <!-- PickCarPage -->
+    <string name="car_display_name">The app will call it %1$s.</string>
+    <string name="paired_cars_summary">The cars paired with this phone. The one it is connected to now comes first.</string>
+
+    <!-- SetupStep -->
+    <string name="the_app_has_no_link_to_it_now">The app has no link to it now.</string>
+
+    <!-- WelcomePages -->
+    <string name="yes_it_installed">Yes, it\'s installed</string>
+    <string name="not_yet">Not yet</string>
+    <string name="just_browse_the_catalogue">Just browse the catalogue</string>
+    <string name="welcome_intro">NBTApps installs apps on your car\'s head unit from this phone, over Bluetooth.</string>
+    <string name="welcome_agent">The NBTApp agent on the head unit</string>
+    <string name="agent_install_once">Installed once, before the app can reach the car.</string>
+    <string name="welcome_pairing">This phone paired with the car</string>
+    <string name="welcome_pairing_summary">In the phone\'s Bluetooth settings, as for calls or music.</string>
+    <string name="agent_installed_question">Is the agent on your car yet?</string>
+    <string name="the_agent_is_installed_now">The agent is installed now</string>
+    <string name="install_the_agent_first">Install the agent first</string>
+    <string name="agent_install_intro">This is done once per car, before the app can reach it. There are two ways to do it.</string>
+    <string name="installer_option">Option %1$d: the installer</string>
+    <string name="installer_summary">It installs the agent for you</string>
+    <string name="installer_platforms">A web page that works on an Android phone, or on a computer.</string>
+    <string name="enet_required">You need an ENET cable</string>
+    <string name="ethernet_adapter_hint">And a USB Ethernet adapter, if your phone or computer has no Ethernet port.</string>
+    <string name="open_the_installer">Open the installer</string>
+    <string name="manual_install_option">Option %1$d: by hand</string>
+    <string name="follow_install_guide">Follow the install guide</string>
+    <string name="install_steps">Steps %1$d to %2$d put the agent on the car and start it.</string>
+    <string name="ssh_required">You need SSH access to the head unit</string>
+    <string name="installer_ssh_hint">The installer in option %1$d can switch it on.</string>
+    <string name="read_the_guide">Read the guide</string>
+    <string name="send_it_to_my_computer">Send it to my computer</string>
+    <string name="return_after_install">Come back here once the agent is on the car.</string>
+
+    <!-- SppTestScreen -->
+    <string name="bluetooth_serial_test">Bluetooth serial test</string>
+    <string name="echo_intro">Sends data to the echo service on the head unit over a Bluetooth serial link and checks what comes back. Start the echo tool on the head unit first.</string>
+    <string name="run_echo_test">Run echo test</string>
+    <string name="bluetooth_access">Bluetooth access</string>
+    <string name="echo_permission_hint">The test needs the Nearby devices permission to list paired devices and connect to the car.</string>
+    <string name="paired_device">Paired device</string>
+    <string name="echo_no_devices">No paired devices. Switch Bluetooth on and pair the phone with the car.</string>
+    <string name="test">Test</string>
+    <string name="service_uuid">Service UUID</string>
+    <string name="of_kb_echoed">%1$d of %2$d KB echoed</string>
+    <string name="echo_failed">Failed: %1$s</string>
+    <plurals name="echo_unchanged">
+        <item quantity="one">%1$d byte came back unchanged</item>
+        <item quantity="other">All %1$d bytes came back unchanged</item>
+    </plurals>
+    <string name="echo_mismatch">Data came back changed, first at byte %1$d</string>
+    <string name="echo_round_trip">First round trip: %1$d ms</string>
+    <string name="echo_total_time">Total time: %1$s s</string>
+    <string name="echo_rate">Echo rate: %1$s KB/s</string>
+    <string name="echo_rate_hint">Each byte crosses the link twice, so one direction alone can be faster.</string>
+
+    <!-- SppTestViewModel -->
+    <string name="enter_a_uuid_like">Enter a UUID like %1$s</string>
+
+    <!-- SshAccessScreen -->
+    <string name="ssh_from_other_apps">SSH from other apps</string>
+    <string name="how_to_connect">How to connect</string>
+    <string name="ssh_command">SSH command</string>
+    <string name="head_unit_key">Head unit\'s key</string>
+    <string name="copy_fingerprint">Copy fingerprint</string>
+    <string name="host_key_fingerprint">Host key fingerprint</string>
+    <string name="remove_key_question">Remove %1$s?</string>
+    <string name="remove_key_message">Its key will no longer be let in. Open connections are closed.</string>
+    <string name="paused_while_a_job_runs_on_the_head">Paused while a job runs on the head unit</string>
+    <string name="let_other_apps_connect">Let other apps connect</string>
+    <string name="allow_other_devices">Allow other devices</string>
+    <string name="keys">Keys</string>
+    <string name="add_key">Add key</string>
+    <string name="add_a_key">Add a key</string>
+    <string name="public_key">Public key</string>
+
+    <!-- SshAccessViewModel -->
+    <string name="nearby_ask_again">Other devices need the Nearby devices permission, which lets this app take connections from the phone\'s hotspot or Wi-Fi. Switch Allow other devices on again to be asked once more.</string>
+    <string name="nearby_open_settings">Other devices need the Nearby devices permission, and Android won\'t ask for it again. Allow Nearby devices in this app\'s permissions in the phone\'s settings, then switch Allow other devices on.</string>
+    <string name="copy_command">Copy command</string>
+    <string name="on_port">On · port %1$d · %2$s</string>
+    <string name="on_for_another_head_unit">On for another head unit</string>
+    <string name="add_a_key_first">Add a key first</string>
+    <string name="connect_to_the_head_unit_first">Connect to the head unit first</string>
+    <string name="port_wait_job">A job runs on the head unit. The port can be switched on once it has finished.</string>
+    <string name="switch_on_ssh_access_first">Switch on SSH access first</string>
+    <string name="switch_disabled">Off</string>
+    <string name="port_other_devices_hint">%1$s. Can be set while the port is on.</string>
+    <string name="checking_the_way_to_the_head_unit">Checking the way to the head unit…</string>
+    <string name="port_other_devices">Lets a laptop on this phone\'s hotspot or Wi-Fi connect</string>
+    <string name="port_warning">Anyone on this phone\'s hotspot or Wi-Fi can reach the port. Only the keys below let them in.</string>
+    <plurals name="port_idle_hint">
+        <item quantity="one">Turns itself off after %1$d minute with no connection.</item>
+        <item quantity="other">Turns itself off after %1$d minutes with no connection.</item>
+    </plurals>
+    <string name="port_no_keys">No keys yet. Paste the public key of the SSH client you want to let in.</string>
+    <plurals name="port_keys_full">
+        <item quantity="one">%1$d key at most. Remove one to add another.</item>
+        <item quantity="other">%1$d keys at most. Remove one to add another.</item>
+    </plurals>
+    <string name="port_invalid_key">That isn\'t a public key line. Paste the whole line, starting with ssh-ed25519 or ecdsa-sha2-nistp256.</string>
+    <plurals name="port_invalid_name">
+        <item quantity="one">Give it a name of %1$d to %2$d character.</item>
+        <item quantity="other">Give it a name of %1$d to %2$d characters.</item>
+    </plurals>
+    <string name="port_already_open">The port is on for another head unit. Turn it off there first.</string>
+    <string name="host_key_hint">Your SSH client shows this the first time it connects. Check that it is the same.</string>
+    <plurals name="port_off_idle">
+        <item quantity="one">Turned off after %1$d minute with no connection</item>
+        <item quantity="other">Turned off after %1$d minutes with no connection</item>
+    </plurals>
+    <string name="port_off_link">Turned off: the link to the head unit was lost</string>
+    <string name="port_off_ssh">Turned off: SSH access was switched off</string>
+    <string name="port_off_changed">Turned off: the SSH package changed</string>
+    <string name="this_phone">This phone</string>
+    <string name="hotspot">Hotspot</string>
+    <string name="network">Network</string>
+    <string name="phone_target">this phone</string>
+    <string name="hotspot_target">the hotspot</string>
+    <string name="network_target">the network</string>
+    <string name="copy_command_for">Copy command for %1$s</string>
+    <string name="key_already_saved">That key is saved already, as %1$s.</string>
+
+    <!-- SshCard -->
+    <string name="port_summary">%1$s · port %2$d · %3$s</string>
+    <string name="manage">Manage</string>
+    <plurals name="open_connections">
+        <item quantity="one">%1$d connection open</item>
+        <item quantity="other">%1$d connections open</item>
+    </plurals>
+    <string name="ssh_access">SSH access</string>
+    <string name="ssh_summary">A root shell on the head unit, for debugging</string>
+    <string name="ssh_restart_hint">Off again after the head unit restarts</string>
+    <string name="port_summary_hint">For an SSH app on this phone, or a laptop</string>
+    <string name="ssh_confirm_title">Turn on SSH access?</string>
+    <string name="ssh_confirm_body">This gives this phone a root shell on the head unit. A wrong command can stop it working.</string>
+    <string name="terminal_open">Terminal open</string>
+    <string name="open_terminal">Open terminal</string>
+    <string name="resume">Resume</string>
+
+    <!-- SshViewModel -->
+    <string name="ssh_disconnected">Not connected to the head unit. The switch comes back when it is.</string>
+    <string name="ssh_unsupported">This head unit\'s agent can\'t run SSH access. Update the agent.</string>
+
+    <!-- TerminalScreen -->
+    <string name="opening_a_terminal">Opening a terminal…</string>
+    <string name="ssh_access_is_switched_off">SSH access is switched off</string>
+    <string name="terminal_unsupported">This head unit\'s agent is too old for a terminal. Update the agent.</string>
+    <string name="terminal_elsewhere">A terminal is open on another head unit. The app has one open at a time.</string>
+    <string name="terminal_elsewhere_closed">The terminal on the other head unit has closed.</string>
+    <string name="terminal">Terminal</string>
+    <string name="nbtapps_terminal">NBTApps terminal</string>
+    <string name="copy_all">Copy all</string>
+    <string name="clear">Clear</string>
+    <string name="switch_on">Switch on</string>
+    <string name="open_in_catalogue">Open in catalogue</string>
+    <string name="open_again">Open again</string>
+    <string name="jump_to_end">Jump to end</string>
+    <string name="earlier_line">Earlier line</string>
+    <string name="later_line">Later line</string>
+    <string name="command">Command</string>
+    <string name="send">Send</string>
+
+    <!-- ForegroundWork -->
+    <string name="notification_step">Step %1$d of %2$d:\u0020</string>
+    <string name="notification_ignition">\u0020· keep the ignition on</string>
+    <string name="notification_logs">Getting logs from the head unit</string>
+    <string name="notification_log_file">File %1$d of %2$d · keep the ignition on</string>
+    <string name="notification_terminal_opening">Opening a terminal on %1$s</string>
+    <string name="notification_terminal">Terminal open on %1$s</string>
+    <string name="notification_ssh">SSH access on for %1$s</string>
+    <string name="notification_port">Port %1$d · %2$s</string>
+    <string name="notification_ssh_checking">SSH access · checking</string>
+    <string name="notification_ssh_on">SSH access on · %1$s</string>
+    <string name="paused">paused</string>
+    <string name="no_connections">no connections</string>
+    <plurals name="connections">
+        <item quantity="one">%1$d connection</item>
+        <item quantity="other">%1$d connections</item>
+    </plurals>
+    <string name="head_unit_noun">the head unit</string>
+    <string name="turn_off">Turn off</string>
+    <string name="turn_off_ssh_port">Turn off SSH port</string>
+
+    <!-- JobService -->
+    <string name="head_unit_activity">Head unit activity</string>
+    <string name="activity_channel_description">Shown while the app is working with a head unit: installs, log downloads, an open terminal, SSH access</string>
+    <string name="activity_fallback">Working with the head unit</string>
+
+    <!-- AgentText -->
+    <string name="agent_busy">The head unit is busy with another job</string>
+    <string name="agent_plan_missing">The head unit no longer has that plan. Plan it again.</string>
+    <string name="agent_plan_stale">The head unit changed since the plan was made. Plan it again.</string>
+    <string name="agent_too_late">The install has already begun, so it can\'t be stopped</string>
+    <string name="agent_unsupported">The head unit\'s agent can\'t do that yet</string>
+    <string name="agent_protocol_version">The head unit\'s agent speaks a version of the protocol this app doesn\'t</string>
+    <string name="agent_forbidden">The head unit doesn\'t allow that</string>
+    <string name="agent_request_rejected">The head unit didn\'t accept the request</string>
+    <string name="agent_unknown_phone">The head unit doesn\'t know this phone</string>
+    <string name="agent_declined">It was declined on the car\'s screen</string>
+    <string name="agent_try_later">Try again in a moment</string>
+    <string name="agent_fault">The head unit\'s agent ran into a fault</string>
+    <string name="plugin_missing">The iDrive plugin is what starts the agent with the car, and it isn\'t installed.</string>
+    <string name="plugin_too_old">The iDrive plugin on the head unit is too old to start the agent. Update it.</string>
+    <string name="no_launcher">This agent wasn\'t installed in a way that lets it be started with the car.</string>
+    <string name="no_autostart">The head unit has nothing that would start the agent with the car.</string>
+    <string name="agent_updating">The agent is finishing its own update. Try again in a moment.</string>
+    <string name="agent_write_error">The head unit couldn\'t write a file</string>
+    <string name="agent_switch_unsupported">The head unit\'s agent is too old to be switched from the phone</string>
+    <string name="check_stale">The files on the head unit changed since they were listed. Look at the new list.</string>
+    <string name="job_busy">The head unit is busy with a job. Try again once it has finished.</string>
+    <string name="check_unknown">The head unit\'s agent doesn\'t have that check</string>
+    <string name="check_remove_unsupported">The head unit\'s agent can\'t remove these by itself</string>
+    <string name="check_remove_failed">The head unit couldn\'t remove everything: a file couldn\'t be read, or a program wouldn\'t stop</string>
+    <string name="check_forbidden">The head unit doesn\'t allow that from here</string>
+    <string name="reset_failed">The head unit couldn\'t ask the car\'s Bluetooth to end the link</string>
+    <string name="reset_unsupported">The head unit\'s agent can\'t reset the Bluetooth link</string>
+    <string name="restart_busy">The head unit is busy with a job or a restart. Try again when it\'s done.</string>
+    <string name="settings_io_error">The head unit couldn\'t read or write the package\'s settings file</string>
+    <string name="pair_on_car">On the car\'s screen, open NBTApp (in the Media/Radio menu) and choose Pair a phone.</string>
+    <string name="code_not_showing">The car isn\'t showing a code just now. %1$s</string>
+    <string name="code_mismatch">That isn\'t the code on the car\'s screen</string>
+    <string name="code_length">A code is six digits</string>
+    <string name="agent_pair_unsupported">The head unit\'s agent is too old to pair a phone</string>
+    <string name="unnamed_package">A package</string>
+    <string name="package_download_first">%1$s isn\'t on the phone yet. Download it first.</string>
+    <string name="package_transfer_failed">%1$s couldn\'t be transferred from the phone</string>
+    <string name="package_archive_mismatch">%1$s\'s archive is damaged or isn\'t what it claims to be</string>
+    <string name="package_needs_agent">%1$s needs a newer agent than the head unit has</string>
+    <string name="package_untrusted">%1$s isn\'t signed by a source the head unit trusts</string>
+    <string name="package_reserved">%1$s uses a name reserved for the official source</string>
+    <string name="package_different_source">%1$s is installed from another source, and only that source can update it</string>
+    <string name="package_newer_installed">A newer version of %1$s is already installed</string>
+    <string name="package_already_installed">That version of %1$s is already installed</string>
+    <string name="package_not_installed">%1$s isn\'t installed</string>
+    <string name="package_required">%1$s is needed by another package</string>
+    <string name="package_conflict">%1$s can\'t be installed alongside another package</string>
+    <string name="package_would_overwrite">%1$s would overwrite a file that belongs to another package</string>
+    <string name="package_firmware_mismatch">%1$s doesn\'t fit this head unit\'s firmware: a file it replaces isn\'t the one it expects</string>
+    <string name="package_menu_id_taken">%1$s uses a menu id that is already taken on this head unit</string>
+    <string name="package_no_space">There isn\'t enough free space on the head unit</string>
+    <string name="package_script_failed">A script of %1$s failed</string>
+    <string name="package_script_timeout">A script of %1$s took too long and was stopped</string>
+    <string name="package_power_lost">The head unit lost power during the install and undid it</string>
+    <string name="package_fault">The head unit\'s agent ran into a fault with %1$s</string>
+    <string name="transferring">Transferring</string>
+    <string name="checking">Checking</string>
+    <string name="preparing">Preparing</string>
+    <string name="backing_up">Backing up</string>
+    <string name="copying_files">Copying files</string>
+    <string name="finishing">Finishing</string>
+    <string name="recording">Recording</string>
+    <string name="preparing_to_remove">Preparing to remove</string>
+    <string name="removing_files">Removing files</string>
+    <string name="cleaning_up">Cleaning up</string>
+    <string name="undoing">Undoing</string>
+    <string name="job_working">Working</string>
+    <string name="transferring_to_the_head_unit">Transferring to the head unit</string>
+    <string name="paused_the_link_dropped">Paused: the link dropped</string>
+    <string name="installing">Installing</string>
+    <string name="the_agent_is_restarting">The agent is restarting</string>
+    <string name="stopped">Stopped</string>
+    <string name="agent_restarting">The head unit\'s agent is restarting</string>
+    <string name="agent_stopped">The agent on the head unit was stopped</string>
+    <string name="link_replaced">The head unit took a newer link from this phone</string>
+    <string name="link_silent">The head unit stopped hearing this phone. Connect again.</string>
+    <string name="link_reset">The Bluetooth link was reset on the head unit</string>
+    <string name="link_superseded">The head unit kept another Bluetooth link from this phone in this one\'s place</string>
+    <string name="link_closed_by_agent">The head unit\'s agent closed the link</string>
+    <string name="step_remove">Remove %1$s %2$s</string>
+    <string name="step_upgrade_from">Upgrade %1$s %2$s to %3$s</string>
+    <string name="step_upgrade">Upgrade %1$s to %2$s</string>
+    <string name="step_install">Install %1$s %2$s</string>
+    <string name="failed_and_undone">Failed and undone</string>
+    <string name="failed_and_could_not_be_fully_undone">Failed, and could not be fully undone</string>
+    <string name="not_attempted">Not attempted</string>
+    <string name="restart_idrive_required">iDrive has to restart to finish</string>
+    <string name="reboot_required">The head unit has to reboot to finish</string>
+
+    <!-- Catalogue -->
+    <string name="risk_scripts">Runs scripts</string>
+    <string name="risk_scripts_description">Runs its own scripts on the head unit during install or removal.</string>
+    <string name="risk_system">Modifies system files</string>
+    <string name="risk_system_description">Writes outside its own folders or replaces stock head-unit files.</string>
+    <string name="risk_restart">Needs restart</string>
+    <string name="risk_restart_description">The head unit or its HMI restarts to finish the install.</string>
+    <string name="risk_program">Starts a program</string>
+    <string name="risk_program_description">The head unit starts a program of the package when the phone opens one of its channels.</string>
+    <string name="risk_unknown">Uses features this version of the app doesn\'t know. Update the app to see everything it does.</string>
+
+    <!-- HeadUnit -->
+    <string name="bluetooth_serial_to">Bluetooth serial to %1$s</string>
+
+    <!-- AndroidUpdate -->
+    <string name="update_cancelled">The update was cancelled.</string>
+    <string name="update_blocked">This phone doesn\'t allow the update.</string>
+    <string name="update_conflict">The update doesn\'t fit the app that is installed.</string>
+    <string name="update_incompatible">The update doesn\'t run on this phone.</string>
+    <string name="update_invalid">Android refused the update\'s file.</string>
+    <string name="update_no_storage">The phone has no room for the update.</string>
+    <string name="update_timeout">Android gave up on the update. Try again.</string>
+    <string name="update_not_installed">Android didn\'t install the update.</string>
+    <string name="update_rejected">Android didn\'t take the update. (%1$s)</string>
+
+    <!-- AppUpdater -->
+    <string name="update_failed">The update failed.</string>
+    <string name="update_directory_missing">The phone has no place to keep the download.</string>
+    <string name="update_too_large">The download is larger than the catalogue says.</string>
+    <string name="update_incomplete">The download ended early. Check the phone\'s internet connection.</string>
+    <string name="update_mismatch">The download isn\'t the file the catalogue names.</string>
+    <string name="update_not_saved">The phone could not keep the download.</string>
+
+    <!-- CatalogueParser -->
+    <string name="catalogue_malformed">The catalogue index is malformed</string>
+    <string name="catalogue_schema_unsupported">Catalogue schema %1$s isn\'t supported by this version of the app</string>
+    <string name="details_malformed">The package details is malformed</string>
+
+    <!-- CatalogueRepository -->
+    <string name="details_missing">This package has no details</string>
+    <string name="details_mismatch">The package details are for a different package</string>
+    <string name="catalogue_no_source">This version of the app has no catalogue source yet</string>
+    <string name="catalogue_bad_signature">The catalogue isn\'t signed by its source\'s key</string>
+    <string name="catalogue_older">The catalogue is older than the copy already loaded</string>
+
+    <!-- HttpsCatalogueSource -->
+    <string name="invalid_catalogue_path">Invalid catalogue path: %1$s</string>
+    <string name="sent_a_catalogue_file_that_is_too_large">%1$s sent a catalogue file that is too large</string>
+    <string name="not_a_web_address">Not a web address: %1$s</string>
+    <string name="not_an_https_address">Not an https address: %1$s</string>
+    <string name="sent_a_redirect_that_leads_nowhere">%1$s sent a redirect that leads nowhere</string>
+    <string name="doesnt_have">%1$s doesn\'t have %2$s</string>
+    <string name="answered_with_an_error">%1$s answered with an error (%2$s)</string>
+    <string name="sent_too_many_redirects">%1$s sent too many redirects</string>
+    <string name="couldnt_reach_check_the_phone_internet_connection">Couldn\'t reach %1$s. Check the phone\'s internet connection.</string>
+
+    <!-- ConnectRetry -->
+    <string name="couldnt_connect">Couldn\'t connect (%1$s): %2$s</string>
+    <plurals name="connection_attempts">
+        <item quantity="one">%1$d try</item>
+        <item quantity="other">%1$d tries over %2$d s</item>
+    </plurals>
+
+    <!-- EchoExchange -->
+    <plurals name="echo_stopped">
+        <item quantity="one">Stopped after %1$d of %2$d byte came back: %3$s</item>
+        <item quantity="other">Stopped after %1$d of %2$d bytes came back: %3$s</item>
+    </plurals>
+    <plurals name="echo_link_closed">
+        <item quantity="one">The link closed after %1$d of %2$d byte came back</item>
+        <item quantity="other">The link closed after %1$d of %2$d bytes came back</item>
+    </plurals>
+
+    <!-- AutostartSetup -->
+    <string name="autostart_unsupported">The head unit\'s agent is too old to be switched to start with the car. Update the agent first.</string>
+    <string name="plugin_prerelease_only">The iDrive plugin is out only in pre-release versions. To install it, turn on its pre-release versions first.</string>
+    <string name="plugin_needs_agent">Every iDrive plugin in the catalogue needs a newer agent than the head unit has. Update the agent first.</string>
+    <string name="plugin_incompatible">The catalogue has no iDrive plugin that would start this agent.</string>
+    <string name="plugin_not_found">The catalogue doesn\'t have the iDrive plugin.</string>
+    <string name="catalogue_retry">The catalogue couldn\'t be loaded. Check the phone\'s internet connection, then retry.</string>
+    <string name="plugin_retry">The iDrive plugin isn\'t on the phone. Retry to download it again.</string>
+    <string name="install_start_failed">The install couldn\'t be started</string>
+    <string name="plugin_download_failed">The iDrive plugin couldn\'t be downloaded: %1$s</string>
+    <string name="dependency_unavailable">%1$s needs %2$s, and the catalogue has no version of it for this head unit</string>
+    <string name="plugin_install_unavailable">The head unit can\'t install the iDrive plugin</string>
+    <string name="plugin_install_stopped">The install of the iDrive plugin was stopped</string>
+    <string name="plugin_install_failed">The install of the iDrive plugin failed</string>
+    <string name="autostart_connect">The app has no link to the head unit. Connect to it, then retry.</string>
+    <string name="autostart_reconnect">The app lost its link to the head unit. Connect again, then retry.</string>
+    <string name="fix_link_lost">The app lost its link to the head unit before it could put this right.</string>
+
+    <!-- InstallPrep -->
+    <plurals name="needs_prereleases">
+        <item quantity="one">Needs %1$s, which is a pre-release. To install this version, turn on pre-release versions of %2$s first.</item>
+        <item quantity="other">Needs %1$s, which are pre-releases. To install this version, turn on pre-release versions of %2$s first.</item>
+    </plurals>
+
+    <!-- JobRepository -->
+    <string name="phone_pairing_needed">This phone has to be paired with the head unit first</string>
+    <string name="stale_pairing">The head unit no longer knows this phone</string>
+    <string name="unit_not_saved">That head unit is no longer saved</string>
+    <string name="unit_unreachable">This version of the app has no way to reach this head unit yet</string>
+    <string name="car_did_not_connect">The car didn\'t connect to this app</string>
+    <string name="agent_restart_no_answer">The head unit\'s agent hasn\'t answered since it restarted. %1$s</string>
+    <string name="no_pairing_pending">No link to a head unit is waiting to be paired</string>
+    <string name="unit_link_lost">The link to the head unit was lost</string>
+    <string name="no_running_job">No job is running</string>
+    <string name="log_pull_failed">The logs couldn\'t be pulled</string>
+    <string name="unreadable_response">The head unit sent an answer this app can\'t read</string>
+    <string name="setting_too_large">A change is too large to send to the head unit</string>
+    <plurals name="links_tried">
+        <item quantity="one">%1$s (%2$d link was tried)</item>
+        <item quantity="other">%1$s (%2$d links were tried)</item>
+    </plurals>
+    <string name="unit_mismatch">This isn\'t the head unit saved as %1$s. Add it as a new one.</string>
+    <string name="pairing_key_missing">This phone\'s pairing key is gone from its key store</string>
+    <string name="not_connected_to_unit">Not connected to a head unit</string>
+    <string name="community_unsupported">This head unit\'s agent can\'t install community packages. Update the agent first.</string>
+    <string name="logs_unsupported">This head unit\'s agent can\'t send log files. Update the agent first.</string>
+    <string name="checks_unsupported">This head unit\'s agent has no checks. Update the agent first.</string>
+    <string name="wait_install">Wait for the install to finish, then try again.</string>
+    <string name="bluetooth_reset_unsupported">This head unit\'s agent can\'t reset the Bluetooth link. Update the agent first.</string>
+    <string name="wait_job">Wait for the job to finish, then try again.</string>
+    <string name="car_media_disconnected">The car didn\'t connect to this app. It has no media audio connection to this phone: choose this phone in the car\'s media menu to reconnect it, then connect again.</string>
+    <string name="car_connection_busy">The car didn\'t connect to this app. Another app on this phone, such as Android Auto, may have been connecting to the car, and Android lets only one app at a time do so. Wait a few seconds, then connect again.</string>
+    <string name="car_connection_failed">The car didn\'t connect to this app. Check that the agent is running and the car is in range.</string>
+    <string name="car_out_of_range">The car isn\'t in reach of this phone. Check that the car is on and nearby, then connect again.</string>
+    <string name="try_from_phone">If it still fails, try Connect from the phone, which can interrupt another app\'s link to the car.</string>
+    <string name="phone_bluetooth_disabled">This phone\'s Bluetooth was switched off</string>
+
+    <!-- AgentClient -->
+    <string name="missing_pairing_key">The head unit doesn\'t hold this phone\'s pairing key</string>
+    <string name="not_an_agent">The other side isn\'t a head-unit agent</string>
+    <string name="frame_size_invalid">The head unit\'s agent asked for a frame size that isn\'t allowed</string>
+    <string name="agent_id_invalid">The head unit\'s agent gave no valid id</string>
+    <string name="agent_version_missing">The head unit\'s agent gave no version</string>
+    <string name="missing_job_state">The head unit started the job but didn\'t say where it stands</string>
+    <string name="files_changed_retry">The head unit\'s files kept changing while they were read. Try again.</string>
+
+    <!-- AgentSession -->
+    <string name="the_head_unit_stopped_answering">The head unit stopped answering</string>
+
+    <!-- AndroidSerialRadio -->
+    <string name="phone_no_bluetooth">This phone has no Bluetooth</string>
+    <string name="the_nearby_devices_permission_isnt_granted">The Nearby devices permission isn\'t granted</string>
+    <string name="the_bluetooth_address_saved_for_this_head_unit">The Bluetooth address saved for this head unit isn\'t one</string>
+
+    <!-- BluetoothSerialLinkConnector -->
+    <string name="this_phone_cant_listen_for_the_car">This phone can\'t listen for the car</string>
+    <string name="car_connection_timeout">The car didn\'t connect to this app within %1$d s. The app waits for the car here, which looks for it every %2$d to %3$d seconds while the phone is connected over Bluetooth. Check that the agent is running and the car is in range.</string>
+    <string name="car_listen_failed">This phone can\'t listen for the car\'s link: %1$s</string>
+    <string name="serial_car_unreachable">The agent may not be running on the head unit, or the car may be out of range.</string>
+    <string name="serial_link_occupied">The agent may not be running on the head unit, the car may be out of range, or a wireless Android Auto session may be holding the car\'s one serial link to this phone.</string>
+    <string name="serial_connection_failed">No Bluetooth serial link to %1$s came up (%2$s). %3$s</string>
+    <string name="last_failure">\u0020Last failure: %1$s</string>
+    <string name="car_answer_timeout">The car didn\'t answer within %1$d s</string>
+
+    <!-- Link -->
+    <string name="incoming_link_unsupported">This version of the app can\'t take a link the head unit opens</string>
+
+    <!-- LinkDiagnostics -->
+    <string name="bluetooth_service_missing">The car has no NBTApp service on Bluetooth: the agent is probably not running, or the car\'s Bluetooth was only just switched on.</string>
+    <string name="car_not_paired_or_off">The car isn\'t connected to this phone over Bluetooth: it may be out of range, or its Bluetooth may be off.</string>
+    <string name="car_link_refused">The car refused the link: its one link for phone apps is in use by another app, such as Android Auto.</string>
+    <string name="car_automatic_connect">\u0020Keep this app open and the car connects to it by itself shortly. If this phone\'s pairing was forgotten on the car, it does so only while the pairing code is showing there.</string>
+    <string name="car_no_answer">The car didn\'t answer: it may be out of range.</string>
+
+    <!-- Peer -->
+    <string name="the_head_unit_closed_the_link">The head unit closed the link</string>
+    <string name="the_link_broke">The link broke: %1$s</string>
+    <string name="the_link_was_closed">The link was closed</string>
+    <plurals name="message_frame_size">
+        <item quantity="one">A message of %1$d byte doesn\'t fit in one frame on this link</item>
+        <item quantity="other">A message of %1$d bytes doesn\'t fit in one frame on this link</item>
+    </plurals>
+    <string name="link_silent_timeout">The link was silent for too long, and the head unit has let it go. Connect again.</string>
+
+    <!-- ManifestParser -->
+    <string name="unsupported_package_format">Package format %1$s isn\'t supported by this version of the app</string>
+    <string name="unreadable_setting">A setting this app can\'t read</string>
+    <string name="invalid_manifest">The package\'s manifest isn\'t valid: it %1$s</string>
+
+    <!-- PackageArchive -->
+    <string name="archive_mismatch">The package isn\'t the file the catalogue lists</string>
+    <string name="manifest_mismatch">The package\'s manifest isn\'t the one the catalogue lists</string>
+    <string name="package_identity_mismatch">The package says it is %1$s %2$s, not %3$s %4$s</string>
+    <string name="archive_too_short">The file is too short to be a package</string>
+    <string name="archive_incomplete">The file isn\'t a package, or it is cut short</string>
+    <string name="archive_zip64">The package uses zip64, which isn\'t allowed</string>
+    <string name="archive_layout">The package\'s archive layout isn\'t allowed</string>
+    <string name="archive_directory_damaged">The package\'s file list is damaged</string>
+    <string name="manifest_not_first">The package doesn\'t start with its manifest</string>
+    <string name="manifest_too_large">The package\'s manifest is too large</string>
+    <string name="signature_position">The package\'s signature isn\'t where it belongs</string>
+    <plurals name="catalogue_signature_length">
+        <item quantity="one">The catalogue\'s signature for the package isn\'t %1$d byte long</item>
+        <item quantity="other">The catalogue\'s signature for the package isn\'t %1$d bytes long</item>
+    </plurals>
+    <string name="archive_unsigned">The package isn\'t signed</string>
+    <plurals name="signature_length">
+        <item quantity="one">The package\'s signature isn\'t %1$d byte long</item>
+        <item quantity="other">The package\'s signature isn\'t %1$d bytes long</item>
+    </plurals>
+    <string name="signature_untrusted">The package isn\'t signed by a key this app trusts</string>
+    <string name="archive_missing_file">The package\'s manifest lists %1$s, which isn\'t in the package</string>
+    <string name="archive_wrong_file">%1$s isn\'t the file the package\'s manifest describes</string>
+    <string name="archive_extra_file">The package holds %1$s, which its manifest doesn\'t list</string>
+    <plurals name="archive_path_length">
+        <item quantity="one">The package holds a path longer than %1$d byte</item>
+        <item quantity="other">The package holds a path longer than %1$d bytes</item>
+    </plurals>
+    <string name="archive_filename">The package holds a file name that isn\'t valid text</string>
+    <string name="archive_invalid_path">The package holds a path that isn\'t allowed: %1$s</string>
+    <string name="archive_duplicate">The package holds %1$s twice</string>
+    <string name="archive_encrypted">%1$s is encrypted, which isn\'t allowed</string>
+    <string name="archive_late_sizes">%1$s has its sizes after its data, which isn\'t allowed</string>
+    <string name="archive_compression">%1$s uses a compression that isn\'t allowed</string>
+    <string name="archive_folder_data">The folder entry %1$s holds data</string>
+    <string name="archive_entry_damaged">%1$s is damaged</string>
+    <string name="archive_gap">%1$s isn\'t where the file before it ends</string>
+    <string name="archive_inconsistent">%1$s is described in two different ways</string>
+    <string name="archive_extra_bytes">The package holds bytes that belong to no file</string>
+
+    <!-- PackageDownloader -->
+    <string name="download_failed">The download failed</string>
+
+    <!-- PackageStore -->
+    <string name="package_too_large">The package is larger than the catalogue says it is</string>
+    <string name="package_signature_invalid">The catalogue\'s signature for the package isn\'t valid</string>
+    <string name="package_app_required">The package needs app %1$s; this app is %2$s. Update the app to install it.</string>
+    <string name="package_store_failed">Couldn\'t store the package</string>
+
+    <!-- PairingKeys -->
+    <string name="keystore_failed">The phone\'s key store failed: %1$s</string>
+
+    <!-- PhoneBluetooth -->
+    <string name="nearby_permission_missing">The Nearby devices permission isn\'t granted, so the app can\'t reach the car over Bluetooth</string>
+    <string name="bluetooth_is_off">Bluetooth is off</string>
+    <string name="this_phone_isnt_paired_with_the_car">This phone isn\'t paired with the car</string>
+
+    <!-- PackageSettings -->
+    <string name="it_isnt_on_or_off">It isn\'t on or off</string>
+    <string name="enter_a_whole_number">Enter a whole number</string>
+    <string name="enter_some_text">Enter some text</string>
+    <string name="pick_one_of_the_choices">Pick one of the choices</string>
+    <string name="the_head_unit_doesnt_take_this_value">The head unit doesn\'t take this value</string>
+    <string name="use_a_number_from_to">Use a number from %1$s to %2$s</string>
+    <plurals name="too_long_at_most_bytes_and_a_letter">
+        <item quantity="one">Too long: at most %1$d byte, and a letter such as é takes two</item>
+        <item quantity="other">Too long: at most %1$d bytes, and a letter such as é takes two</item>
+    </plurals>
+    <plurals name="too_long_at_most_characters">
+        <item quantity="one">Too long: at most %1$d character</item>
+        <item quantity="other">Too long: at most %1$d characters</item>
+    </plurals>
+    <string name="some_of_these_characters_arent_allowed">Some of these characters aren\'t allowed</string>
+    <string name="no_space_at_the_start_or_the_end">No space at the start or the end, and no control characters</string>
+    <string name="only_letters_a_to_z_digits_and_are">Only letters A to Z, digits and . _ : / @ + , - are allowed</string>
+    <string name="not_one_of_the_choices">Not one of the choices</string>
+    <string name="the_head_unit_doesnt_know_this_setting">The head unit doesn\'t know this setting</string>
+    <string name="setting_rejected">The head unit refused this: %1$s.</string>
+    <string name="setting_unknown_error">The head unit refused this value (%1$s).</string>
+    <string name="not_connected_to_the_head_unit">Not connected to the head unit</string>
+    <string name="settings_unsupported">This head unit\'s agent can\'t change settings. Update the agent first.</string>
+    <string name="settings_busy">An install is running on the head unit. Settings can be read and saved when it has finished.</string>
+    <string name="settings_missing">The head unit no longer has this package, or the package has no settings.</string>
+    <plurals name="refused_changes">
+        <item quantity="one">The head unit refused %1$d change</item>
+        <item quantity="other">The head unit refused %1$d changes</item>
+    </plurals>
+
+    <!-- SshAccess -->
+    <string name="ssh_not_installed">SSH access isn\'t installed on the head unit any more.</string>
+    <string name="ssh_switch_unsupported">This head unit\'s agent can\'t switch SSH access. Update the agent.</string>
+    <string name="ssh_switch_failed">The head unit couldn\'t change the switch.</string>
+
+    <!-- SshIdentity -->
+    <string name="ssh_key_not_saved">The SSH key could not be saved</string>
+
+    <!-- SshPort -->
+    <string name="nearby_network_permission">Android keeps other devices from reaching this app until the Nearby devices permission is allowed.</string>
+    <string name="port_permission_failed">Other devices couldn\'t be let in: %1$s</string>
+    <string name="port_reopen_failed">The port couldn\'t be opened again on this phone: %1$s</string>
+    <string name="port_failed">The port ran into a fault: %1$s</string>
+    <string name="ssh_no_host_key">The head unit\'s SSH server gave no host key this app can read.</string>
+    <string name="ssh_disabled">SSH access is switched off on the head unit.</string>
+    <string name="ssh_package_failed">The SSH package on the head unit didn\'t start.</string>
+    <string name="ssh_max_channels">The link to the head unit has as many connections open as it can take.</string>
+    <string name="ssh_refused">The head unit refused SSH (%1$s).</string>
+    <string name="ssh_max_connections">The head unit\'s SSH server has as many connections as it takes.</string>
+    <string name="ssh_bad_keys">The SSH package on the head unit didn\'t take the saved keys.</string>
+    <string name="ssh_server_start_failed">The head unit\'s SSH server couldn\'t be started.</string>
+    <string name="ssh_connection_refused">The SSH package on the head unit refused the connection (%1$s).</string>
+    <string name="ssh_invalid_response">The SSH package on the head unit sent an answer this app can\'t read.</string>
+    <string name="ssh_closed_by_unit">The head unit closed the SSH connection before it was up.</string>
+    <string name="ssh_closed_early">The SSH connection was closed before it was up.</string>
+    <string name="ssh_timeout">The head unit didn\'t answer in time.</string>
+    <string name="ssh_add_key_first">Add a key first.</string>
+    <string name="ssh_connect_first">Connect to the head unit first.</string>
+    <string name="ssh_package_missing">SSH access isn\'t installed on this head unit.</string>
+    <string name="ssh_agent_outdated">This head unit\'s agent is too old for SSH access. Update the agent.</string>
+    <string name="ssh_no_free_port">No port from %1$d to %2$d is free on this phone.</string>
+
+    <!-- SshShell -->
+    <string name="ssh_server_timeout">The head unit\'s SSH server did not answer in time</string>
+    <string name="ssh_missing_component">This phone\'s Android lacks a part SSH needs: %1$s: %2$s</string>
+
+    <!-- TerminalRepository -->
+    <string name="new_shell">New shell</string>
+    <string name="the_shell_ended_with_exit_status">The shell ended, with exit status %1$s</string>
+    <string name="the_head_unit_ssh_server_closed_the_connection">The head unit\'s SSH server closed the connection</string>
+    <string name="ssh_access_was_switched_off_on_the_head">SSH access was switched off on the head unit</string>
+    <string name="the_ssh_package_was_changed_on_the_head">The SSH package was changed on the head unit</string>
+    <string name="the_link_to_the_head_unit_ended">The link to the head unit ended: %1$s</string>
+    <plurals name="shell_idle_minutes">
+        <item quantity="one">Closed after %1$d minute with nothing sent or received</item>
+        <item quantity="other">Closed after %1$d minutes with nothing sent or received</item>
+    </plurals>
+    <string name="the_terminal_ran_into_a_fault">The terminal ran into a fault: %1$s</string>
+    <string name="the_terminal_couldnt_be_opened">The terminal couldn\'t be opened</string>
+    <string name="terminal_wait_job">The head unit is busy with a job. Open the terminal once it has finished.</string>
+    <string name="terminal_package_failed">The SSH package on the head unit didn\'t start</string>
+    <string name="terminal_max_channels">The link to the head unit has as many connections open as it can take</string>
+    <string name="terminal_max_connections">The head unit\'s SSH server has as many connections as it takes</string>
+    <string name="terminal_server_failed">The head unit\'s SSH server couldn\'t be started</string>
+    <string name="terminal_bad_key">The SSH package on the head unit didn\'t take this phone\'s key</string>
+    <string name="terminal_refused">The SSH package on the head unit refused the connection (%1$s)</string>
+    <string name="terminal_invalid_response">The SSH package on the head unit sent an answer this app can\'t read</string>
+    <string name="terminal_package_timeout">The SSH package on the head unit didn\'t answer in time</string>
+    <string name="terminal_open_timeout">The head unit didn\'t open SSH in time</string>
+    <string name="terminal_no_pty">The head unit has no pty driver running, so it can\'t give a terminal</string>
+    <string name="terminal_host_key_mismatch">The head unit\'s SSH server isn\'t the one the agent named, so nothing was sent to it</string>
+    <string name="terminal_login_failed">The head unit\'s SSH server didn\'t take this phone\'s key</string>
+    <string name="terminal_open_failed">The shell didn\'t open</string>
+    <string name="terminal_package_changing">The SSH package was being changed on the head unit. Try again once the job has finished.</string>
+    <string name="terminal_closed_by_unit">The head unit closed the SSH connection before it was up</string>
+    <string name="terminal_closed_early">The SSH connection was closed before it was up</string>
+    <string name="terminal_protocol_error">The head unit broke the channel\'s rules: %1$s</string>
+    <string name="terminal_closed">The head unit closed the SSH connection (%1$s)</string>
+    <string name="terminal_ended">The shell ended</string>
+
+    <!-- AppUpdate -->
+    <string name="update_not_apk">The download isn\'t an Android app.</string>
+    <string name="update_wrong_app">The download is another app (%1$s).</string>
+    <string name="update_wrong_version">The download is version code %1$s, not the %2$s the catalogue names.</string>
+    <string name="update_wrong_signature">The download is signed with another key than this app.</string>
+
+    <!-- Other -->
+    <string name="head_unit_indefinite">a head unit</string>
+    <string name="on_for_other_devices">On for other devices</string>
+
+    <!-- SshEntry -->
+    <string name="switch_enabled">On</string>
+
+    <!-- Other -->
+    <string name="log_missing">It is no longer on the head unit</string>
+    <string name="log_shorter">It became shorter after it was listed</string>
+    <string name="log_unreadable">The head unit couldn\'t read it to the end</string>
+    <string name="log_truncated">its compressed data stopped before its end</string>
+    <string name="log_corrupt">It came damaged: %1$s</string>
+    <plurals name="log_size_mismatch">
+        <item quantity="one">It came damaged: %1$d bytes of %2$d</item>
+        <item quantity="other">It came damaged: %1$d bytes of %2$d</item>
+    </plurals>
+    <string name="log_trailing_data">there is more after its end</string>
+    <string name="log_too_long">it is longer than the head unit said</string>
+    <string name="log_wrong_data">it isn\'t the data it should be</string>
+    <string name="full_stop">.</string>
+    <string name="release_date_pattern">d MMMM uuuu</string>
+
+    <!-- CatalogueScreen -->
+    <string name="category_hmi">HMI</string>
+
+    <!-- DebugCard -->
+    <string name="ssh">SSH</string>
+
+    <!-- SshAccessViewModel -->
+    <string name="wifi">Wi-Fi</string>
+
+    <!-- SshEntry -->
+    <string name="menu_terminal_open">terminal open</string>
+    <string name="menu_port">port %1$d</string>
+
+    <!-- JobRepository -->
+    <string name="left_while_connecting">The app was left before the link was up</string>
 </resources>

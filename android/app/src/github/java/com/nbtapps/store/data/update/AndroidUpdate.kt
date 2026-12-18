@@ -8,6 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
@@ -39,14 +41,14 @@ class PackageManagerApkInspector(private val context: Context) : ApkInspector {
  */
 fun installFailure(status: Int, message: String?): String {
     val words = when (status) {
-        PackageInstaller.STATUS_FAILURE_ABORTED -> return "The update was cancelled."
-        PackageInstaller.STATUS_FAILURE_BLOCKED -> "This phone doesn't allow the update."
-        PackageInstaller.STATUS_FAILURE_CONFLICT -> "The update doesn't fit the app that is installed."
-        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> "The update doesn't run on this phone."
-        PackageInstaller.STATUS_FAILURE_INVALID -> "Android refused the update's file."
-        PackageInstaller.STATUS_FAILURE_STORAGE -> "The phone has no room for the update."
-        PackageInstaller.STATUS_FAILURE_TIMEOUT -> "Android gave up on the update. Try again."
-        else -> "Android didn't install the update."
+        PackageInstaller.STATUS_FAILURE_ABORTED -> return appString(R.string.update_cancelled)
+        PackageInstaller.STATUS_FAILURE_BLOCKED -> appString(R.string.update_blocked)
+        PackageInstaller.STATUS_FAILURE_CONFLICT -> appString(R.string.update_conflict)
+        PackageInstaller.STATUS_FAILURE_INCOMPATIBLE -> appString(R.string.update_incompatible)
+        PackageInstaller.STATUS_FAILURE_INVALID -> appString(R.string.update_invalid)
+        PackageInstaller.STATUS_FAILURE_STORAGE -> appString(R.string.update_no_storage)
+        PackageInstaller.STATUS_FAILURE_TIMEOUT -> appString(R.string.update_timeout)
+        else -> appString(R.string.update_not_installed)
     }
     return if (message.isNullOrBlank()) words else "$words ($message)"
 }
@@ -110,7 +112,7 @@ class SessionApkInstaller @Inject constructor(
             throw e
         } catch (e: RuntimeException) {
             // A session that Android will not open or take: no room, too many sessions, a refused permission.
-            throw IOException("Android didn't take the update. (${e.message ?: e.javaClass.simpleName})", e)
+            throw IOException(appString(R.string.update_rejected, e.message ?: e.javaClass.simpleName), e)
         }
     }
 

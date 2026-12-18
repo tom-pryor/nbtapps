@@ -2,8 +2,11 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.ui.headunits
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.BluetoothAccess
 import com.nbtapps.store.model.PairedDevice
+import com.nbtapps.store.quantityText
 
 /** A device paired with this phone as the car picker lists it. [connected]: it has a hands-free or audio connection now. */
 data class CarChoice(val device: PairedDevice, val connected: Boolean)
@@ -73,21 +76,23 @@ fun defaultCar(devices: List<PairedDevice>, connected: Set<String>): PairedDevic
 }
 
 /** The second line of the row that opens the other paired devices: "3 that don't look like cars". */
-fun otherDevicesLine(count: Int): String = if (count == 1) "1 that doesn't look like a car" else "$count that don't look like cars"
+fun otherDevicesLine(count: Int): String = quantityText(R.plurals.non_car_devices, count, count)
 
 /** What a button of the car picker does: see [carPickerMessage]. */
-enum class CarPickerAction(val label: String) {
+enum class CarPickerAction(private val labelId: Int) {
     /** Asks for the Nearby devices permission. */
-    ALLOW("Allow"),
+    ALLOW(R.string.allow),
 
     /** Asks Android to switch Bluetooth on. */
-    SWITCH_ON("Switch Bluetooth on"),
+    SWITCH_ON(R.string.switch_bluetooth_on),
 
     /** Opens Android's Bluetooth settings, where devices are paired. */
-    BLUETOOTH_SETTINGS("Open Bluetooth settings"),
+    BLUETOOTH_SETTINGS(R.string.open_bluetooth_settings),
 
     /** Opens the app's page in Android's settings, where its permissions are granted. */
-    APP_SETTINGS("Open app settings"),
+    APP_SETTINGS(R.string.open_app_settings);
+
+    val label: String get() = appString(labelId)
 }
 
 /**
@@ -101,20 +106,20 @@ fun carPickerMessage(state: CarPickerState, compact: Boolean): CarPickerMessage?
     val full = when (state) {
         is CarPickerState.Devices -> return null
         CarPickerState.NeedsPermission -> CarPickerMessage(
-            "To find the car, the app needs the Nearby devices permission.",
+            appString(R.string.nearby_permission_title),
             NEARBY_DEVICES_WHY,
             CarPickerAction.ALLOW,
         )
         CarPickerState.PermissionRefused -> CarPickerMessage(
-            "The Nearby devices permission was refused, and Android won't ask for it again.",
-            "Allow it on the app's page in Android's settings, under Permissions. $NEARBY_DEVICES_WHY",
+            appString(R.string.nearby_permission_refused),
+            appString(R.string.nearby_permission_settings, NEARBY_DEVICES_WHY),
             CarPickerAction.APP_SETTINGS,
         )
-        CarPickerState.BluetoothOff -> CarPickerMessage("Bluetooth is off. Switch it on to find the car.", action = CarPickerAction.SWITCH_ON)
-        CarPickerState.NoBluetooth -> CarPickerMessage("This phone has no Bluetooth, so it can't reach a car.")
+        CarPickerState.BluetoothOff -> CarPickerMessage(appString(R.string.bluetooth_enable_to_find), action = CarPickerAction.SWITCH_ON)
+        CarPickerState.NoBluetooth -> CarPickerMessage(appString(R.string.bluetooth_unavailable))
         CarPickerState.NothingPaired -> CarPickerMessage(
-            "This phone isn't paired with any Bluetooth device yet.",
-            "Pair it with the car in Bluetooth settings, then come back here.",
+            appString(R.string.bluetooth_none_paired),
+            appString(R.string.bluetooth_pair_then_return),
             CarPickerAction.BLUETOOTH_SETTINGS,
         )
     }
@@ -122,12 +127,10 @@ fun carPickerMessage(state: CarPickerState, compact: Boolean): CarPickerMessage?
 }
 
 /** Why the app asks for the Nearby devices permission. */
-const val NEARBY_DEVICES_WHY =
-    "Android asks for this before an app may list the phone's paired Bluetooth devices or connect to one. " +
-        "NBTApps uses it only to find the car and reach it."
+val NEARBY_DEVICES_WHY: String get() = appString(R.string.nearby_permission_reason)
 
 /** The line under the list, with [CAR_NOT_LISTED_LINK] as the link to Bluetooth settings. */
-const val CAR_NOT_LISTED = "Car not listed? Pair it in Bluetooth settings, then come back here."
+val CAR_NOT_LISTED: String get() = appString(R.string.car_not_listed)
 
 /** The part of [CAR_NOT_LISTED] that is the link. */
-const val CAR_NOT_LISTED_LINK = "Bluetooth settings"
+val CAR_NOT_LISTED_LINK: String get() = appString(R.string.bluetooth_settings)

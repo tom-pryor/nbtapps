@@ -4,6 +4,8 @@ package com.nbtapps.store.ui.setup
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nbtapps.store.R
 import com.nbtapps.store.ui.pairing.PairingCodeForm
 import com.nbtapps.store.ui.pairing.staleKeyText
 
@@ -24,7 +26,7 @@ internal fun PairPage(
     onPair: () -> Unit,
 ) {
     SetupFrame(number = setupStepNumber(step), count = uiState.stepCount, onBack = onBack, onSkip = onSkip) {
-        PageTitle("Pair this phone")
+        PageTitle(stringResource(R.string.pair_this_phone))
         if (step.stale) Text(staleKeyText(uiState.name))
         PairingCodeForm(
             entry = uiState.code,

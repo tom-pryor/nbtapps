@@ -22,19 +22,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 
 /** The title of the row that holds the autostart box. */
-internal const val ADVANCED = "Advanced"
+internal val ADVANCED: String get() = appString(R.string.advanced)
 
 /** The line under [ADVANCED]: how the box stands, so it is seen without opening the row. */
-internal fun advancedAutostartLine(checked: Boolean): String = if (checked) "Autostart is on" else "Autostart is off"
+internal fun advancedAutostartLine(checked: Boolean): String = if (checked) appString(R.string.autostart_is_on) else appString(R.string.autostart_is_off)
 
 /** The warning's title, with the box cleared. */
-internal const val AUTOSTART_OFF_TITLE = "The agent won't start by itself"
+internal val AUTOSTART_OFF_TITLE: String get() = appString(R.string.autostart_off_title)
 
 /** The warning's body. */
-internal const val AUTOSTART_OFF_TEXT =
-    "With autostart off, you start the agent by hand on the car every time you want to use the app, after each start of the car."
+internal val AUTOSTART_OFF_TEXT: String get() = appString(R.string.autostart_off_warning)
 
 /**
  * The autostart box of the pairing screens ([EnableAutostartBox], with its note), behind a row titled

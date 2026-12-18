@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.catalogue
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
 import java.io.IOException
@@ -39,7 +41,7 @@ class HttpsCatalogueSource(
         // Paths other than the index come out of the index itself, so one is held to plain names in folders:
         // nothing that climbs out of the source's folder, and nothing that an address would read as a query.
         if (path.split('/').any { !SEGMENT.matches(it) || it == "." || it == ".." }) {
-            throw IOException("Invalid catalogue path: $path")
+            throw IOException(appString(R.string.invalid_catalogue_path, path))
         }
         open(base + path).use { input ->
             val bytes = ByteArrayOutputStream()
@@ -47,7 +49,7 @@ class HttpsCatalogueSource(
             while (true) {
                 val n = input.read(buffer)
                 if (n < 0) break
-                if (bytes.size() + n > MAX_FILE_BYTES) throw IOException("${host(base + path)} sent a catalogue file that is too large")
+                if (bytes.size() + n > MAX_FILE_BYTES) throw IOException(appString(R.string.sent_a_catalogue_file_that_is_too_large, host(base + path)))
                 bytes.write(buffer, 0, n)
             }
             bytes.toByteArray()
@@ -63,9 +65,9 @@ class HttpsCatalogueSource(
             val url = try {
                 URL(next)
             } catch (e: MalformedURLException) {
-                throw IOException("Not a web address: $next")
+                throw IOException(appString(R.string.not_a_web_address, next))
             }
-            if (url.protocol != "https" || url.host.isEmpty()) throw IOException("Not an https address: $next")
+            if (url.protocol != "https" || url.host.isEmpty()) throw IOException(appString(R.string.not_an_https_address, next))
             val connection = try {
                 connect(url).apply {
                     connectTimeout = CONNECT_TIMEOUT_MS
@@ -94,25 +96,25 @@ class HttpsCatalogueSource(
                     val location = connection.getHeaderField("Location")
                     connection.disconnect()
                     next = try {
-                        URL(url, location ?: throw IOException("${url.host} sent a redirect that leads nowhere")).toString()
+                        URL(url, location ?: throw IOException(appString(R.string.sent_a_redirect_that_leads_nowhere, url.host))).toString()
                     } catch (e: MalformedURLException) {
-                        throw IOException("${url.host} sent a redirect that leads nowhere")
+                        throw IOException(appString(R.string.sent_a_redirect_that_leads_nowhere, url.host))
                     }
                 }
                 else -> {
                     connection.disconnect()
                     throw IOException(
-                        if (status == HttpURLConnection.HTTP_NOT_FOUND) "${url.host} doesn't have ${url.path.substringAfterLast('/')}"
-                        else "${url.host} answered with an error ($status)",
+                        if (status == HttpURLConnection.HTTP_NOT_FOUND) appString(R.string.doesnt_have, url.host, url.path.substringAfterLast('/'))
+                        else appString(R.string.answered_with_an_error, url.host, status),
                     )
                 }
             }
         }
-        throw IOException("${host(address)} sent too many redirects")
+        throw IOException(appString(R.string.sent_too_many_redirects, host(address)))
     }
 
     private fun unreachable(url: URL, cause: IOException) =
-        IOException("Couldn't reach ${url.host}. Check the phone's internet connection.", cause)
+        IOException(appString(R.string.couldnt_reach_check_the_phone_internet_connection, url.host), cause)
 
     private fun host(address: String) = try {
         URL(address).host

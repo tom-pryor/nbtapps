@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.ConnectFailedException
 import com.nbtapps.store.data.connectWithRetry
 import com.nbtapps.store.model.Endpoint
@@ -46,7 +48,7 @@ interface SerialRadio {
      * @throws IOException if the phone cannot listen now: Bluetooth is off, the permission is not granted, or the
      *   phone refuses. A radio that cannot listen at all always throws.
      */
-    fun listen(name: String, uuid: UUID): SerialServer = throw IOException("This phone can't listen for the car")
+    fun listen(name: String, uuid: UUID): SerialServer = throw IOException(appString(R.string.this_phone_cant_listen_for_the_car))
 
     /**
      * What the phone can tell of a try with [socket] to or from the device at [address], beyond its [failure], for
@@ -369,9 +371,7 @@ class BluetoothSerialLinkConnector(
 
     /** What the user is told when a connect that only listened had no link from the car. */
     private fun noCarLink(): String =
-        "The car didn't connect to this app within ${times.dialWindowMillis / 1000} s. The app waits for the car here, " +
-            "which looks for it every 10 to 30 seconds while the phone is connected over Bluetooth. Check that the agent " +
-            "is running and the car is in range."
+        appString(R.string.car_connection_timeout, times.dialWindowMillis / 1000, 10, 30)
 
     /**
      * Knocks at the agent of [endpoint] and takes the link its car then opens: see the class. The phone listens for the
@@ -474,7 +474,7 @@ class BluetoothSerialLinkConnector(
                         val accepted = listener.accept(listOf(serial.address), first = true)
                         if (!came.complete(accepted.link)) accepted.link.close()
                     } catch (e: IOException) {
-                        came.completeExceptionally(NoCarLinkException("This phone can't listen for the car's link: ${e.message}", e))
+                        came.completeExceptionally(NoCarLinkException(appString(R.string.car_listen_failed, e.message), e))
                     }
                 }
                 val knocking = launch {
@@ -948,17 +948,16 @@ class BluetoothSerialLinkConnector(
     private fun gaveUp(serial: SerialEndpoint, failure: ConnectFailedException, cause: LinkCause?, dials: Boolean): String {
         val why = cause?.text(dials)
             ?: if (dials) {
-                "The agent may not be running on the head unit, or the car may be out of range."
+                appString(R.string.serial_car_unreachable)
             } else {
-                "The agent may not be running on the head unit, the car may be out of range, or a wireless Android Auto " +
-                    "session may be holding the car's one serial link to this phone."
+                appString(R.string.serial_link_occupied)
             }
-        return "No Bluetooth serial link to ${serial.deviceName} came up (${failure.tries}). $why" +
-            failure.cause?.message?.let { " Last failure: $it" }.orEmpty()
+        return appString(R.string.serial_connection_failed, serial.deviceName, failure.tries, why) +
+            failure.cause?.message?.let { appString(R.string.last_failure, it) }.orEmpty()
     }
 
     /** The phone's dial heard nothing within its time. */
-    private class NoAnswer(millis: Long) : IOException("The car didn't answer within ${millis / 1000} s")
+    private class NoAnswer(millis: Long) : IOException(appString(R.string.car_answer_timeout, millis / 1000))
 
     /**
      * One try, given [SerialConnectTimes.tryMillis], and kept in [tries] and the diagnostics. A connect blocks for

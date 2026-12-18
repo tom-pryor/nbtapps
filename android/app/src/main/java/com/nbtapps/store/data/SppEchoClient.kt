@@ -6,6 +6,8 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothManager
 import android.content.Context
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.EchoReport
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
@@ -52,12 +54,12 @@ class BluetoothSppEchoClient @Inject constructor(
         onProgress: (received: Int) -> Unit,
     ): Result<EchoReport> = withContext(Dispatchers.IO) {
         when (bluetooth.access()) {
-            BluetoothAccess.MISSING -> return@withContext failure("This phone has no Bluetooth")
-            BluetoothAccess.NOT_ALLOWED -> return@withContext failure("The Nearby devices permission isn't granted")
-            BluetoothAccess.OFF -> return@withContext failure("Bluetooth is off")
+            BluetoothAccess.MISSING -> return@withContext failure(appString(R.string.phone_no_bluetooth))
+            BluetoothAccess.NOT_ALLOWED -> return@withContext failure(appString(R.string.the_nearby_devices_permission_isnt_granted))
+            BluetoothAccess.OFF -> return@withContext failure(appString(R.string.bluetooth_is_off))
             BluetoothAccess.ON -> Unit
         }
-        val adapter = adapter ?: return@withContext failure("This phone has no Bluetooth")
+        val adapter = adapter ?: return@withContext failure(appString(R.string.phone_no_bluetooth))
         try {
             val device = adapter.getRemoteDevice(address)
             // The car has one serial link per phone, and another app on the phone may hold it for some

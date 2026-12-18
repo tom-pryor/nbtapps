@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.service
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.JobView
 import com.nbtapps.store.data.logs.LogPullState
 import com.nbtapps.store.data.ssh.SshPortState
@@ -9,6 +11,7 @@ import com.nbtapps.store.data.terminal.TerminalState
 import com.nbtapps.store.model.AgentText
 import com.nbtapps.store.model.HeadUnit
 import com.nbtapps.store.model.JobState
+import com.nbtapps.store.quantityText
 
 /**
  * A reason for [JobService] to run: something the app is doing with a head unit that has to go on with the app out of
@@ -37,8 +40,8 @@ sealed interface ForegroundReason {
         override val text: String
             get() {
                 val job = view.job
-                val step = if (job.steps > 0) "Step ${job.step} of ${job.steps}: " else ""
-                return step + AgentText.phase(job.phase) + " · keep the ignition on"
+                val step = if (job.steps > 0) appString(R.string.notification_step, job.step, job.steps) else ""
+                return step + AgentText.phase(job.phase) + appString(R.string.notification_ignition)
             }
 
         override val progress: NoticeProgress
@@ -55,15 +58,15 @@ sealed interface ForegroundReason {
 
     /** A pull of logs. */
     data class LogPull(val pull: LogPullState.Pulling) : ForegroundReason {
-        override val title: String get() = "Getting logs from the head unit"
-        override val text: String get() = "File ${pull.file} of ${pull.files} · keep the ignition on"
+        override val title: String get() = appString(R.string.notification_logs)
+        override val text: String get() = appString(R.string.notification_log_file, pull.file, pull.files)
         override val progress: NoticeProgress get() = NoticeProgress(if (pull.total > 0) permille(pull.bytes, pull.total) else null)
         override val awake: Boolean get() = true
     }
 
     /** A terminal on the head unit called [headUnitName], open, or being opened. */
     data class Terminal(val headUnitName: String, val opening: Boolean) : ForegroundReason {
-        override val title: String get() = if (opening) "Opening a terminal on $headUnitName" else "Terminal open on $headUnitName"
+        override val title: String get() = if (opening) appString(R.string.notification_terminal_opening, headUnitName) else appString(R.string.notification_terminal, headUnitName)
     }
 
     /**
@@ -71,21 +74,20 @@ sealed interface ForegroundReason {
      * ([SshPortState.Checking], with no [port] yet). It brings the notification's action that turns it off.
      */
     data class Port(val headUnitName: String, val port: Int?, val connections: Int, val paused: Boolean) : ForegroundReason {
-        override val title: String get() = "SSH access on for $headUnitName"
+        override val title: String get() = appString(R.string.notification_ssh, headUnitName)
 
-        override val text: String get() = if (port == null) "Checking the way to the head unit…" else "Port $port · ${state()}"
+        override val text: String get() = if (port == null) appString(R.string.checking_the_way_to_the_head_unit) else appString(R.string.notification_port, port, state())
 
-        override val line: String get() = if (port == null) "SSH access · checking" else "SSH access on · ${state()}"
+        override val line: String get() = if (port == null) appString(R.string.notification_ssh_checking) else appString(R.string.notification_ssh_on, state())
 
-        private fun state(): String = if (paused) "paused" else connectionsText(connections)
+        private fun state(): String = if (paused) appString(R.string.paused) else connectionsText(connections)
     }
 }
 
 /** "no connections", "1 connection", "2 connections". */
 fun connectionsText(count: Int): String = when (count) {
-    0 -> "no connections"
-    1 -> "1 connection"
-    else -> "$count connections"
+    0 -> appString(R.string.no_connections)
+    else -> quantityText(R.plurals.connections, count, count)
 }
 
 /** A notification's bar: [permille] of 1000, or one that moves with no end where it is null. */
@@ -133,7 +135,7 @@ object ForegroundWork {
         }
     }
 
-    private fun nameOf(headUnits: List<HeadUnit>, id: String?): String = headUnits.firstOrNull { it.id == id }?.name ?: "the head unit"
+    private fun nameOf(headUnits: List<HeadUnit>, id: String?): String = headUnits.firstOrNull { it.id == id }?.name ?: appString(R.string.head_unit_noun)
 
     /**
      * The head unit whose terminal a tap on the notification opens: the one a terminal is open, or being opened, on,
@@ -168,8 +170,8 @@ object ForegroundWork {
         )
     }
 
-    const val TURN_OFF = "Turn off"
-    const val TURN_OFF_PORT = "Turn off SSH port"
+    val TURN_OFF: String get() = appString(R.string.turn_off)
+    val TURN_OFF_PORT: String get() = appString(R.string.turn_off_ssh_port)
 }
 
 private fun permille(part: Long, whole: Long): Int = (part * 1000 / whole).toInt().coerceIn(0, 1000)

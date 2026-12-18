@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.BluetoothAccess
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.PhoneBluetooth
@@ -37,6 +39,7 @@ import com.nbtapps.store.model.HeadUnitProfile
 import com.nbtapps.store.model.InstalledPackage
 import com.nbtapps.store.model.RestartKind
 import com.nbtapps.store.model.SerialEndpoint
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.ui.headunits.CheckFixFlow
 import com.nbtapps.store.ui.headunits.CheckFixStep
 import com.nbtapps.store.ui.headunits.ConnectGuard
@@ -98,16 +101,16 @@ sealed interface SerialResetUi {
 
 /** What the page says of how the reset went: see [JobRepository.resetSerial]. */
 internal fun serialResetText(result: Result<SerialResetOutcome>): SerialResetUi.Done {
-    val outcome = result.getOrElse { return SerialResetUi.Done(it.message ?: "The head unit didn't answer", failed = true) }
+    val outcome = result.getOrElse { return SerialResetUi.Done(it.message ?: appString(R.string.no_answer), failed = true) }
     return SerialResetUi.Done(
         when (outcome) {
             is SerialResetOutcome.Armed ->
-                "No Bluetooth link was up, so the car will end the next one this phone opens within ${within(outcome.forMs)}."
+                appString(R.string.reset_bluetooth_next, within(outcome.forMs))
             is SerialResetOutcome.Sent -> when {
-                outcome.endedByCar && outcome.connected -> "The car ended the Bluetooth link, and the app connected again."
-                outcome.endedByCar -> "The car ended the Bluetooth link. The app couldn't connect again by itself."
-                outcome.connected -> "The car didn't end the Bluetooth link in time, so the app ended it and connected again."
-                else -> "The car didn't end the Bluetooth link in time, so the app ended it. It couldn't connect again by itself."
+                outcome.endedByCar && outcome.connected -> appString(R.string.reset_bluetooth_reconnected)
+                outcome.endedByCar -> appString(R.string.reset_bluetooth_disconnected)
+                outcome.connected -> appString(R.string.reset_bluetooth_by_app)
+                else -> appString(R.string.reset_bluetooth_reconnect_failed)
             }
         },
     )
@@ -115,9 +118,8 @@ internal fun serialResetText(result: Result<SerialResetOutcome>): SerialResetUi.
 
 /** [millis] as the outcome's line says it: a minute, as the agent has it, or so many seconds. */
 private fun within(millis: Long): String = when {
-    millis == 60_000L -> "a minute"
-    millis % 60_000L == 0L -> "${millis / 60_000L} minutes"
-    else -> "${millis / 1000L} seconds"
+    millis % 60_000L == 0L -> quantityText(R.plurals.minutes, (millis / 60_000L).toInt(), millis / 60_000L)
+    else -> quantityText(R.plurals.seconds, (millis / 1000L).toInt(), millis / 1000L)
 }
 
 data class HeadUnitDetailUiState(
@@ -378,7 +380,7 @@ class HeadUnitDetailViewModel internal constructor(
         viewModelScope.launch {
             local.update { it.copy(autostartBusy = true, autostartError = null) }
             val failure = jobs.setAutostart(on).exceptionOrNull()
-            local.update { it.copy(autostartBusy = false, autostartError = failure?.let { why -> why.message ?: "The head unit didn't answer" }) }
+            local.update { it.copy(autostartBusy = false, autostartError = failure?.let { why -> why.message ?: appString(R.string.no_answer) }) }
         }
     }
 
@@ -397,7 +399,7 @@ class HeadUnitDetailViewModel internal constructor(
         viewModelScope.launch {
             local.update { it.copy(checking = true, checkError = null) }
             val failure = jobs.recheck().exceptionOrNull()
-            local.update { it.copy(checking = false, checkError = failure?.let { why -> why.message ?: "The head unit didn't answer" }) }
+            local.update { it.copy(checking = false, checkError = failure?.let { why -> why.message ?: appString(R.string.no_answer) }) }
         }
     }
 

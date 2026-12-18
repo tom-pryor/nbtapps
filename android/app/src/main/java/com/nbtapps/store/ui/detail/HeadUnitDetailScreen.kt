@@ -41,11 +41,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AGENT_PACKAGE_ID
 import com.nbtapps.store.data.jobs.JobView
 import com.nbtapps.store.data.ssh.SshTunnel
@@ -58,6 +60,7 @@ import com.nbtapps.store.model.InstalledPackage
 import com.nbtapps.store.model.LATER_FEATURES_WARNING
 import com.nbtapps.store.model.RestartKind
 import com.nbtapps.store.model.RiskFlag
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.ui.headunits.AutostartSetupCard
 import com.nbtapps.store.ui.headunits.CONNECT_FROM_PHONE
 import com.nbtapps.store.ui.headunits.CheckFixDialog
@@ -94,10 +97,10 @@ fun HeadUnitDetailScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(uiState.headUnit?.name ?: "Head unit") },
+                title = { Text(uiState.headUnit?.name ?: stringResource(R.string.head_unit)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -113,7 +116,7 @@ fun HeadUnitDetailScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (unit == null) {
-                if (uiState.loaded) Text("Head unit not found.") else CircularProgressIndicator()
+                if (uiState.loaded) Text(stringResource(R.string.head_unit_not_found)) else CircularProgressIndicator()
                 return@Column
             }
             val connected = uiState.link is LinkState.Connected
@@ -176,26 +179,24 @@ internal fun showsChecks(uiState: HeadUnitDetailUiState, connected: Boolean): Bo
     uiState.checks?.open?.isNotEmpty() == true || (connected && uiState.canCheck)
 
 /** What the checks' card says where they found nothing, and where all they found was put aside. */
-internal const val CHECKS_CLEAR = "Nothing put onto the head unit by hand is in the way."
-internal const val CHECKS_ASIDE = "What the checks found is put aside. Check again shows it once more."
+internal val CHECKS_CLEAR: String get() = appString(R.string.checks_clear)
+internal val CHECKS_ASIDE: String get() = appString(R.string.checks_dismissed)
 
 /**
  * What the card says, on the button that shows them, of the [moves] folders a problem's fix moves aside and the
  * [paths] paths it removes.
  */
 internal fun listLabel(moves: Int, paths: Int, shown: Boolean): String {
-    if (shown) return "Hide the list"
+    if (shown) return appString(R.string.hide_the_list)
     val move = when (moves) {
         0 -> null
-        1 -> "1 folder to move aside"
-        else -> "$moves folders to move aside"
+        else -> quantityText(R.plurals.folders_to_move, moves, moves)
     }
     val remove = when (paths) {
         0 -> null
-        1 -> "1 path to remove"
-        else -> "$paths paths to remove"
+        else -> quantityText(R.plurals.paths_to_remove, paths, paths)
     }
-    return "Show the " + listOfNotNull(move, remove).joinToString(" and ")
+    return appString(R.string.show_list_prefix) + listOfNotNull(move, remove).joinToString(appString(R.string.list_and))
 }
 
 /**
@@ -214,10 +215,10 @@ private fun ChecksCard(
     if (!showsChecks(uiState, connected)) return
     val checks = uiState.checks
     val canFix = connected && uiState.canCheck
-    Section("Checks") {
+    Section(stringResource(R.string.checks)) {
         when {
             checks == null -> Text(
-                "The head unit hasn't been checked yet for what was put onto it by hand.",
+                appString(R.string.checks_pending),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -230,14 +231,14 @@ private fun ChecksCard(
         checks?.open?.forEach { problem -> ProblemRow(problem, canFix, onFix, onDismiss) }
         if (checks?.open?.any { it.fix != null } == true && !canFix) {
             Text(
-                "Connect to the agent on this head unit to put these right.",
+                appString(R.string.checks_connect),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (canFix) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = onRecheck, enabled = !uiState.checking) { Text("Check again") }
+                TextButton(onClick = onRecheck, enabled = !uiState.checking) { Text(stringResource(R.string.check_again)) }
                 if (uiState.checking) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             }
         }
@@ -266,7 +267,7 @@ private fun ProblemRow(problem: CheckProblem, canFix: Boolean, onFix: (String) -
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             problem.fix?.let { fix -> Button(onClick = { onFix(problem.id) }, enabled = canFix) { Text("${fix.label}…") } }
-            TextButton(onClick = { onDismiss(problem.id) }) { Text("Dismiss") }
+            TextButton(onClick = { onDismiss(problem.id) }) { Text(stringResource(R.string.dismiss)) }
         }
     }
 }
@@ -279,39 +280,38 @@ private fun ConnectionCard(
     onAllowBluetooth: () -> Unit,
     onPair: () -> Unit,
 ) {
-    Section("Connection") {
+    Section(stringResource(R.string.connection)) {
         unit.endpoints.forEach { Text(it.label) }
         uiState.serial?.let { SerialStatusLine(it, onAllowBluetooth) }
         when (val link = uiState.link) {
             LinkState.Unsupported -> Text(
-                "This version of the app can't open a link to a head unit's agent yet. " +
-                    "What is shown below is what the agent last reported, if it ever did.",
+                appString(R.string.link_unsupported),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            LinkState.Idle -> Button(onClick = viewModel::connect) { Text("Connect to the agent") }
-            LinkState.Connecting -> Working("Connecting to the agent…")
+            LinkState.Idle -> Button(onClick = viewModel::connect) { Text(stringResource(R.string.connect_to_the_agent)) }
+            LinkState.Connecting -> Working(appString(R.string.connecting_to_the_agent))
             is LinkState.Connected -> {
-                Text("Connected to the agent: ${link.over}", color = MaterialTheme.colorScheme.primary)
-                OutlinedButton(onClick = viewModel::disconnect) { Text("Disconnect") }
+                Text(stringResource(R.string.connected_to_the_agent, link.over), color = MaterialTheme.colorScheme.primary)
+                OutlinedButton(onClick = viewModel::disconnect) { Text(stringResource(R.string.disconnect)) }
             }
             is LinkState.NeedsPairing -> {
                 Text(
                     if (link.stale) {
-                        "The head unit no longer knows this phone: its paired phones were forgotten. Pair it again to go on."
+                        appString(R.string.pairing_forgotten)
                     } else {
-                        "The agent answered, and wants this phone paired before it says more."
+                        appString(R.string.pairing_required)
                     },
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onPair) { Text("Pair this phone") }
-                    OutlinedButton(onClick = viewModel::disconnect) { Text("Disconnect") }
+                    Button(onClick = onPair) { Text(stringResource(R.string.pair_this_phone)) }
+                    OutlinedButton(onClick = viewModel::disconnect) { Text(stringResource(R.string.disconnect)) }
                 }
             }
             is LinkState.Failed -> {
                 Text(link.reason, color = MaterialTheme.colorScheme.error)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = viewModel::connect) { Text("Connect again") }
+                    Button(onClick = viewModel::connect) { Text(stringResource(R.string.connect_again)) }
                     // Where the connect only waited for the car: the one way to have the phone try itself.
                     if (link.fromPhone) OutlinedButton(onClick = viewModel::connectFromPhone) { Text(CONNECT_FROM_PHONE) }
                 }
@@ -326,27 +326,27 @@ private fun ConnectionCard(
 private fun SerialStatusLine(status: SerialStatus, onAllow: () -> Unit) {
     if (status.problem == null) {
         Text(
-            "Bluetooth is on and the phone is paired with the car.",
+            appString(R.string.bluetooth_ready),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     } else {
         Text("${status.problem}.", color = MaterialTheme.colorScheme.error)
-        if (status.needsPermission) OutlinedButton(onClick = onAllow) { Text("Allow") }
+        if (status.needsPermission) OutlinedButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
     }
 }
 
 @Composable
 private fun JobCard(view: JobView, onOpenJob: () -> Unit) {
-    Section(if (view.ended) "Last job" else "Job in progress") {
+    Section(if (view.ended) stringResource(R.string.last_job) else stringResource(R.string.job_in_progress)) {
         Text(
             when {
-                view.forgotten -> "The head unit no longer has this job"
-                view.linkLost -> "The link was lost while the job was running"
+                view.forgotten -> appString(R.string.job_missing)
+                view.linkLost -> appString(R.string.job_link_lost)
                 else -> AgentText.state(view.job.state)
             },
         )
-        TextButton(onClick = onOpenJob) { Text(if (view.ended) "Show result" else "Show progress") }
+        TextButton(onClick = onOpenJob) { Text(if (view.ended) stringResource(R.string.show_result) else stringResource(R.string.show_progress)) }
     }
 }
 
@@ -365,29 +365,29 @@ private fun AgentCard(
     onLogs: (() -> Unit)?,
 ) {
     val context = LocalContext.current
-    Section("Agent") {
-        Text("Version ${profile.agentVersion}")
-        Text("Free for packages: ${Formatter.formatShortFileSize(context, profile.free.app)}")
-        Text("Free for transfers: ${Formatter.formatShortFileSize(context, profile.free.staging)}")
+    Section(stringResource(R.string.agent)) {
+        Text(stringResource(R.string.version_number, profile.agentVersion))
+        Text(stringResource(R.string.package_space, Formatter.formatShortFileSize(context, profile.free.app)))
+        Text(stringResource(R.string.transfer_space, Formatter.formatShortFileSize(context, profile.free.staging)))
         if (!connected) {
             Text(
-                "As of ${DateUtils.getRelativeTimeSpanString(profile.seenAt)}",
+                appString(R.string.profile_as_of, DateUtils.getRelativeTimeSpanString(profile.seenAt)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         AgentText.restart(profile.restartNeeded)?.let { need ->
-            Text("$need what was installed.", color = MaterialTheme.colorScheme.tertiary)
+            Text(stringResource(R.string.restart_to_finish, need), color = MaterialTheme.colorScheme.tertiary)
         }
         if (connected) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onRestart) { Text("Restart iDrive") }
+                OutlinedButton(onClick = onRestart) { Text(stringResource(R.string.restart_idrive)) }
                 if (profile.restartNeeded == RestartKind.REBOOT) {
-                    OutlinedButton(onClick = onReboot) { Text("Reboot") }
+                    OutlinedButton(onClick = onReboot) { Text(stringResource(R.string.reboot)) }
                 }
             }
         }
-        onLogs?.let { TextButton(onClick = it) { Text("Get the agent's logs") } }
+        onLogs?.let { TextButton(onClick = it) { Text(stringResource(R.string.get_the_agent_logs)) } }
         restartError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
 }
@@ -397,13 +397,12 @@ private fun AgentCard(
  * Null where the switch says it all.
  */
 internal fun autostartText(state: Autostart): String? = when {
-    !state.available && state.on -> "It is switched on, but nothing starts the agent. " + AgentText.autostartReason(state.reason)
+    !state.available && state.on -> appString(R.string.autostart_unavailable) + AgentText.autostartReason(state.reason)
     !state.available -> AgentText.autostartReason(state.reason)
     state.on && state.starts >= AUTOSTART_STARTS_TO_SHOW ->
-        "${state.starts} starts with the car are on record after which the agent didn't keep running. " +
-            "After a few of these in a row the car stops trying."
-    state.on -> "The iDrive plugin starts the agent each time the head unit starts."
-    else -> "Off: after the head unit has restarted, the agent has to be started by hand before the app can reach it."
+        quantityText(R.plurals.autostart_failed_starts, state.starts, state.starts)
+    state.on -> appString(R.string.autostart_on_summary)
+    else -> appString(R.string.autostart_off_summary)
 }
 
 /**
@@ -415,9 +414,9 @@ internal const val AUTOSTART_STARTS_TO_SHOW = 2
 /** Whether the agent is started with the car: the switch, and where it cannot be had, the package that brings it. */
 @Composable
 private fun AutostartCard(state: Autostart, busy: Boolean, error: String?, onSet: (Boolean) -> Unit, onOpenPackage: (String) -> Unit) {
-    Section("Start with the car") {
+    Section(stringResource(R.string.start_with_the_car)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Start the agent when the car starts", Modifier.weight(1f))
+            Text(stringResource(R.string.start_the_agent_when_the_car_starts), Modifier.weight(1f))
             // Off is always taken, so one that is on where nothing does the starting can still be switched off.
             Switch(checked = state.on, onCheckedChange = onSet, enabled = !busy && (state.available || state.on))
         }
@@ -429,11 +428,11 @@ private fun AutostartCard(state: Autostart, busy: Boolean, error: String?, onSet
             )
         }
         state.needs?.takeIf { !state.available }?.let { need ->
-            OutlinedButton(onClick = { onOpenPackage(need.id) }) { Text("Show the iDrive plugin") }
+            OutlinedButton(onClick = { onOpenPackage(need.id) }) { Text(stringResource(R.string.show_the_idrive_plugin)) }
         }
         if (state.available && state.on && state.starts >= AUTOSTART_STARTS_TO_SHOW) {
             // Switching on again is what forgets the starts on record.
-            OutlinedButton(onClick = { onSet(true) }, enabled = !busy) { Text("Have the car try again") }
+            OutlinedButton(onClick = { onSet(true) }, enabled = !busy) { Text(stringResource(R.string.have_the_car_try_again)) }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }
@@ -458,10 +457,10 @@ private fun InstalledCard(
     onOpenLogs: (String) -> Unit,
     onOpenSettings: (String) -> Unit,
 ) {
-    Section("Installed packages") {
+    Section(stringResource(R.string.installed_packages)) {
         when {
-            uiState.profile == null && !connected -> Text("Not known yet: the app hasn't been connected to this head unit's agent.")
-            uiState.installed.isEmpty() -> Text("Nothing is installed.")
+            uiState.profile == null && !connected -> Text(stringResource(R.string.packages_unknown))
+            uiState.installed.isEmpty() -> Text(stringResource(R.string.packages_empty))
             else -> uiState.installed.forEach { pkg ->
                 InstalledRow(
                     pkg,
@@ -475,7 +474,7 @@ private fun InstalledCard(
         }
         if (!connected && uiState.installed.isNotEmpty()) {
             Text(
-                "Connect to the agent to uninstall a package.",
+                appString(R.string.connect_to_uninstall_package),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -503,11 +502,11 @@ private fun InstalledRow(
         },
         trailingContent = {
             Column(horizontalAlignment = Alignment.End) {
-                TextButton(onClick = { onUninstall(pkg.id) }, enabled = connected) { Text("Uninstall") }
+                TextButton(onClick = { onUninstall(pkg.id) }, enabled = connected) { Text(stringResource(R.string.uninstall)) }
                 if (onLogs != null || onSettings != null) {
                     Row {
-                        onSettings?.let { TextButton(onClick = it) { Text("Settings") } }
-                        onLogs?.let { TextButton(onClick = it) { Text("Get logs") } }
+                        onSettings?.let { TextButton(onClick = it) { Text(stringResource(R.string.settings)) } }
+                        onLogs?.let { TextButton(onClick = it) { Text(stringResource(R.string.get_logs)) } }
                     }
                 }
             }
@@ -523,9 +522,7 @@ private fun InstalledRow(
 internal fun showsTroubleshooting(uiState: HeadUnitDetailUiState): Boolean = uiState.canResetSerial || uiState.serialReset != null
 
 /** What the confirmation of the reset says it does, and when it is for. */
-internal const val RESET_EXPLAINED =
-    "The car ends this phone's Bluetooth link to the head unit, and the app connects again by itself. " +
-        "This is for when the phone connects but nothing happens."
+internal val RESET_EXPLAINED: String get() = appString(R.string.reset_bluetooth_explanation)
 
 /** What can be done from the phone when the link to the head unit does not work as it should. */
 @Composable
@@ -533,15 +530,15 @@ private fun TroubleshootingCard(uiState: HeadUnitDetailUiState, onReset: () -> U
     if (!showsTroubleshooting(uiState)) return
     var confirming by rememberSaveable { mutableStateOf(false) }
     val reset = uiState.serialReset
-    Section("Troubleshooting") {
+    Section(stringResource(R.string.troubleshooting)) {
         ListItem(
-            headlineContent = { Text("Reset Bluetooth link") },
-            supportingContent = { Text("For when the phone connects but nothing happens.") },
+            headlineContent = { Text(stringResource(R.string.reset_bluetooth_link)) },
+            supportingContent = { Text(stringResource(R.string.reset_bluetooth_summary)) },
             trailingContent = {
                 if (reset == SerialResetUi.Working) {
                     CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
                 } else {
-                    TextButton(onClick = { confirming = true }, enabled = uiState.canResetSerial) { Text("Reset…") }
+                    TextButton(onClick = { confirming = true }, enabled = uiState.canResetSerial) { Text(stringResource(R.string.reset_bluetooth_button)) }
                 }
             },
         )
@@ -556,7 +553,7 @@ private fun TroubleshootingCard(uiState: HeadUnitDetailUiState, onReset: () -> U
     if (confirming) {
         AlertDialog(
             onDismissRequest = { confirming = false },
-            title = { Text("Reset the Bluetooth link?") },
+            title = { Text(stringResource(R.string.reset_bluetooth_title)) },
             text = { Text(RESET_EXPLAINED) },
             confirmButton = {
                 TextButton(
@@ -564,9 +561,9 @@ private fun TroubleshootingCard(uiState: HeadUnitDetailUiState, onReset: () -> U
                         confirming = false
                         onReset()
                     },
-                ) { Text("Reset") }
+                ) { Text(stringResource(R.string.reset)) }
             },
-            dismissButton = { TextButton(onClick = { confirming = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirming = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }

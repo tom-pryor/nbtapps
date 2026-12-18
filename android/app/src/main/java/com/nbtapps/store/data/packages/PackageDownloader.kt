@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.packages
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.catalogue.CatalogueSource
 import com.nbtapps.store.model.PackageVersion
 import java.io.IOException
@@ -46,7 +48,7 @@ class PackageDownloader(
         if (!claimed) return
         scope.launch {
             val failure = try {
-                val keys = source.keys ?: throw IOException("This version of the app has no catalogue source yet")
+                val keys = source.keys ?: throw IOException(appString(R.string.catalogue_no_source))
                 source.openArchive(version.url).use { input ->
                     store.add(input, listOf(keys.packages), packageId to version) { bytes ->
                         states.update { it + (key to DownloadState.Running(bytes, version.size)) }
@@ -56,7 +58,7 @@ class PackageDownloader(
             } catch (e: PackageFormatException) {
                 e.message
             } catch (e: IOException) {
-                e.message ?: "The download failed"
+                e.message ?: appString(R.string.download_failed)
             }
             states.update { if (failure == null) it - key else it + (key to DownloadState.Failed(failure)) }
         }

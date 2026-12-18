@@ -2,11 +2,14 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.logs
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.link.AgentClient
 import com.nbtapps.store.data.link.RemoteException
 import com.nbtapps.store.data.link.StreamSink
 import com.nbtapps.store.model.AgentFile
 import com.nbtapps.store.model.FileCompress
+import com.nbtapps.store.quantityText
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -167,8 +170,8 @@ class LogPull(
         } catch (e: RemoteException) {
             // A file that went or shrank since it was listed. Anything else is about the pull as a whole.
             when (e.code) {
-                "not-found" -> return PulledFile(file, null, failure = "It is no longer on the head unit")
-                "out-of-range" -> return PulledFile(file, null, failure = "It became shorter after it was listed")
+                "not-found" -> return PulledFile(file, null, failure = appString(R.string.log_missing))
+                "out-of-range" -> return PulledFile(file, null, failure = appString(R.string.log_shorter))
                 else -> throw e
             }
         }
@@ -189,16 +192,16 @@ class LogPull(
                     is Chunk.End -> {
                         open = false
                         // The link ended: there is no next file to fetch either.
-                        if (chunk.code == null) throw IOException(chunk.message.ifEmpty { "The link to the head unit was lost" })
-                        return failed("The head unit couldn't read it to the end")
+                        if (chunk.code == null) throw IOException(chunk.message.ifEmpty { appString(R.string.unit_link_lost) })
+                        return failed(appString(R.string.log_unreadable))
                     }
                     is Chunk.Data -> {
                         if (chunk.last) open = false
                         val damaged = into.take(chunk.bytes, size)
-                            ?: if (chunk.last && !inflater.finished()) "its compressed data stopped before its end" else null
-                        if (damaged != null) return failed("It came damaged: $damaged")
+                            ?: if (chunk.last && !inflater.finished()) appString(R.string.log_truncated) else null
+                        if (damaged != null) return failed(appString(R.string.log_corrupt, damaged))
                         if (chunk.last) {
-                            if (into.written != size) return failed("It came damaged: ${into.written} bytes of $size")
+                            if (into.written != size) return failed(quantityText(R.plurals.log_size_mismatch, into.written.toInt(), into.written, size))
                             return PulledFile(file, null, bytes = into.written, offset = offset, sent = into.sent)
                         }
                     }
@@ -234,25 +237,25 @@ class LogPull(
         fun take(bytes: ByteArray, size: Long): String? {
             sent += bytes.size
             if (bytes.isEmpty()) return null
-            if (inflater.finished()) return "there is more after its end"
+            if (inflater.finished()) return appString(R.string.log_trailing_data)
             inflater.setInput(bytes)
             try {
                 while (true) {
                     val count = inflater.inflate(buffer)
                     if (count > 0) {
                         written += count
-                        if (written > size) return "it is longer than the head unit said"
+                        if (written > size) return appString(R.string.log_too_long)
                         out.write(buffer, 0, count)
                     }
                     if (inflater.finished()) {
                         onBytes(written)
-                        return if (inflater.remaining > 0) "there is more after its end" else null
+                        return if (inflater.remaining > 0) appString(R.string.log_trailing_data) else null
                     }
-                    if (inflater.needsDictionary()) return "it isn't the data it should be"
+                    if (inflater.needsDictionary()) return appString(R.string.log_wrong_data)
                     if (count == 0 && inflater.needsInput()) break
                 }
             } catch (e: DataFormatException) {
-                return "it isn't the data it should be"
+                return appString(R.string.log_wrong_data)
             }
             onBytes(written)
             return null

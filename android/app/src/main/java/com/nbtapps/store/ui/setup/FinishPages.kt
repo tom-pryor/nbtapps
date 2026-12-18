@@ -11,8 +11,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AutostartSetupState
 import com.nbtapps.store.data.jobs.AutostartStage
 import com.nbtapps.store.data.jobs.AutostartStep
@@ -28,8 +30,8 @@ import com.nbtapps.store.ui.headunits.startsText
  * for [autostartSetupText].
  */
 internal fun moveOnLabel(setup: AutostartSetupState, restartNeeded: Boolean): String? = when {
-    autostartSetupText(setup.step, restartNeeded).restart != null -> "Not now"
-    setup.ended -> "Continue"
+    autostartSetupText(setup.step, restartNeeded).restart != null -> appString(R.string.not_now)
+    setup.ended -> appString(R.string.label_continue)
     else -> null
 }
 
@@ -54,12 +56,12 @@ internal fun doneText(name: String, setup: AutostartSetupState?, restartNeeded: 
     return when {
         step == AutostartStep.Restarting -> AUTOSTART_RESTARTING
         step is AutostartStep.Done && (restartNeeded || AutostartStage.INSTALLING_PLUGIN in setup.stages) ->
-            "iDrive has to restart before the agent starts with the car. Restart it from $name's page when it suits."
+            appString(R.string.setup_restart_needed, name)
         step is AutostartStep.Done -> startsText(step.changed)
-        step is AutostartStep.Failed -> "Setting the car up to start the agent didn't finish. $name's page shows where it stands."
-        step != null -> "Setting the car up to start the agent goes on by itself. $name's page shows where it stands."
+        step is AutostartStep.Failed -> appString(R.string.setup_incomplete, name)
+        step != null -> appString(R.string.setup_continuing, name)
         startsWithCar -> startsText(switchedOn = false)
-        else -> "Autostart is off: start the agent on the car each time before you connect."
+        else -> appString(R.string.start_agent_manually)
     }
 }
 
@@ -90,8 +92,8 @@ internal fun StartWithCarPage(
             }
         },
     ) {
-        PageTitle("Start with the car")
-        MutedText("This phone is paired with ${uiState.name}. The app is now setting the car up to start the agent by itself.")
+        PageTitle(stringResource(R.string.start_with_the_car))
+        MutedText(stringResource(R.string.setup_paired, uiState.name))
         if (setup != null) {
             AutostartChecklist(
                 setup = setup,
@@ -113,20 +115,20 @@ internal fun StartWithCarPage(
 internal fun DonePage(uiState: SetupUiState, onBrowse: () -> Unit, onOpenHeadUnit: () -> Unit) {
     SetupFrame(
         buttons = {
-            Button(onClick = onBrowse, Modifier.fillMaxWidth()) { Text("Browse the catalogue") }
-            TextButton(onClick = onOpenHeadUnit, Modifier.fillMaxWidth()) { Text("Open ${uiState.name}") }
+            Button(onClick = onBrowse, Modifier.fillMaxWidth()) { Text(stringResource(R.string.browse_the_catalogue)) }
+            TextButton(onClick = onOpenHeadUnit, Modifier.fillMaxWidth()) { Text(stringResource(R.string.open_car, uiState.name)) }
         },
     ) {
         PageIcon(R.drawable.ic_check, Modifier.padding(top = 24.dp))
-        PageTitle("${uiState.name} is set up")
+        PageTitle(stringResource(R.string.car_setup_complete, uiState.name))
         MutedText(doneText(uiState.name, uiState.setup, uiState.restartNeeded, uiState.startsWithCar))
         Card(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                StatusRow(ChecklistMark.DONE, "Car added")
-                StatusRow(ChecklistMark.DONE, "Phone paired")
-                if (startsWithCarNow(uiState.setup, uiState.startsWithCar)) StatusRow(ChecklistMark.DONE, "Agent starts with the car")
+                StatusRow(ChecklistMark.DONE, appString(R.string.car_added))
+                StatusRow(ChecklistMark.DONE, appString(R.string.phone_paired))
+                if (startsWithCarNow(uiState.setup, uiState.startsWithCar)) StatusRow(ChecklistMark.DONE, appString(R.string.agent_starts_with_the_car))
             }
         }
-        MutedText("From here on, packages are installed, updated and removed from the catalogue. The car is under Head units.")
+        MutedText(stringResource(R.string.setup_finished_hint))
     }
 }

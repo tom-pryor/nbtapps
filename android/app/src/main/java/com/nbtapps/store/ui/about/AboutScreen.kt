@@ -27,12 +27,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.ui.setup.openWebPage
 
 /**
@@ -63,7 +65,7 @@ private fun AboutContent(uiState: AboutUiState?, onBack: () -> Unit, onOpen: (Ab
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("About") },
+                title = { Text(stringResource(R.string.about)) },
                 navigationIcon = { BackButton(onBack) },
             )
         },
@@ -73,8 +75,8 @@ private fun AboutContent(uiState: AboutUiState?, onBack: () -> Unit, onOpen: (Ab
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (uiState == null) return@Column
-            RowGroup("About NBTApps", aboutRows(uiState), onOpen)
-            RowGroup("More", moreRows(), onOpen, Modifier.padding(top = 16.dp))
+            RowGroup(appString(R.string.about_nbtapps), aboutRows(uiState), onOpen)
+            RowGroup(appString(R.string.more), moreRows(), onOpen, Modifier.padding(top = 16.dp))
         }
     }
 }
@@ -83,7 +85,7 @@ private fun AboutContent(uiState: AboutUiState?, onBack: () -> Unit, onOpen: (Ab
 @Composable
 internal fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
-        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
     }
 }
 

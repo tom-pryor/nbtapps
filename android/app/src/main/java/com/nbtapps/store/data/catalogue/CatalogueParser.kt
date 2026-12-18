@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.catalogue
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.crypto.Ed25519
 import com.nbtapps.store.data.crypto.Hex
 import com.nbtapps.store.data.packages.ManifestParser
@@ -56,19 +58,19 @@ object CatalogueParser {
         val tree = try {
             json.parseToJsonElement(bytes.decodeToString())
         } catch (e: SerializationException) {
-            throw CatalogueFormatException("The catalogue index is malformed", e)
+            throw CatalogueFormatException(appString(R.string.catalogue_malformed), e)
         }
-        if (tree !is JsonObject) throw CatalogueFormatException("The catalogue index is malformed")
+        if (tree !is JsonObject) throw CatalogueFormatException(appString(R.string.catalogue_malformed))
         val index = try {
             json.decodeFromJsonElement<CatalogueIndex>(JsonObject(tree - APP - COMMUNITY))
         } catch (e: SerializationException) {
-            throw CatalogueFormatException("The catalogue index is malformed", e)
+            throw CatalogueFormatException(appString(R.string.catalogue_malformed), e)
         } catch (e: IllegalArgumentException) {
-            throw CatalogueFormatException("The catalogue index is malformed", e)
+            throw CatalogueFormatException(appString(R.string.catalogue_malformed), e)
         }
         if (index.schema != SUPPORTED_SCHEMA) {
             throw CatalogueFormatException(
-                "Catalogue schema ${index.schema} isn't supported by this version of the app",
+                appString(R.string.catalogue_schema_unsupported, index.schema),
             )
         }
         // The packages come out of the decoder in the order of the file's list, which is where their channels are.
@@ -177,14 +179,14 @@ object CatalogueParser {
         val tree = try {
             json.parseToJsonElement(bytes.decodeToString())
         } catch (e: SerializationException) {
-            throw CatalogueFormatException("The package details is malformed", e)
+            throw CatalogueFormatException(appString(R.string.details_malformed), e)
         }
         val details = try {
             json.decodeFromJsonElement<PackageDetails>(tree)
         } catch (e: SerializationException) {
-            throw CatalogueFormatException("The package details is malformed", e)
+            throw CatalogueFormatException(appString(R.string.details_malformed), e)
         } catch (e: IllegalArgumentException) {
-            throw CatalogueFormatException("The package details is malformed", e)
+            throw CatalogueFormatException(appString(R.string.details_malformed), e)
         }
         val channels = (tree as? JsonObject)?.get(CHANNELS) as? JsonObject
         val notes = (channels?.get(PRERELEASE) as? JsonArray).orEmpty().mapNotNull { decodeOrNull<ChangelogEntry>(it) }

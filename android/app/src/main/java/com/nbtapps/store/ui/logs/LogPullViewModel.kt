@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AGENT_PACKAGE_ID
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -107,7 +109,7 @@ class LogPullViewModel internal constructor(
         val done = (mine as? LogPullState.Done)?.zip
         LogPullUiState(
             packageId = packageId,
-            name = connected?.installed?.firstOrNull { it.id == packageId }?.name ?: if (packageId == AGENT_PACKAGE_ID) "the agent" else packageId,
+            name = connected?.installed?.firstOrNull { it.id == packageId }?.name ?: if (packageId == AGENT_PACKAGE_ID) appString(R.string.agent_noun) else packageId,
             available = connected?.files == true,
             listing = local.listing,
             chosen = local.chosen,
@@ -129,7 +131,7 @@ class LogPullViewModel internal constructor(
             local.update { state ->
                 result.fold(
                     onSuccess = { listing -> state.copy(listing = Listing.Ready(listing.files, listing.more), chosen = listing.files.map { it.path }.toSet()) },
-                    onFailure = { failure -> state.copy(listing = Listing.Failed(failure.message ?: "The head unit didn't answer")) },
+                    onFailure = { failure -> state.copy(listing = Listing.Failed(failure.message ?: appString(R.string.no_answer))) },
                 )
             }
         }

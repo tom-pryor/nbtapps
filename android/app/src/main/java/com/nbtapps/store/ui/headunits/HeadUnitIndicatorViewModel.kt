@@ -4,6 +4,8 @@ package com.nbtapps.store.ui.headunits
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -25,14 +27,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** What the link to the selected head unit is doing. [label] is read out with the head unit's name. */
-enum class IndicatorStatus(val label: String) {
-    CONNECTED("Connected"),
-    CONNECTING("Connecting"),
+enum class IndicatorStatus(private val labelId: Int) {
+    CONNECTED(R.string.connected),
+    CONNECTING(R.string.connecting),
 
     /** A link is open, and the head unit wants this phone paired before it says more over it. */
-    NEEDS_PAIRING("Not paired"),
-    FAILED("Connection failed"),
-    IDLE("Not connected"),
+    NEEDS_PAIRING(R.string.not_paired),
+    FAILED(R.string.connection_failed),
+    IDLE(R.string.not_connected);
+
+    val label: String get() = appString(labelId)
 }
 
 data class IndicatorHeadUnit(val id: String, val name: String)
@@ -81,13 +85,13 @@ internal fun indicatorState(
             else -> IndicatorStatus.IDLE
         },
         detail = when {
-            own is ConnectionState.Connected -> "Connected: ${own.endpoint.label}"
-            own is ConnectionState.Connecting -> "Connecting…"
+            own is ConnectionState.Connected -> appString(R.string.connected_via, own.endpoint.label)
+            own is ConnectionState.Connecting -> appString(R.string.connecting_progress)
             own is ConnectionState.NeedsPairing ->
-                if (own.stale) "The head unit no longer knows this phone. Pair it again." else "This phone isn't paired with the head unit yet"
+                if (own.stale) appString(R.string.unknown_phone) else appString(R.string.phone_unpaired)
             own is ConnectionState.Failed -> own.reason
-            !reachable -> "This version of the app can't open a link to this head unit"
-            else -> "Not connected"
+            !reachable -> appString(R.string.link_unavailable)
+            else -> appString(R.string.not_connected)
         },
         canConnect = reachable,
         others = units.filter { it.id != selected.id && it.endpoints.any(supports) }.map { IndicatorHeadUnit(it.id, it.name) },

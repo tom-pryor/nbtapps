@@ -8,6 +8,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.ui.ssh.SshInstallRow
 
 /**
@@ -37,12 +40,12 @@ sealed interface DebugCard {
 }
 
 /** The row's line with no link to the head unit. */
-internal const val SSH_CONNECT_FIRST = "Connect to the head unit to use SSH"
+internal val SSH_CONNECT_FIRST: String get() = appString(R.string.connect_to_the_head_unit_to_use_ssh)
 
 /** The card: the install's row where the package is not there; otherwise SSH, how it stands, and Open. */
 @Composable
 internal fun DebugCardSection(card: DebugCard, onInstall: () -> Unit, onOpen: () -> Unit) {
-    Section("Debug") {
+    Section(stringResource(R.string.debug)) {
         if (card == DebugCard.Install) {
             SshInstallRow(onInstall)
             return@Section
@@ -54,9 +57,9 @@ internal fun DebugCardSection(card: DebugCard, onInstall: () -> Unit, onOpen: ()
             ListItemDefaults.colors()
         }
         ListItem(
-            headlineContent = { Text("SSH") },
+            headlineContent = { Text(stringResource(R.string.ssh)) },
             supportingContent = card.rowLine?.let { { Text(it) } },
-            trailingContent = { TextButton(onClick = onOpen, enabled = card.canOpen) { Text("Open") } },
+            trailingContent = { TextButton(onClick = onOpen, enabled = card.canOpen) { Text(stringResource(R.string.label_open)) } },
             colors = colors,
         )
     }

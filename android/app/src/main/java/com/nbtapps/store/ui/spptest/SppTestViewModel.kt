@@ -4,6 +4,8 @@ package com.nbtapps.store.ui.spptest
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.BluetoothAccess
 import com.nbtapps.store.data.PhoneBluetooth
 import com.nbtapps.store.data.SppEchoClient
@@ -36,7 +38,7 @@ data class SppTestUiState(
     val run: EchoRunState = EchoRunState.Idle,
 ) {
     val uuidError: String?
-        get() = if (SppEcho.isValidUuid(uuid)) null else "Enter a UUID like ${SppEcho.DEFAULT_SERVICE_UUID}"
+        get() = if (SppEcho.isValidUuid(uuid)) null else appString(R.string.enter_a_uuid_like, SppEcho.DEFAULT_SERVICE_UUID)
 
     val canRun: Boolean
         get() = permissionGranted && selectedAddress != null && uuidError == null && run !is EchoRunState.Running

@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.ssh
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.catalogue.CatalogueState
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.terminal.TerminalState
@@ -40,16 +42,16 @@ sealed interface SshEntry {
             get() {
                 val on = on ?: return null
                 return buildList {
-                    add(if (on) "On" else "Off")
-                    if (terminalOpen) add("terminal open")
-                    (port as? SshPortState.On)?.let { add("port ${it.port}") }
+                    add(if (on) appString(R.string.switch_enabled) else appString(R.string.switch_disabled))
+                    if (terminalOpen) add(appString(R.string.menu_terminal_open))
+                    (port as? SshPortState.On)?.let { add(appString(R.string.menu_port, it.port)) }
                 }.joinToString(" · ")
             }
     }
 }
 
 /** What a head unit is called where the saved head units do not name it. */
-internal const val UNNAMED = "Head unit"
+internal val UNNAMED: String get() = appString(R.string.head_unit)
 
 /**
  * The menu's entry for SSH: [NotConnected][SshEntry.NotConnected] with no link up; with one, [CantRun][SshEntry.CantRun]

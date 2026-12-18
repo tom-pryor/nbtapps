@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.channels.ChannelLink
 import com.nbtapps.store.model.AgentText
 import com.nbtapps.store.model.LinkClosing
@@ -169,7 +171,7 @@ class AgentSession(
                 is KeepAlive.Step.Wait -> delay(step.millis)
                 // Not waited for here: its answer shows as bytes heard, and a write that is stuck must not stop the count.
                 KeepAlive.Step.Ping -> launch { ping() }
-                is KeepAlive.Step.Close -> peer.close(if (step.pinged) "The head unit stopped answering" else WENT_SILENT)
+                is KeepAlive.Step.Close -> peer.close(if (step.pinged) appString(R.string.the_head_unit_stopped_answering) else WENT_SILENT)
             }
         }
     }

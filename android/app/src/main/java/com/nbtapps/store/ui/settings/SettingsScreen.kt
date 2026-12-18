@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.KeyboardType
@@ -61,9 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.settings.SettingRules
 import com.nbtapps.store.data.settings.SettingsFailure
 import com.nbtapps.store.model.SettingType
+import com.nbtapps.store.quantityText
 
 /**
  * The settings of one installed package, read from the head unit and changed here: a row for each option, the
@@ -81,10 +84,10 @@ fun SettingsScreen(onBack: () -> Unit, onUpdateAgent: () -> Unit, viewModel: Set
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Settings of ${uiState.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(stringResource(R.string.settings_of, uiState.name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = back) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
             )
@@ -102,13 +105,13 @@ fun SettingsScreen(onBack: () -> Unit, onUpdateAgent: () -> Unit, viewModel: Set
             when {
                 uiState.edit != null -> Settings(uiState, viewModel)
                 !uiState.connected -> CannotRead(
-                    "Connect to the head unit to see and change its settings. Its agent has to be one that can send them.",
-                    button = "Go back",
+                    appString(R.string.settings_connect),
+                    button = appString(R.string.go_back),
                     onClick = onBack,
                 )
-                uiState.tooOld -> CannotRead(SettingsFailure.TooOld.message, button = "Update the agent", onClick = onUpdateAgent)
+                uiState.tooOld -> CannotRead(SettingsFailure.TooOld.message, button = appString(R.string.update_the_agent), onClick = onUpdateAgent)
                 else -> when (val load = uiState.load) {
-                    is SettingsLoad.Failed -> CannotRead(load.failure.message, button = "Try again", onClick = viewModel::load, warning = load.failure == SettingsFailure.Busy)
+                    is SettingsLoad.Failed -> CannotRead(load.failure.message, button = appString(R.string.try_again), onClick = viewModel::load, warning = load.failure == SettingsFailure.Busy)
                     else -> Reading()
                 }
             }
@@ -118,8 +121,8 @@ fun SettingsScreen(onBack: () -> Unit, onUpdateAgent: () -> Unit, viewModel: Set
     if (leaving) {
         AlertDialog(
             onDismissRequest = { leaving = false },
-            title = { Text("Discard changes?") },
-            text = { Text("${changes(uiState.count)} not been saved. If you leave now they are lost.") },
+            title = { Text(stringResource(R.string.discard_changes)) },
+            text = { Text(changes(uiState.count)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -127,26 +130,26 @@ fun SettingsScreen(onBack: () -> Unit, onUpdateAgent: () -> Unit, viewModel: Set
                         viewModel.discard()
                         onBack()
                     },
-                ) { Text("Discard") }
+                ) { Text(stringResource(R.string.discard)) }
             },
-            dismissButton = { TextButton(onClick = { leaving = false }) { Text("Keep editing") } },
+            dismissButton = { TextButton(onClick = { leaving = false }) { Text(stringResource(R.string.keep_editing)) } },
         )
     }
 }
 
-/** "1 change has" or "3 changes have", as the discard question begins. */
-private fun changes(count: Int) = if (count == 1) "1 change has" else "$count changes have"
+/** The whole discard question, including the count of unsaved changes. */
+private fun changes(count: Int) = quantityText(R.plurals.unsaved_changes, count, count)
 
 @Composable
 private fun Reading() {
     Text(
-        "The settings are read from the head unit each time this screen opens.",
+        appString(R.string.settings_read_on_open),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         CircularProgressIndicator(Modifier.size(32.dp))
-        Text("Reading the settings…")
+        Text(stringResource(R.string.reading_settings))
     }
 }
 
@@ -154,7 +157,7 @@ private fun Reading() {
 @Composable
 private fun CannotRead(text: String, button: String, onClick: () -> Unit, warning: Boolean = false) {
     Text(
-        "The settings are read from the head unit each time this screen opens.",
+        appString(R.string.settings_read_on_open),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -167,20 +170,20 @@ private fun Settings(uiState: SettingsUiState, viewModel: SettingsViewModel) {
     uiState.saved?.let { SavedCard(it, uiState.name) }
     when {
         uiState.linkLost -> Text(
-            "The link to the head unit was lost. Your changes are kept here; connect again from the head unit's page to save them.",
+            appString(R.string.settings_link_lost),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.error,
         )
         uiState.jobRunning -> Text(
-            "An install is running on the head unit. Settings can be saved when it has finished; your changes are kept until then.",
+            appString(R.string.settings_install_running),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.tertiary,
         )
     }
     uiState.error?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
     Text(
-        "Read from the head unit when this screen opened. " +
-            (uiState.takesEffect?.let { "Changes take effect $it." } ?: "Each setting says when a change takes effect."),
+        appString(R.string.settings_read_hint) +
+            (uiState.takesEffect?.let { appString(R.string.changes_effect_hint, it) } ?: appString(R.string.setting_effect_hint)),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -211,7 +214,7 @@ private fun AdvancedHeader(options: Int, changed: Int, open: Boolean, onToggle: 
     Card(Modifier.fillMaxWidth().clickable(onClick = onToggle)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("Advanced", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.advanced), style = MaterialTheme.typography.titleMedium)
                 Text(
                     advancedLine(options, changed),
                     style = MaterialTheme.typography.bodyMedium,
@@ -220,7 +223,7 @@ private fun AdvancedHeader(options: Int, changed: Int, open: Boolean, onToggle: 
             }
             Icon(
                 painterResource(R.drawable.ic_expand_more),
-                contentDescription = if (open) "Hide the advanced settings" else "Show the advanced settings",
+                contentDescription = if (open) appString(R.string.hide_the_advanced_settings) else appString(R.string.show_the_advanced_settings),
                 modifier = if (open) Modifier.rotate(180f) else Modifier,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -230,7 +233,7 @@ private fun AdvancedHeader(options: Int, changed: Int, open: Boolean, onToggle: 
 
 /** What the advanced header says under its title: how many options, and how many of them have changes waiting. */
 internal fun advancedLine(options: Int, changed: Int): String =
-    (if (options == 1) "1 option" else "$options options") + if (changed > 0) " · $changed changed" else ""
+    quantityText(R.plurals.option_count, options, options) + if (changed > 0) appString(R.string.changed, changed) else ""
 
 /** The card at the top once changes are saved: when each of them takes effect. */
 @Composable
@@ -250,7 +253,7 @@ private fun SavedCard(groups: List<SavedGroup>, name: String) {
                 Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp))
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Saved", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.saved), style = MaterialTheme.typography.titleMedium)
                 groups.forEach { Text(savedLine(it, name), style = MaterialTheme.typography.bodyMedium) }
             }
         }
@@ -269,15 +272,15 @@ private fun SaveBar(uiState: SettingsUiState, onDiscard: () -> Unit, onSave: () 
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(if (uiState.count == 1) "1 change" else "${uiState.count} changes", style = MaterialTheme.typography.titleMedium)
+                    Text(quantityText(R.plurals.change_count, uiState.count, uiState.count), style = MaterialTheme.typography.titleMedium)
                     Text(
                         saveBarLine(uiState),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                TextButton(onClick = onDiscard, enabled = !uiState.saving) { Text("Discard") }
-                Button(onClick = onSave, enabled = uiState.canSave) { Text("Save") }
+                TextButton(onClick = onDiscard, enabled = !uiState.saving) { Text(stringResource(R.string.discard)) }
+                Button(onClick = onSave, enabled = uiState.canSave) { Text(stringResource(R.string.save)) }
             }
         }
     }
@@ -285,11 +288,11 @@ private fun SaveBar(uiState: SettingsUiState, onDiscard: () -> Unit, onSave: () 
 
 /** What the save bar says under the count of changes: why Save is off, where it is. */
 internal fun saveBarLine(uiState: SettingsUiState): String = when {
-    uiState.saving -> "Saving…"
-    uiState.linkLost -> "Not connected"
-    uiState.jobRunning -> "Save when the install has finished"
-    uiState.edit?.problems.orEmpty().isNotEmpty() -> "Correct the values in red to save"
-    else -> "Not saved yet"
+    uiState.saving -> appString(R.string.saving)
+    uiState.linkLost -> appString(R.string.not_connected)
+    uiState.jobRunning -> appString(R.string.save_when_the_install_has_finished)
+    uiState.edit?.problems.orEmpty().isNotEmpty() -> appString(R.string.correct_the_values_in_red_to_save)
+    else -> appString(R.string.not_saved_yet)
 }
 
 /** One option: label and description, its field, and the line under it, with Reset at its right. */
@@ -313,9 +316,9 @@ private fun OptionRowView(row: OptionRow, onSet: (String) -> Unit, onReset: () -
         if (row.byHand) {
             Text(
                 if (row.type == SettingType.BOOL) {
-                    "Set by hand on the head unit to \"${row.input}\", which isn't on or off. It is left as it is, unless you switch it or reset it."
+                    appString(R.string.manual_boolean_value, row.input)
                 } else {
-                    "Set by hand on the head unit to a value the app doesn't take. It is left as it is, unless you give another or reset it."
+                    appString(R.string.manual_unsupported_value)
                 },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.tertiary,
@@ -329,7 +332,7 @@ private fun OptionRowView(row: OptionRow, onSet: (String) -> Unit, onReset: () -
                 style = MaterialTheme.typography.bodySmall,
                 color = if (row.changed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (row.canReset) TextButton(onClick = onReset) { Text("Reset") }
+            if (row.canReset) TextButton(onClick = onReset) { Text(stringResource(R.string.reset)) }
         }
     }
 }

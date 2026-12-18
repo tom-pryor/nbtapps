@@ -12,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import com.nbtapps.store.MainActivity
+import com.nbtapps.store.R
 import com.nbtapps.store.ui.headunits.ConnectGate
 import com.nbtapps.store.ui.headunits.ConnectQuestionDialog
 import com.nbtapps.store.ui.theme.NbtAppTheme
@@ -51,7 +52,7 @@ class PairRequestActivity : ComponentActivity() {
                 PairRequestScreen(
                     viewModel = viewModel,
                     onPaired = { name ->
-                        Toast.makeText(this, "Paired with $name", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, getString(R.string.paired_with, name), Toast.LENGTH_SHORT).show()
                         openApp()
                     },
                     onOpenApp = { openApp() },

@@ -7,7 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.ssh.SshPort
 import com.nbtapps.store.data.ssh.SshPortState
@@ -40,16 +43,14 @@ fun connectQuestion(targetId: String, terminal: TerminalState, port: SshPortStat
     val target = name(targetId)
     val text = when {
         shell != null && ssh != null && shell == ssh ->
-            "A terminal is open on ${name(shell)}, and SSH access for other apps is on for it. Connecting to $target " +
-                "closes the terminal and turns SSH access for other apps off."
+            appString(R.string.connect_close_both, name(shell), target)
         shell != null && ssh != null ->
-            "A terminal is open on ${name(shell)}, and SSH access for other apps is on for ${name(ssh)}. Connecting to " +
-                "$target closes the terminal and turns SSH access for other apps off."
-        shell != null -> "A terminal is open on ${name(shell)}. Connecting to $target closes it."
-        ssh != null -> "SSH access for other apps is on for ${name(ssh)}. Connecting to $target turns it off."
+            appString(R.string.connect_close_both_different, name(shell), name(ssh), target)
+        shell != null -> appString(R.string.connect_close_terminal, name(shell), target)
+        ssh != null -> appString(R.string.connect_close_ssh, name(ssh), target)
         else -> return null
     }
-    return ConnectQuestion("Connect to $target?", text)
+    return ConnectQuestion(appString(R.string.connect_question, target), text)
 }
 
 /** What a connect the user starts goes through first: [ConnectGate] in the app. */
@@ -140,7 +141,7 @@ class ConnectGate internal constructor(
         const val CLOSE_WAIT_MS = 5_000L
 
         /** A head unit whose name is not known. */
-        const val OTHER = "the other head unit"
+        val OTHER: String get() = appString(R.string.the_other_head_unit)
     }
 }
 
@@ -153,7 +154,7 @@ fun ConnectQuestionDialog(gate: ConnectGate) {
         onDismissRequest = { gate.answer(false) },
         title = { Text(now.title) },
         text = { Text(now.text) },
-        confirmButton = { TextButton(onClick = { gate.answer(true) }) { Text("Connect") } },
-        dismissButton = { TextButton(onClick = { gate.answer(false) }) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = { gate.answer(true) }) { Text(stringResource(R.string.connect)) } },
+        dismissButton = { TextButton(onClick = { gate.answer(false) }) { Text(stringResource(R.string.cancel)) } },
     )
 }

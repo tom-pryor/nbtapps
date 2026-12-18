@@ -80,8 +80,8 @@ class JobService : Service() {
         super.onCreate()
         // A channel that exists takes the new name and description, and keeps what the user set for it.
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Head unit activity", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "Shown while the app is working with a head unit: installs, log downloads, an open terminal, SSH access"
+            NotificationChannel(CHANNEL_ID, getString(R.string.head_unit_activity), NotificationManager.IMPORTANCE_LOW).apply {
+                description = getString(R.string.activity_channel_description)
             },
         )
         wakeLock = getSystemService(PowerManager::class.java)
@@ -159,7 +159,7 @@ class JobService : Service() {
         val open = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val builder = Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_head_unit)
-            .setContentTitle(notice?.title ?: "Working with the head unit")
+            .setContentTitle(notice?.title ?: getString(R.string.activity_fallback))
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)

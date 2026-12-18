@@ -1,0 +1,1370 @@
+<!-- SPDX-License-Identifier: LicenseRef-PolyForm-Strict-1.0.0 -->
+<!-- Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps) -->
+<resources>
+    <string name="app_name">NBTApps</string>
+
+    <!-- AboutScreen -->
+    <string name="about">关于</string>
+    <string name="about_nbtapps">关于 NBTApps</string>
+    <string name="more">更多</string>
+    <string name="back">返回</string>
+
+    <!-- AboutViewModel -->
+    <string name="version">版本</string>
+    <string name="whats_new">更新内容</string>
+    <string name="version_notes">%1$s 版的更新说明</string>
+    <string name="the_changelog_on_github">GitHub 上的更新日志</string>
+    <string name="open_source_licences">开源许可证</string>
+    <string name="licence_projects_summary">本应用使用的代码</string>
+    <string name="nbtapps_on_github">GitHub 上的 NBTApps</string>
+    <string name="source_and_issues">源代码和问题反馈</string>
+    <string name="source_issues_and_releases">源代码、问题反馈和发布版本</string>
+
+    <!-- LicencesScreen -->
+    <string name="the_licences_couldnt_be_read_from_this_copy">无法读取此应用中的许可证。</string>
+    <string name="licence_project">%1$s 的许可证。</string>
+    <string name="licence_projects">%1$s 和 %2$s 的许可证。</string>
+
+    <!-- WhatsNewScreen -->
+    <string name="the_notes_of_version_arent_on_this_phone">本机尚无 %1$s 版的更新说明。</string>
+    <string name="open_the_changelog_on_github">在 GitHub 上打开更新日志</string>
+
+    <!-- CataloguePackageScreen -->
+    <string name="package_title">软件包</string>
+    <string name="this_package_isnt_in_the_catalogue">目录中没有此软件包。</string>
+    <string name="prerelease_question">启用 %1$s 的预发布版？</string>
+    <string name="agent_prerelease_warning">代理程序的预发布版仍在测试中，可能不够稳定。安装后无法通过本应用退回旧版，只能使用 U 盘重新安装代理程序。此设置对所有车机生效。</string>
+    <string name="prerelease_warning">预发布版仍在测试中，可能不够稳定。启用后，所有车机都将获得最新版，包括预发布版。以后若关闭此选项，车机会保留当前版本，直到有更新的稳定版发布。</string>
+    <string name="prerelease_enabled">已对所有车机启用，将提供最新版，包括预发布版。关闭后，车机会保留当前版本，直到有更新的稳定版发布。</string>
+    <string name="agent_prerelease_summary">仍在测试中的代理程序版本。要退回旧版，只能使用 U 盘重新安装代理程序。</string>
+    <string name="prerelease_summary">正式发布前仍在测试中的版本，可能不够稳定。</string>
+    <string name="turn_on">启用</string>
+    <string name="cancel">取消</string>
+    <string name="pre_release_versions">预发布版</string>
+    <string name="offer_pre_release_versions">提供预发布版</string>
+    <string name="the_catalogue">目录提供方</string>
+    <string name="an_outside_developer">第三方开发者</string>
+    <string name="close">关闭</string>
+    <string name="label_open">打开</string>
+    <string name="closed">已关闭</string>
+    <string name="community_package">社区软件包</string>
+    <string name="about_community_packages">关于社区软件包</string>
+    <string name="community_author">由 %1$s 制作，并非由 %2$s 制作。</string>
+    <string name="community_signature">%1$s 已审核并签署这里列出的每个版本。文件从开发者自己的发布页下载，手机和车机都会验证文件是否与签名一致。</string>
+    <string name="settings">设置</string>
+    <string name="installed">已安装：%1$s</string>
+    <string name="get_it">获取</string>
+    <string name="installed_on">%1$s（%2$s）</string>
+    <string name="the_installed_version">已安装的版本</string>
+    <string name="installed_prerelease_only">%1$s 已安装预发布版，暂时还没有稳定版。</string>
+    <string name="prerelease_only_hint">此软件包目前只有预发布版。要安装，请启用预发布版。</string>
+    <string name="install">安装</string>
+    <string name="uninstall">卸载</string>
+    <string name="version_number">版本 %1$s</string>
+    <string name="downloading">正在下载…</string>
+    <string name="additional_dependencies">还需要 %1$s。</string>
+    <string name="download_error">下载失败：%1$s</string>
+    <string name="download_dependencies">下载所需的依赖项（%1$s）</string>
+    <string name="download_version">下载 %1$s（%2$s）</string>
+    <string name="version_ready">%1$s 版已下载到本机并通过验证，可以安装。</string>
+    <string name="version_requirement">%1$s 版%2$s。</string>
+    <string name="needs_which_is_a_pre_release">需要 %1$s 的预发布版 %2$s。</string>
+    <string name="enable_prereleases">启用 %1$s 的预发布版</string>
+    <string name="up_to_date">%1$s 已安装此版本或更新版本。</string>
+    <string name="update_on">在 %1$s 上更新</string>
+    <string name="install_on">在 %1$s 上安装</string>
+    <string name="action_update_or_uninstall">更新或卸载</string>
+    <string name="action_update">更新</string>
+    <string name="action_install">安装</string>
+    <string name="connect_to_install">要%2$s，请在屏幕顶部点按名称，连接%1$s。下载时无需连接车辆。</string>
+    <string name="connect_to_uninstall">要卸载，请在屏幕顶部点按名称，连接%1$s。</string>
+    <string name="agent_cannot_uninstall">无法卸载代理程序，车机上的其他软件都依赖它。</string>
+    <string name="update_or_uninstall">更新或卸载</string>
+    <string name="update">更新</string>
+    <string name="busy_action">车机正在执行任务。请等任务结束后再%1$s。</string>
+    <string name="latest_version">最新版本：%1$s</string>
+    <string name="needs_agent">需要代理程序 %1$s</string>
+    <string name="needs_app">需要应用版本 %1$s</string>
+    <string name="before_you_install">安装前须知</string>
+    <string name="depends_on">依赖项</string>
+    <string name="dependency_missing">%1$s（此目录中没有）</string>
+    <string name="description_error">无法加载说明：%1$s</string>
+    <string name="try_again">重试</string>
+    <string name="show_less">收起</string>
+    <string name="show_more">显示更多</string>
+    <string name="website">网站</string>
+    <string name="all_versions">所有版本</string>
+    <string name="installed_action">已安装</string>
+    <string name="released">发布于 %1$s</string>
+    <string name="needs_newer_app">需要更新版本的应用</string>
+    <string name="range_at_least">%1$s 或更高版本</string>
+    <string name="range_at_most">%1$s 或更早版本</string>
+    <string name="range_above">高于 %1$s</string>
+    <string name="range_below">低于 %1$s</string>
+
+    <!-- CataloguePackageViewModel -->
+    <string name="versions_on_website">其余版本请查看软件包网站。</string>
+    <string name="show_fewer">收起</string>
+    <plurals name="show_all_releases">
+        <item quantity="other">显示全部 %1$d 个发布记录</item>
+    </plurals>
+    <plurals name="show_recent_releases">
+        <item quantity="other">显示 %2$d 个发布记录中的 %1$d 个</item>
+    </plurals>
+    <plurals name="recent_releases">
+        <item quantity="other">共 %2$d 个发布记录，显示最新的 %1$d 个。</item>
+    </plurals>
+    <plurals name="show_all_versions">
+        <item quantity="other">显示全部 %1$d 个版本</item>
+    </plurals>
+    <plurals name="show_recent_versions">
+        <item quantity="other">显示 %2$d 个版本中的 %1$d 个</item>
+    </plurals>
+    <plurals name="versions_shown">
+        <item quantity="other">共 %2$d 个版本，显示最新的 %1$d 个%3$s</item>
+    </plurals>
+    <string name="including_installed">，另显示已安装的版本。</string>
+    <string name="installed_version">已安装 %1$s</string>
+    <string name="update_to">更新到 %1$s</string>
+    <string name="app_version_required">%1$s（%2$s）。当前应用版本为 %3$s。</string>
+    <string name="agent_version_required">需要代理程序 %1$s，此车机上的版本为 %2$s。</string>
+    <string name="incompatible_dependency">需要 %1$s，但此目录中没有兼容的版本。</string>
+
+    <!-- CatalogueScreen -->
+    <string name="catalogue">软件包目录</string>
+    <string name="restart_to_finish_on">%1$s在 %2$s 上的安装。</string>
+    <string name="search_packages">搜索软件包</string>
+    <string name="refreshing_catalogue">正在刷新目录和 %1$s…</string>
+    <string name="refresh_failed">刷新失败：%1$s</string>
+    <string name="refresh_unit_failed">无法刷新 %1$s：%2$s</string>
+    <string name="source">来源：%1$s</string>
+    <string name="couldnt_load_the_catalogue">无法加载目录：%1$s</string>
+    <string name="no_packages_match">没有匹配的软件包。</string>
+    <string name="installed_empty">%1$s 未安装此目录中的任何软件包。</string>
+    <string name="updates_empty">%1$s 没有可用更新。</string>
+    <string name="catalogue_empty">此目录中没有软件包。</string>
+    <string name="updates_available">有可用更新</string>
+    <string name="all_packages">所有软件包</string>
+    <string name="prerelease_dependency">%1$s 需要 %2$s 的预发布版 %3$s</string>
+    <string name="more_prerelease_dependencies">%1$s 需要 %2$s 和另外 %3$d 个软件包的预发布版</string>
+    <string name="needs_app_update">%1$s 需要更新版本的应用</string>
+    <string name="required_agent_version">%1$s 需要代理程序 %2$s</string>
+    <string name="running_agent_version">%1$s 正在运行代理程序 %2$s。</string>
+    <string name="waiting_for_agent">%1$s %2$s 需要更新版本的代理程序。</string>
+    <string name="more_waiting_for_agent">%1$s %2$s 和另外 %3$d 个软件包需要更新版本的代理程序。</string>
+    <string name="trial_update_unavailable">此试用版或测试版的签名密钥与正式版不同，无法自行更新。要使用正式版，请先卸载当前版本，已保存的车机和配对信息也会一并删除。</string>
+    <string name="android_too_old">需要比本机更新的 Android 版本。</string>
+    <string name="allow_app_updates">请在 Android 设置中允许本应用安装自身更新。只需授权一次，返回后将继续更新。</string>
+    <string name="app_installing">正在安装。新版安装完成后应用将关闭，可能需要重新打开。</string>
+    <string name="confirm_update">Android 正在询问是否安装更新。</string>
+    <string name="update_wait_job">车机正在执行任务。请等任务结束后再更新应用。</string>
+    <string name="update_wait_terminal">车机上有已打开的终端。请先关闭终端，再更新应用。</string>
+    <string name="update_wait_port">已为其他应用开启 SSH 访问。请先关闭，再更新应用。</string>
+    <string name="open_settings">打开设置</string>
+    <string name="all">全部</string>
+    <string name="updates">更新</string>
+    <string name="just_now">刚刚</string>
+    <string name="as_of">截至%1$s</string>
+    <string name="installed_list_from">%1$s 的已安装列表 · %2$s</string>
+    <string name="head_unit">车机</string>
+    <string name="set_up_your_car">设置车辆</string>
+    <string name="setup_banner">添加车辆后即可安装这些软件包，只需四步。</string>
+    <string name="set_up">设置</string>
+    <string name="app_update_available">%1$s %2$s 已发布</string>
+    <string name="installed_version_and_size">本机版本为 %1$s，下载大小为 %2$s。</string>
+    <string name="agent_is_available">代理程序 %1$s 已发布</string>
+    <string name="see_the_update">查看更新</string>
+    <string name="version_transition">从 %1$s 到 %2$s</string>
+    <string name="pre_release">预发布版</string>
+    <string name="pre_release_only">仅有预发布版</string>
+    <string name="community">社区</string>
+
+    <!-- WhatsNewSheet -->
+    <string name="whats_new_version">%1$s 的更新内容</string>
+    <string name="ok">确定</string>
+
+    <!-- DebugCard -->
+    <string name="connect_to_the_head_unit_to_use_ssh">请连接车机以使用 SSH</string>
+    <string name="debug">调试</string>
+
+    <!-- HeadUnitDetailScreen -->
+    <string name="head_unit_not_found">找不到车机。</string>
+    <string name="checks_clear">手动放到车机上的内容未造成冲突。</string>
+    <string name="checks_dismissed">检查发现的问题已暂时隐藏。点按“重新检查”可再次查看。</string>
+    <string name="hide_the_list">隐藏列表</string>
+    <plurals name="folders_to_move">
+        <item quantity="other">需移走 %1$d 个文件夹</item>
+    </plurals>
+    <plurals name="paths_to_remove">
+        <item quantity="other">需移除 %1$d 个路径</item>
+    </plurals>
+    <string name="show_list_prefix">显示</string>
+    <string name="list_and">和</string>
+    <string name="checks">检查</string>
+    <string name="checks_pending">尚未检查手动放到车机上的内容。</string>
+    <string name="checks_connect">请连接此车机的代理程序以解决这些问题。</string>
+    <string name="check_again">重新检查</string>
+    <string name="dismiss">忽略</string>
+    <string name="connection">连接</string>
+    <string name="link_unsupported">此版本的应用尚无法连接车机代理程序。下方显示的是代理程序上次报告的信息（如有）。</string>
+    <string name="connect_to_the_agent">连接代理程序</string>
+    <string name="connecting_to_the_agent">正在连接代理程序…</string>
+    <string name="connected_to_the_agent">已连接代理程序：%1$s</string>
+    <string name="disconnect">断开连接</string>
+    <string name="pairing_forgotten">车机已清除配对记录，无法识别本机。请重新配对后继续。</string>
+    <string name="pairing_required">代理程序已响应，请先配对本机以获取更多信息。</string>
+    <string name="pair_this_phone">配对本机</string>
+    <string name="connect_again">重新连接</string>
+    <string name="bluetooth_ready">蓝牙已开启，手机已与车辆配对。</string>
+    <string name="allow">允许</string>
+    <string name="last_job">上次任务</string>
+    <string name="job_in_progress">任务进行中</string>
+    <string name="job_missing">车机已无此任务</string>
+    <string name="job_link_lost">任务执行期间连接中断</string>
+    <string name="show_result">显示结果</string>
+    <string name="show_progress">显示进度</string>
+    <string name="agent">代理程序</string>
+    <string name="package_space">软件包可用空间：%1$s</string>
+    <string name="transfer_space">传输可用空间：%1$s</string>
+    <string name="profile_as_of">截至%1$s</string>
+    <string name="restart_to_finish">%1$s安装。</string>
+    <string name="restart_idrive">重启 iDrive</string>
+    <string name="reboot">重启车机</string>
+    <string name="get_the_agent_logs">获取代理程序日志</string>
+    <string name="autostart_unavailable">已开启，但没有程序会启动代理程序。</string>
+    <plurals name="autostart_failed_starts">
+        <item quantity="other">记录显示，代理程序随车启动后有 %1$d 次未能持续运行。连续几次出现这种情况后，车辆将停止尝试。</item>
+    </plurals>
+    <string name="autostart_on_summary">每次车机启动时，iDrive 插件都会启动代理程序。</string>
+    <string name="autostart_off_summary">已关闭：车机重启后，必须手动启动代理程序，应用才能连接。</string>
+    <string name="start_with_the_car">随车启动</string>
+    <string name="start_the_agent_when_the_car_starts">车辆启动时启动代理程序</string>
+    <string name="show_the_idrive_plugin">查看 iDrive 插件</string>
+    <string name="have_the_car_try_again">让车辆重试</string>
+    <string name="installed_packages">已安装的软件包</string>
+    <string name="packages_unknown">尚不清楚，应用还未连接过此车机的代理程序。</string>
+    <string name="packages_empty">未安装任何软件包。</string>
+    <string name="connect_to_uninstall_package">请连接代理程序以卸载软件包。</string>
+    <string name="get_logs">获取日志</string>
+    <string name="reset_bluetooth_explanation">车辆将断开本机与车机的蓝牙连接，应用会自动重新连接。适用于手机已连接但没有响应的情况。</string>
+    <string name="troubleshooting">故障排查</string>
+    <string name="reset_bluetooth_link">重置蓝牙连接</string>
+    <string name="reset_bluetooth_summary">适用于手机已连接但没有响应的情况。</string>
+    <string name="reset_bluetooth_button">重置…</string>
+    <string name="reset_bluetooth_title">重置蓝牙连接？</string>
+    <string name="reset">重置</string>
+
+    <!-- HeadUnitDetailViewModel -->
+    <string name="no_answer">车机未响应</string>
+    <string name="reset_bluetooth_next">当前没有蓝牙连接。如果本机在%1$s内建立蓝牙连接，车辆将断开该连接。</string>
+    <string name="reset_bluetooth_reconnected">车辆已断开蓝牙连接，应用已重新连接。</string>
+    <string name="reset_bluetooth_disconnected">车辆已断开蓝牙连接，应用未能自动重新连接。</string>
+    <string name="reset_bluetooth_by_app">车辆未及时断开蓝牙连接，应用已主动断开并重新连接。</string>
+    <string name="reset_bluetooth_reconnect_failed">车辆未及时断开蓝牙连接，应用已主动断开，但未能自动重新连接。</string>
+    <plurals name="minutes">
+        <item quantity="other">%1$d 分钟</item>
+    </plurals>
+    <plurals name="seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
+
+    <!-- AddHeadUnitDialog -->
+    <string name="add_head_unit">添加车机</string>
+    <string name="name">名称</string>
+    <string name="bluetooth">蓝牙</string>
+    <string name="network_address">网络地址</string>
+    <string name="network_bench_only">仅供测试台使用。实车通过蓝牙连接，已在上方选择车辆时无需填写。</string>
+    <string name="host_or_ip_address">主机名或 IP 地址</string>
+    <string name="port">端口</string>
+    <string name="add">添加</string>
+    <string name="bluetooth_missing">本机不支持蓝牙。</string>
+    <string name="bluetooth_permission_hint">应用需要“附近的设备”权限才能列出与本机配对的设备。</string>
+    <string name="bluetooth_enable_to_pick">蓝牙已关闭。请开启蓝牙以选择车辆。</string>
+    <string name="bluetooth_pair_first">没有已配对的设备。请先在手机的蓝牙设置中与车辆配对。</string>
+    <string name="not_over_bluetooth">不使用蓝牙</string>
+
+    <!-- AdvancedAutostart -->
+    <string name="advanced">高级</string>
+    <string name="autostart_is_on">已开启自动启动</string>
+    <string name="autostart_is_off">已关闭自动启动</string>
+    <string name="autostart_off_title">代理程序不会自动启动</string>
+    <string name="autostart_off_warning">关闭自动启动后，每次启动车辆后如需使用本应用，都要在车上手动启动代理程序。</string>
+
+    <!-- AutostartChecklist -->
+    <string name="checked_the_head_unit">已检查车机</string>
+    <string name="got_the_idrive_plugin">已获取 iDrive 插件</string>
+    <string name="installed_the_idrive_plugin">已安装 iDrive 插件</string>
+    <string name="switched_on">已开启</string>
+    <string name="done">完成</string>
+    <string name="under_way">进行中</string>
+    <string name="to_come">待执行</string>
+    <string name="failed">失败</string>
+    <string name="skip">跳过</string>
+    <string name="retry">重试</string>
+    <string name="restart_idrive_now">立即重启 iDrive</string>
+
+    <!-- AutostartSetupCard -->
+    <string name="enable_autostart">开启自动启动</string>
+    <string name="enable_autostart_summary">代理程序将由 iDrive 插件随车启动。如果车上没有该插件，应用会安装它。最后，如果车机上有手动安装的应用，系统会询问你如何处理。</string>
+    <string name="checking_the_head_unit">正在检查车机…</string>
+    <string name="put_it_right">修复</string>
+    <string name="putting_this_right">正在修复：%1$s…</string>
+    <string name="getting_the_idrive_plugin">正在获取 iDrive 插件…</string>
+    <string name="installing_the_idrive_plugin">正在安装 iDrive 插件…</string>
+    <string name="switching_on">正在开启…</string>
+    <string name="manual_install_summary">手动安装的内容中，%1$s。</string>
+    <string name="fix_still_listed">%1$s 仍可在车机页面查看。</string>
+    <string name="autostart_now_enabled">代理程序现在会随车启动。</string>
+    <string name="autostart_already_enabled">代理程序已设置为随车启动。</string>
+    <plurals name="move_and_keep_folders">
+        <item quantity="other">将 %1$d 个文件夹移到别处保留</item>
+    </plurals>
+    <plurals name="remove_paths">
+        <item quantity="other">移除 %1$d 个路径</item>
+    </plurals>
+    <string name="list_comma_and">，并</string>
+    <string name="fix_explanation">最后，检查发现车机上存在此问题。修复时会%1$s。更改前会逐项显示，选择“跳过”可保留原状，之后仍可在车机页面查看。</string>
+    <string name="fix_files_changed">列出文件后，文件已发生变化。%1$s</string>
+    <plurals name="folders_moved">
+        <item quantity="other">已移走 %1$d 个文件夹</item>
+    </plurals>
+    <plurals name="paths_removed">
+        <item quantity="other">已移除 %1$d 个路径</item>
+    </plurals>
+    <string name="files_remaining">仍有残留内容，详情请查看车机页面。</string>
+    <string name="restart_to_complete">需要重启 iDrive 才能完成。这会重启整个车机，应用将断开连接。</string>
+    <string name="restart_to_load_plugin">需要重启 iDrive 才能加载插件。这会重启整个车机，应用将断开连接。</string>
+    <plurals name="autostart_restarting">
+        <item quantity="other">iDrive 正在重启。恢复运行约 %1$d 秒后代理程序才会启动，请届时重新连接。</item>
+    </plurals>
+    <string name="setting_up">正在设置</string>
+    <string name="hide">隐藏</string>
+
+    <!-- CarPicker -->
+    <string name="connected_now">当前已连接</string>
+    <string name="not_connected">未连接</string>
+    <string name="other_paired_devices">其他已配对的设备</string>
+
+    <!-- CarPickerState -->
+    <plurals name="non_car_devices">
+        <item quantity="other">%1$d 台看起来不像车辆的设备</item>
+    </plurals>
+    <string name="switch_bluetooth_on">开启蓝牙</string>
+    <string name="open_bluetooth_settings">打开蓝牙设置</string>
+    <string name="open_app_settings">打开应用设置</string>
+    <string name="nearby_permission_title">应用需要“附近的设备”权限才能查找车辆。</string>
+    <string name="nearby_permission_refused">“附近的设备”权限已被拒绝，Android 不会再次询问。</string>
+    <string name="nearby_permission_settings">请在 Android 设置中打开本应用页面，在“权限”中允许此项。%1$s</string>
+    <string name="bluetooth_enable_to_find">蓝牙已关闭。请开启蓝牙以查找车辆。</string>
+    <string name="bluetooth_unavailable">本机不支持蓝牙，无法连接车辆。</string>
+    <string name="bluetooth_none_paired">本机尚未与任何蓝牙设备配对。</string>
+    <string name="bluetooth_pair_then_return">请在蓝牙设置中与车辆配对，然后返回这里。</string>
+    <string name="nearby_permission_reason">Android 要求应用先获得此权限，才能列出或连接已配对的蓝牙设备。NBTApps 仅用它来查找和连接车辆。</string>
+    <string name="car_not_listed">找不到车辆？请先在蓝牙设置中配对，然后返回这里。</string>
+    <string name="bluetooth_settings">蓝牙设置</string>
+
+    <!-- CheckFixDialog -->
+    <plurals name="items_to_check">
+        <item quantity="other">%2$s 上有 %1$d 项需要查看。</item>
+    </plurals>
+    <string name="show">显示</string>
+    <string name="check_files_changed">列出文件后，车机上的文件已发生变化。以下是最新列表。</string>
+    <string name="check_restart_required">之后需要重启 iDrive。这会重启整个车机，应用将断开连接。</string>
+    <plurals name="moved_folder_count">
+        <item quantity="other">已移走 %1$d 个文件夹。</item>
+    </plurals>
+    <plurals name="removed_path_count">
+        <item quantity="other">已移除 %1$d 个路径。</item>
+    </plurals>
+    <string name="nothing_was_changed">未做任何更改。</string>
+    <string name="done_sentence">已完成。</string>
+    <string name="remaining_files_suffix">仍有残留内容，详情请查看车机页面。</string>
+    <string name="stopped_first">已先停止：%1$s。</string>
+    <plurals name="folders_to_keep">
+        <item quantity="other">以下 %1$d 个文件夹将移到其他位置保留，不会删除：</item>
+    </plurals>
+    <plurals name="items_to_remove">
+        <item quantity="other">将从车机移除以下 %1$d 项：</item>
+    </plurals>
+    <string name="reading_what_is_on_the_head_unit">正在读取车机上的内容…</string>
+    <string name="working">正在处理…</string>
+    <string name="nothing_is_in_the_way_any_more">已无冲突。</string>
+    <string name="remove">移除</string>
+    <string name="moved_aside">已移至其他位置：</string>
+    <string name="left_on_the_head_unit">车机上剩余的内容：</string>
+    <string name="and_more">另有 %1$d 项。</string>
+    <string name="restart_from_details">需要重启 iDrive 才能完成。请在车机页面点按“重启 iDrive”。</string>
+    <string name="to">移至 %1$s</string>
+
+    <!-- ConnectQuestion -->
+    <string name="connect_close_both">%1$s 上有已打开的终端，并已为其他应用开启 SSH 访问。连接 %2$s 将关闭终端和其他应用的 SSH 访问。</string>
+    <string name="connect_close_both_different">%1$s 上有已打开的终端，%2$s 已为其他应用开启 SSH 访问。连接 %3$s 将关闭终端和其他应用的 SSH 访问。</string>
+    <string name="connect_close_terminal">%1$s 上有已打开的终端。连接 %2$s 将关闭该终端。</string>
+    <string name="connect_close_ssh">%1$s 已为其他应用开启 SSH 访问。连接 %2$s 将关闭此访问。</string>
+    <string name="connect_question">连接 %1$s？</string>
+    <string name="the_other_head_unit">另一台车机</string>
+    <string name="connect">连接</string>
+
+    <!-- CopyDiagnostics -->
+    <string name="copy_diagnostics">复制诊断信息</string>
+    <string name="connect_from_the_phone">从手机发起连接</string>
+    <string name="nbtapps_diagnostics">NBTApps 诊断信息</string>
+
+    <!-- HeadUnitForm -->
+    <string name="name_is_required">请填写名称</string>
+    <string name="choose_car_or_address">请在“蓝牙”下选择车辆，或输入网络地址</string>
+    <string name="choose_bluetooth_car">请在“蓝牙”下选择车辆</string>
+    <string name="host_is_required">请填写主机名</string>
+    <string name="host_cant_contain_spaces">主机名不能包含空格</string>
+    <string name="port_range">端口必须在 %1$d 至 %2$d 之间</string>
+
+    <!-- HeadUnitIndicator -->
+    <string name="head_unit_details">车机详情</string>
+    <string name="connect_to">连接 %1$s</string>
+    <string name="a_job_is_running_on">%1$s 正在执行任务。</string>
+
+    <!-- HeadUnitIndicatorViewModel -->
+    <string name="connected">已连接</string>
+    <string name="connecting">正在连接</string>
+    <string name="not_paired">未配对</string>
+    <string name="connection_failed">连接失败</string>
+    <string name="connected_via">已连接：%1$s</string>
+    <string name="connecting_progress">正在连接…</string>
+    <string name="unknown_phone">车机已无法识别本机。请重新配对。</string>
+    <string name="phone_unpaired">本机尚未与车机配对</string>
+    <string name="link_unavailable">此版本的应用无法连接这台车机</string>
+
+    <!-- HeadUnitsScreen -->
+    <string name="head_units">车机</string>
+    <string name="bluetooth_test">蓝牙测试</string>
+    <string name="add_a_car">添加车辆</string>
+    <string name="setup_empty">尚未添加车辆。设置时会添加车辆并与本机配对。</string>
+
+    <!-- JobScreen -->
+    <string name="ignition_notice">完成前请保持点火开关开启。如果车机在传输软件包时断电，必须重新开始任务。如果安装时断电，车机下次启动时会撤销未完成的步骤。</string>
+    <string name="newly_available_packages">之前的代理程序版本过旧，无法运行以下软件包。新版已支持：</string>
+    <string name="job">任务</string>
+    <string name="no_job">应用启动后尚未在车机上执行过任务。</string>
+    <string name="planning">正在向车机请求执行计划…</string>
+    <string name="download_first">请先下载</string>
+    <string name="download_first_hint">必须先将以下内容下载到手机，才能向车机请求执行计划：</string>
+    <string name="download">下载</string>
+    <string name="what_will_happen">将执行以下操作</string>
+    <string name="nothing">无需操作。</string>
+    <string name="to_transfer">需传输：%1$s</string>
+    <string name="on_the_head_unit">占用车机空间：%1$s</string>
+    <string name="restart_offer">%1$s。任务完成后，应用会提示你执行此操作。</string>
+    <string name="delete_package_data">同时删除软件包的数据和设置</string>
+    <string name="before_you_start">开始前须知</string>
+    <string name="this_plan_cant_run">无法执行此计划</string>
+    <string name="needs">%1$s 需要 %2$s</string>
+    <string name="which_isnt_on_the_phone_or_the_head">，但手机和车机上都没有。</string>
+    <string name="start">开始</string>
+    <string name="keep_the_ignition_on">请保持点火开关开启</string>
+    <string name="step_number">第 %1$d 步，共 %2$d 步</string>
+    <string name="transfer_progress">%1$s / %2$s</string>
+    <string name="job_interrupted">安装开始前车机断电或代理程序重启。未做任何更改，请重新生成计划。</string>
+    <string name="reconnecting">正在重新连接</string>
+    <string name="agent_reconnect_hint">车机代理程序已断开连接以启动新版本。应用将自动重新连接并显示更新结果。</string>
+    <string name="waiting_for_agent_restart">正在等待代理程序…</string>
+    <string name="agent_still_offline">代理程序尚未恢复连接</string>
+    <string name="agent_reconnect_timeout">车机代理程序重启后未连接本应用，应用已停止等待。请确认手机已通过蓝牙连接车辆，重新连接后查看更新结果。</string>
+    <string name="transfer_link_lost">连接已中断</string>
+    <string name="install_continues">车机会自行完成安装。请重新连接以查看结果。</string>
+    <string name="agent_update_reconnect">车机代理程序正在重启以完成自身更新。请重新连接以查看结果。</string>
+    <string name="transfer_paused">车机正在等待，连接恢复后将从中断处继续传输。</string>
+    <string name="stop">停止</string>
+    <string name="installation_started">安装已开始，即使手机断开连接也会继续，直至结束。</string>
+    <string name="restart">重启</string>
+    <string name="reboot_now">立即重启车机</string>
+    <string name="now_available">现已可用</string>
+    <string name="head_unit_version">车机上已有 %1$s</string>
+    <string name="not_installed">未安装</string>
+    <string name="log">日志</string>
+
+    <!-- JobViewModel -->
+    <string name="connect_to_the_head_unit_agent_first">请先连接车机代理程序。</string>
+    <string name="the_catalogue_couldnt_be_loaded">无法加载目录。</string>
+    <string name="the_catalogue_no_longer_has_this_version">目录中已无此版本。</string>
+    <string name="the_head_unit_didnt_answer_sentence">车机未响应。</string>
+
+    <!-- LogPullScreen -->
+    <string name="logs_of">%1$s 的日志</string>
+    <string name="share_logs_warning">文件会保存在本机的 ZIP 压缩包中，之后可以发送给需要的人。建议先查看内容，日志中可能包含你不想分享的车辆信息。</string>
+    <string name="logs_require_connection">请连接车机以获取日志。车机代理程序必须支持发送日志。</string>
+    <string name="no_package_logs">车机上没有此软件包的日志文件。</string>
+    <string name="older_logs_omitted">车机上还有更早的文件，无法一次全部列出。</string>
+    <string name="log_tail">仅获取每个文件末尾的 %1$d KB</string>
+    <string name="log_transfer_estimate">共 %1$s。预计通过蓝牙传输最多需要%2$s，日志压缩后通常会小很多。</string>
+    <string name="file_modified">\u0020· 修改于\u0020</string>
+    <string name="getting_file_of">正在获取第 %1$d 个文件，共 %2$d 个…</string>
+    <string name="got">已获取 %1$s。</string>
+    <string name="logs_incomplete">已获取 %1$s，共 %2$d 个。其余文件缺失的原因见 ZIP 中的 info.txt。</string>
+    <string name="share_again">再次分享</string>
+    <string name="logs_zip_gone">手机上已没有该 ZIP 文件。请重新获取日志后再分享。</string>
+    <string name="stopped_nothing_was_kept">已停止，未保留任何内容。</string>
+    <plurals name="file_count">
+        <item quantity="other">%1$d 个文件</item>
+    </plurals>
+    <plurals name="about_seconds">
+        <item quantity="other">约 %1$d 秒</item>
+    </plurals>
+    <plurals name="about_minutes">
+        <item quantity="other">约 %1$d 分钟</item>
+    </plurals>
+    <string name="send_the_logs">发送日志</string>
+
+    <!-- LogPullViewModel -->
+    <string name="agent_noun">代理程序</string>
+
+    <!-- SideMenu -->
+    <string name="open_menu">打开菜单</string>
+    <string name="install_prompt">安装…</string>
+
+    <!-- SideMenuViewModel -->
+    <string name="no_head_unit_connected">未连接车机</string>
+    <string name="connect_to_a_head_unit_first">请先连接一台车机</string>
+    <string name="ssh_access_isnt_installed_on_this_head_unit">此车机未安装 SSH 访问组件</string>
+
+    <!-- CodePairing -->
+    <string name="the_phone_couldnt_be_paired">手机配对失败</string>
+
+    <!-- PairingCodeForm -->
+    <string name="no_plugin_help">车机屏幕上没有 NBTApp 入口？</string>
+    <string name="no_plugin_instructions">车上尚未安装 iDrive 插件。请通过 SSH 在车机的命令行中获取配对码。先查看已安装的代理程序版本：</string>
+    <string name="request_code_for_version">然后将 1.4.0 替换为该版本号，请求配对码：</string>
+    <string name="pairing_plugin_once">开启自动启动后，应用会在手机配对成功后安装插件，因此只需操作一次。</string>
+    <string name="pairing_code_instructions">屏幕上分两行显示 %1$d 位数字，%2$d 分钟内有效。请从上面一行开始依次输入。输错 %3$d 次后，车机将暂停显示配对码 %4$d 秒。</string>
+    <string name="code_from_the_car_screen">车机屏幕上的配对码</string>
+    <string name="pairing">正在配对…</string>
+    <string name="pair">配对</string>
+
+    <!-- PairingScreen -->
+    <string name="this_phone_is_paired_with">本机已与 %1$s 配对。</string>
+    <string name="pairing_duration">配对会一直保留，直到在车机屏幕上清除手机配对记录，或从本应用移除 %1$s。</string>
+    <string name="pairing_no_link">车机屏幕上的配对码需要通过本应用发送到 %1$s，目前尚未连接。</string>
+    <string name="pairing_android_auto">如果已开启无线 Android Auto，请在车机上显示配对码（打开 NBTApp，选择“配对手机”），并保持此页面打开。新版代理程序会让车辆在几秒内自动连接本应用。使用旧版时，请等 Android Auto 启动后点按“连接代理程序”。</string>
+    <string name="pairing_stale">车辆已清除配对记录，%1$s 无法识别本机。请重新配对后继续。</string>
+    <string name="pairing_required_once">必须先配对本机才能通过应用操作 %1$s。只需配对一次。</string>
+
+    <!-- PairRequestActivity -->
+    <string name="paired_with">已与 %1$s 配对</string>
+
+    <!-- PairRequestScreen -->
+    <string name="car_noun">车辆</string>
+    <string name="already_paired">本机已与 %1$s 配对。</string>
+    <string name="no_code_needed">无需发送配对码。</string>
+    <string name="code">配对码</string>
+    <string name="ran_out">，已过期</string>
+    <string name="code_expired">已过期</string>
+    <string name="good_for">剩余有效时间</string>
+    <string name="use_a_network_address">使用网络地址</string>
+    <string name="which_car">选择哪辆车？</string>
+    <string name="the_cars_paired_with_this_phone">与本机配对的车辆</string>
+    <string name="a_different_car">选择其他车辆…</string>
+    <string name="pairing_with">正在与 %1$s 配对</string>
+    <string name="keep_ignition_on">请将手机留在车内，并保持点火开关开启。</string>
+    <string name="open_nbtapps">打开 NBTApps</string>
+    <string name="car_stays_saved">%1$s 将保留在 NBTApps 中</string>
+    <string name="selected_for_next_code">下次收到配对码时会自动选中这辆车。</string>
+
+    <!-- PairRequestText -->
+    <string name="pairing_prompt">另一个应用发来了配对码。</string>
+    <string name="pairing_prompt_new">另一个应用发来了配对码。NBTApps 可在车机上安装应用，配对后即可连接你的车机。</string>
+    <string name="added_when_paired">配对时会将其添加到本应用。</string>
+    <string name="selected_connected_car">已为你选中本机当前连接的车辆。</string>
+    <string name="pair_with">与 %1$s 配对</string>
+    <string name="get_new_code">请从发送此配对码的应用获取新码。</string>
+    <string name="pairing_link_delay">如果车辆刚启动，可能需要半分钟。连接建立后会立即发送配对码。</string>
+    <string name="added_to_the_app">已将 %1$s 添加到应用</string>
+    <string name="opening_a_link_to_the_agent">正在连接代理程序…</string>
+    <string name="sending_the_code">正在发送配对码</string>
+    <string name="pairing_keep_open">请停留在此页面，直到手机配对完成。现在离开将放弃本次配对。</string>
+    <string name="code_accepted">车辆已接受配对码。你随时可以返回发送配对码的应用。</string>
+    <string name="pairing_restart_warning">iDrive 重启时，本机上的所有应用都会与车辆断开连接，包括发送配对码的应用。</string>
+    <string name="setup_continues">离开后仍会继续。你可以在 NBTApps 的车辆页面看到相同的卡片。</string>
+    <string name="pairing_code_expired">此配对码已过期</string>
+    <string name="pairing_unsuccessful">未能使用此配对码配对本机。</string>
+    <string name="code_no_link">无法将配对码发送到%1$s，应用尚未与其连接。</string>
+    <string name="code_not_editable">%1$s此处无法输入或修改配对码。</string>
+    <string name="nothing_sent">没有向 %1$s 发送任何内容。%2$s</string>
+
+    <!-- PairRequestViewModel -->
+    <string name="code_not_expected">%1$s 目前未在等待配对码。配对码可能已过期、已用过，或属于其他车辆。</string>
+    <string name="code_rejected">%1$s 未接受配对码。该码属于其他车辆或已失效。</string>
+    <string name="pairing_agent_too_old">%1$s 上的代理程序版本过旧，无法配对手机。</string>
+    <string name="code_not_accepted">%1$s 未接受配对码。</string>
+    <string name="the_head_unit_couldnt_be_reached">无法连接车机</string>
+    <string name="the_car_couldnt_be_saved">无法保存车辆</string>
+
+    <!-- RestartDialog -->
+    <string name="restart_idrive_question">重启 iDrive？</string>
+    <string name="restart_idrive_hint">车机上的 iDrive 将重启，并与本机断开连接。恢复后，请在“车机”页面点按“连接”。</string>
+    <string name="restart_closes_both">已打开的终端和供其他应用使用的 SSH 端口也会关闭。</string>
+    <string name="restart_closes_terminal">已打开的终端也会关闭。</string>
+    <string name="restart_closes_port">供其他应用使用的 SSH 端口也会关闭。</string>
+    <string name="restarting">正在重启…</string>
+
+    <!-- RestartQuestion -->
+    <string name="restart_connection_ended">车机响应前连接已断开，iDrive 可能正在重启。</string>
+
+    <!-- SettingsScreen -->
+    <string name="settings_of">%1$s 的设置</string>
+    <string name="settings_connect">请连接车机以查看和更改设置。车机代理程序必须支持发送设置。</string>
+    <string name="go_back">返回</string>
+    <string name="update_the_agent">更新代理程序</string>
+    <string name="discard_changes">放弃更改？</string>
+    <string name="discard">放弃</string>
+    <string name="keep_editing">继续编辑</string>
+    <plurals name="unsaved_changes">
+        <item quantity="other">有 %1$d 项更改尚未保存。现在离开将丢失这些更改。</item>
+    </plurals>
+    <string name="settings_read_on_open">每次打开此页面时都会从车机读取设置。</string>
+    <string name="reading_settings">正在读取设置…</string>
+    <string name="settings_link_lost">与车机的连接已中断。更改已保留，请在车机页面重新连接后保存。</string>
+    <string name="settings_install_running">车机正在安装软件包。安装完成后即可保存设置，在此之前更改会保留。</string>
+    <string name="settings_read_hint">打开此页面时已从车机读取设置。</string>
+    <string name="changes_effect_hint">更改将%1$s生效。</string>
+    <string name="setting_effect_hint">各项设置均注明了更改生效的时间。</string>
+    <string name="hide_the_advanced_settings">隐藏高级设置</string>
+    <string name="show_the_advanced_settings">显示高级设置</string>
+    <plurals name="option_count">
+        <item quantity="other">%1$d 个选项</item>
+    </plurals>
+    <string name="changed">\u0020· 已更改 %1$d 项</string>
+    <string name="saved">已保存</string>
+    <plurals name="change_count">
+        <item quantity="other">%1$d 项更改</item>
+    </plurals>
+    <string name="save">保存</string>
+    <string name="saving">正在保存…</string>
+    <string name="save_when_the_install_has_finished">安装完成后再保存</string>
+    <string name="correct_the_values_in_red_to_save">请更正红色标出的值后再保存</string>
+    <string name="not_saved_yet">尚未保存</string>
+    <string name="manual_boolean_value">此项已在车机上手动设为“%1$s”，既不是开启也不是关闭。除非切换开关或重置，否则将保持原值。</string>
+    <string name="manual_unsupported_value">此项已在车机上手动设为应用不接受的值。除非输入其他值或重置，否则将保持原值。</string>
+
+    <!-- SettingsViewModel -->
+    <string name="read_only_setting">此设置需要更新版本的应用。在这里只能重置。</string>
+    <plurals name="saved_changes">
+        <item quantity="other">共 %2$d 项更改，已保存 %1$d 项。</item>
+    </plurals>
+    <string name="nothing_saved">未保存任何更改：</string>
+    <plurals name="correct_refused_changes">
+        <item quantity="other">车机拒绝了 %1$d 项更改。请更正后重新保存，其他更改会保留。</item>
+    </plurals>
+    <string name="save_busy">车机正在安装软件包。请等安装完成后再保存，更改会保留。</string>
+    <string name="save_link_lost">与车机的连接已中断。更改已保留，请重新连接后保存。</string>
+    <plurals name="changes_in_effect">
+        <item quantity="other">%1$d 项更改已生效。</item>
+    </plurals>
+    <plurals name="changes_take_effect_sentence">
+        <item quantity="other">%1$d 项更改将%2$s生效。</item>
+    </plurals>
+    <string name="at_once">立即</string>
+    <string name="when_is_next_started">在下次启动 %1$s 时</string>
+    <string name="when_idrive_next_restarts">在下次重启 iDrive 时</string>
+    <string name="when_the_head_unit_next_restarts">在下次重启车机时</string>
+    <string name="later">稍后</string>
+    <string name="setting_on">开启</string>
+    <string name="setting_off">关闭</string>
+    <string name="number_range">%1$s 至 %2$s</string>
+    <plurals name="max_bytes">
+        <item quantity="other">最多 %1$d 字节</item>
+    </plurals>
+    <plurals name="max_characters">
+        <item quantity="other">最多 %1$d 个字符</item>
+    </plurals>
+    <string name="changed_was">已更改 · 原值：</string>
+    <string name="not_set">未设置</string>
+    <string name="set_by_hand">手动设置</string>
+    <string name="not_known">未知</string>
+    <string name="changed_back_to_not_set">已更改 · 恢复为未设置</string>
+    <string name="uses">\u0020· 使用 %1$s</string>
+    <string name="not_set_label">未设置</string>
+    <string name="label_default">默认值：%1$s</string>
+    <string name="no_default">无默认值</string>
+    <string name="takes_effect">生效时间：</string>
+    <string name="label_set">已设置</string>
+    <string name="manual_label">手动设置</string>
+    <string name="cannot_display">无法显示</string>
+
+    <!-- ConnectPage -->
+    <string name="car_in_range">车辆在蓝牙连接范围内</string>
+    <string name="car_not_connected">车辆尚未通过蓝牙连接本机。点火开关已开启吗？</string>
+    <string name="agent_running_question">代理程序是否正在运行？</string>
+    <string name="agent_start_instructions">在车机屏幕上打开 NBTApp，选择“启动代理程序”。如果车上没有插件，请按安装指南第 %1$d 步通过 SSH 启动。</string>
+    <string name="car_just_started">车辆是否刚启动？</string>
+    <string name="retry_in_half_minute">请等半分钟后再试。</string>
+    <string name="wireless_android_auto">无线 Android Auto 是否已开启？</string>
+    <string name="wireless_android_auto_instructions">它可能占用车辆供手机应用使用的唯一连接。使用新版代理程序时可保持开启。请在车机上显示配对码（打开 NBTApp，选择“配对手机”；没有插件时，按安装指南第 %1$d 步通过 SSH 运行 nbtctl pair），并保持本页打开。车辆会在几秒内自动连接本应用并继续设置。使用旧版时，请等 Android Auto 启动后再试。</string>
+    <string name="pick_another_car">选择其他车辆</string>
+    <string name="connecting_to">正在连接 %1$s</string>
+    <string name="couldnt_reach_the_agent">无法连接代理程序</string>
+    <string name="agent_start_delay">代理程序的启动比 iDrive 稍晚。如果车辆刚启动，可能需要半分钟。</string>
+    <string name="no_agent_answer">%1$s 上的代理程序未响应</string>
+    <string name="bluetooth_serial_notice">本应用连接期间，车厂通过蓝牙串口提供的手机功能将不可用。通话和音乐不受影响。</string>
+    <string name="what_to_check">检查项目</string>
+    <string name="open_the_install_guide">打开安装指南</string>
+
+    <!-- FinishPages -->
+    <string name="not_now">暂不</string>
+    <string name="label_continue">继续</string>
+    <string name="setup_restart_needed">需要重启 iDrive，代理程序才能随车启动。请在方便时从 %1$s 页面重启。</string>
+    <string name="setup_incomplete">代理程序随车启动设置未完成。请在 %1$s 页面查看进度。</string>
+    <string name="setup_continuing">代理程序随车启动设置会自动继续。请在 %1$s 页面查看进度。</string>
+    <string name="start_agent_manually">已关闭自动启动，每次连接前请先在车上启动代理程序。</string>
+    <string name="setup_paired">本机已与 %1$s 配对。应用正在设置代理程序随车启动。</string>
+    <string name="browse_the_catalogue">浏览软件包目录</string>
+    <string name="open_car">打开 %1$s</string>
+    <string name="car_setup_complete">%1$s 已设置完成</string>
+    <string name="car_added">已添加车辆</string>
+    <string name="phone_paired">手机已配对</string>
+    <string name="agent_starts_with_the_car">代理程序随车启动</string>
+    <string name="setup_finished_hint">今后可在软件包目录中安装、更新和移除软件包。在“车机”页面可找到你的车辆。</string>
+
+    <!-- PickCarPage -->
+    <string name="car_display_name">应用中将显示为 %1$s。</string>
+    <string name="paired_cars_summary">以下是与本机配对的车辆，当前连接的车辆排在首位。</string>
+
+    <!-- SetupStep -->
+    <string name="the_app_has_no_link_to_it_now">应用目前未与其连接。</string>
+
+    <!-- WelcomePages -->
+    <string name="yes_it_installed">是，已安装</string>
+    <string name="not_yet">尚未安装</string>
+    <string name="just_browse_the_catalogue">只浏览软件包目录</string>
+    <string name="welcome_intro">NBTApps 通过蓝牙从本机向车机安装应用。</string>
+    <string name="welcome_agent">车机上的 NBTApp 代理程序</string>
+    <string name="agent_install_once">只需安装一次，安装后应用才能连接车辆。</string>
+    <string name="welcome_pairing">本机已与车辆配对</string>
+    <string name="welcome_pairing_summary">在手机蓝牙设置中配对，操作与通话或播放音乐时相同。</string>
+    <string name="agent_installed_question">车上已安装代理程序吗？</string>
+    <string name="the_agent_is_installed_now">已装好代理程序</string>
+    <string name="install_the_agent_first">请先安装代理程序</string>
+    <string name="agent_install_intro">每辆车只需安装一次，之后应用才能连接车辆。有两种安装方式。</string>
+    <string name="installer_option">方式 %1$d：使用安装程序</string>
+    <string name="installer_summary">自动为你安装代理程序</string>
+    <string name="installer_platforms">可在 Android 手机或电脑上打开的网页。</string>
+    <string name="enet_required">需要一根 ENET 线缆</string>
+    <string name="ethernet_adapter_hint">如果手机或电脑没有以太网接口，还需要 USB 以太网适配器。</string>
+    <string name="open_the_installer">打开安装程序</string>
+    <string name="manual_install_option">方式 %1$d：手动安装</string>
+    <string name="follow_install_guide">按照安装指南操作</string>
+    <string name="install_steps">第 %1$d 至 %2$d 步会在车上安装并启动代理程序。</string>
+    <string name="ssh_required">需要通过 SSH 访问车机</string>
+    <string name="installer_ssh_hint">方式 %1$d 中的安装程序可以开启此功能。</string>
+    <string name="read_the_guide">阅读指南</string>
+    <string name="send_it_to_my_computer">发送到我的电脑</string>
+    <string name="return_after_install">在车上装好代理程序后，请返回这里。</string>
+
+    <!-- SppTestScreen -->
+    <string name="bluetooth_serial_test">蓝牙串口测试</string>
+    <string name="echo_intro">通过蓝牙串口向车机的回显服务发送数据，并检查返回内容。请先在车机上启动回显工具。</string>
+    <string name="run_echo_test">运行回显测试</string>
+    <string name="bluetooth_access">蓝牙访问</string>
+    <string name="echo_permission_hint">测试需要“附近的设备”权限才能列出已配对的设备并连接车辆。</string>
+    <string name="paired_device">已配对的设备</string>
+    <string name="echo_no_devices">没有已配对的设备。请开启蓝牙并将手机与车辆配对。</string>
+    <string name="test">测试</string>
+    <string name="service_uuid">服务 UUID</string>
+    <string name="of_kb_echoed">已回传 %1$d KB，共 %2$d KB</string>
+    <string name="echo_failed">失败：%1$s</string>
+    <plurals name="echo_unchanged">
+        <item quantity="other">全部 %1$d 字节均原样返回</item>
+    </plurals>
+    <string name="echo_mismatch">回传数据有变化，首处差异位于字节 %1$d</string>
+    <string name="echo_round_trip">首次往返时间：%1$d 毫秒</string>
+    <string name="echo_total_time">总耗时：%1$s 秒</string>
+    <string name="echo_rate">回显速率：%1$s KB/s</string>
+    <string name="echo_rate_hint">每个字节都要传输两次，因此单向传输可能更快。</string>
+
+    <!-- SppTestViewModel -->
+    <string name="enter_a_uuid_like">请输入类似 %1$s 的 UUID</string>
+
+    <!-- SshAccessScreen -->
+    <string name="ssh_from_other_apps">从其他应用访问 SSH</string>
+    <string name="how_to_connect">连接方法</string>
+    <string name="ssh_command">SSH 命令</string>
+    <string name="head_unit_key">车机密钥</string>
+    <string name="copy_fingerprint">复制指纹</string>
+    <string name="host_key_fingerprint">主机密钥指纹</string>
+    <string name="remove_key_question">移除 %1$s？</string>
+    <string name="remove_key_message">将不再接受此密钥，现有连接也会断开。</string>
+    <string name="paused_while_a_job_runs_on_the_head">车机执行任务期间已暂停</string>
+    <string name="let_other_apps_connect">允许其他应用连接</string>
+    <string name="allow_other_devices">允许其他设备</string>
+    <string name="keys">密钥</string>
+    <string name="add_key">添加密钥</string>
+    <string name="add_a_key">添加密钥</string>
+    <string name="public_key">公钥</string>
+
+    <!-- SshAccessViewModel -->
+    <string name="nearby_ask_again">需要“附近的设备”权限才能接受其他设备通过手机热点或 Wi-Fi 发起的连接。请再次开启“允许其他设备”以重新申请权限。</string>
+    <string name="nearby_open_settings">连接其他设备需要“附近的设备”权限，Android 不会再次询问。请在手机设置中为本应用授予“附近的设备”权限，再开启“允许其他设备”。</string>
+    <string name="copy_command">复制命令</string>
+    <string name="on_port">已开启 · 端口 %1$d · %2$s</string>
+    <string name="on_for_another_head_unit">已为另一台车机开启</string>
+    <string name="add_a_key_first">请先添加密钥</string>
+    <string name="connect_to_the_head_unit_first">请先连接车机</string>
+    <string name="port_wait_job">车机正在执行任务。任务结束后即可开启端口。</string>
+    <string name="switch_on_ssh_access_first">请先开启 SSH 访问</string>
+    <string name="switch_disabled">已关闭</string>
+    <string name="port_other_devices_hint">%1$s。端口开启时可设置。</string>
+    <string name="checking_the_way_to_the_head_unit">正在检查到车机的连接…</string>
+    <string name="port_other_devices">允许连接本机热点或同一 Wi-Fi 的笔记本电脑接入</string>
+    <string name="port_warning">连接本机热点或同一 Wi-Fi 的人都能访问此端口。只有下列密钥可以通过验证。</string>
+    <plurals name="port_idle_hint">
+        <item quantity="other">连续 %1$d 分钟无连接时自动关闭。</item>
+    </plurals>
+    <string name="port_no_keys">尚无密钥。请粘贴要允许接入的 SSH 客户端的公钥。</string>
+    <plurals name="port_keys_full">
+        <item quantity="other">最多保存 %1$d 个密钥。请先移除一个再添加。</item>
+    </plurals>
+    <string name="port_invalid_key">这不是公钥。请粘贴以 ssh-ed25519 或 ecdsa-sha2-nistp256 开头的完整一行。</string>
+    <plurals name="port_invalid_name">
+        <item quantity="other">请输入 %1$d 至 %2$d 个字符的名称。</item>
+    </plurals>
+    <string name="port_already_open">已为另一台车机开启端口。请先在那里关闭。</string>
+    <string name="host_key_hint">SSH 客户端首次连接时会显示此指纹，请核对是否一致。</string>
+    <plurals name="port_off_idle">
+        <item quantity="other">连续 %1$d 分钟无连接，已关闭</item>
+    </plurals>
+    <string name="port_off_link">已关闭：与车机的连接中断</string>
+    <string name="port_off_ssh">已关闭：SSH 访问已关闭</string>
+    <string name="port_off_changed">已关闭：SSH 软件包已更改</string>
+    <string name="this_phone">本机</string>
+    <string name="hotspot">热点</string>
+    <string name="network">网络</string>
+    <string name="phone_target">本机</string>
+    <string name="hotspot_target">热点</string>
+    <string name="network_target">网络</string>
+    <string name="copy_command_for">复制%1$s的命令</string>
+    <string name="key_already_saved">此密钥已保存为 %1$s。</string>
+
+    <!-- SshCard -->
+    <string name="port_summary">%1$s · 端口 %2$d · %3$s</string>
+    <string name="manage">管理</string>
+    <plurals name="open_connections">
+        <item quantity="other">已建立 %1$d 个连接</item>
+    </plurals>
+    <string name="ssh_access">SSH 访问</string>
+    <string name="ssh_summary">用于调试的车机 root 命令行</string>
+    <string name="ssh_restart_hint">车机重启后会再次关闭</string>
+    <string name="port_summary_hint">供本机的 SSH 应用或笔记本电脑使用</string>
+    <string name="ssh_confirm_title">开启 SSH 访问？</string>
+    <string name="ssh_confirm_body">本机将获得车机的 root 命令行权限。错误的命令可能导致车机无法工作。</string>
+    <string name="terminal_open">终端已打开</string>
+    <string name="open_terminal">打开终端</string>
+    <string name="resume">继续</string>
+
+    <!-- SshViewModel -->
+    <string name="ssh_disconnected">未连接车机。连接后将重新显示开关。</string>
+    <string name="ssh_unsupported">此车机的代理程序不支持 SSH 访问。请更新代理程序。</string>
+
+    <!-- TerminalScreen -->
+    <string name="opening_a_terminal">正在打开终端…</string>
+    <string name="ssh_access_is_switched_off">SSH 访问已关闭</string>
+    <string name="terminal_unsupported">此车机的代理程序版本过旧，不支持终端。请更新代理程序。</string>
+    <string name="terminal_elsewhere">另一台车机上有已打开的终端。应用一次只能打开一个终端。</string>
+    <string name="terminal_elsewhere_closed">另一台车机上的终端已关闭。</string>
+    <string name="terminal">终端</string>
+    <string name="nbtapps_terminal">NBTApps 终端</string>
+    <string name="copy_all">全部复制</string>
+    <string name="clear">清空</string>
+    <string name="switch_on">开启</string>
+    <string name="open_in_catalogue">在目录中打开</string>
+    <string name="open_again">重新打开</string>
+    <string name="jump_to_end">跳到末尾</string>
+    <string name="earlier_line">上一行</string>
+    <string name="later_line">下一行</string>
+    <string name="command">命令</string>
+    <string name="send">发送</string>
+
+    <!-- ForegroundWork -->
+    <string name="notification_step">第 %1$d 步，共 %2$d 步：</string>
+    <string name="notification_ignition">\u0020· 请保持点火开关开启</string>
+    <string name="notification_logs">正在从车机获取日志</string>
+    <string name="notification_log_file">第 %1$d 个文件，共 %2$d 个 · 请保持点火开关开启</string>
+    <string name="notification_terminal_opening">正在 %1$s 上打开终端</string>
+    <string name="notification_terminal">%1$s 上的终端已打开</string>
+    <string name="notification_ssh">已为 %1$s 开启 SSH 访问</string>
+    <string name="notification_port">端口 %1$d · %2$s</string>
+    <string name="notification_ssh_checking">SSH 访问 · 正在检查</string>
+    <string name="notification_ssh_on">SSH 访问已开启 · %1$s</string>
+    <string name="paused">已暂停</string>
+    <string name="no_connections">无连接</string>
+    <plurals name="connections">
+        <item quantity="other">%1$d 个连接</item>
+    </plurals>
+    <string name="head_unit_noun">车机</string>
+    <string name="turn_off">关闭</string>
+    <string name="turn_off_ssh_port">关闭 SSH 端口</string>
+
+    <!-- JobService -->
+    <string name="head_unit_activity">车机活动</string>
+    <string name="activity_channel_description">应用与车机交互时显示，包括安装、下载日志、打开终端和 SSH 访问</string>
+    <string name="activity_fallback">正在与车机交互</string>
+
+    <!-- AgentText -->
+    <string name="agent_busy">车机正在执行其他任务</string>
+    <string name="agent_plan_missing">车机已无此计划。请重新生成。</string>
+    <string name="agent_plan_stale">生成计划后车机状态已变化。请重新生成计划。</string>
+    <string name="agent_too_late">安装已开始，无法停止</string>
+    <string name="agent_unsupported">车机代理程序尚不支持此操作</string>
+    <string name="agent_protocol_version">本应用不支持车机代理程序使用的协议版本</string>
+    <string name="agent_forbidden">车机不允许此操作</string>
+    <string name="agent_request_rejected">车机未接受请求</string>
+    <string name="agent_unknown_phone">车机无法识别本机</string>
+    <string name="agent_declined">已在车机屏幕上拒绝</string>
+    <string name="agent_try_later">请稍后重试</string>
+    <string name="agent_fault">车机代理程序发生故障</string>
+    <string name="plugin_missing">代理程序需要通过 iDrive 插件随车启动，但尚未安装该插件。</string>
+    <string name="plugin_too_old">车机上的 iDrive 插件版本过旧，无法启动代理程序。请更新插件。</string>
+    <string name="no_launcher">此代理程序的安装方式不支持随车启动。</string>
+    <string name="no_autostart">车机上没有可让代理程序随车启动的组件。</string>
+    <string name="agent_updating">代理程序即将完成自身更新，请稍后重试。</string>
+    <string name="agent_write_error">车机无法写入文件</string>
+    <string name="agent_switch_unsupported">车机代理程序版本过旧，无法通过手机切换开关</string>
+    <string name="check_stale">列出文件后，车机上的文件已发生变化。请查看最新列表。</string>
+    <string name="job_busy">车机正在执行任务，请等任务结束后重试。</string>
+    <string name="check_unknown">车机代理程序没有此检查项</string>
+    <string name="check_remove_unsupported">车机代理程序无法自行移除这些内容</string>
+    <string name="check_remove_failed">车机无法全部移除，某个文件无法读取或某个程序无法停止</string>
+    <string name="check_forbidden">车机不允许从此处执行该操作</string>
+    <string name="reset_failed">车机无法请求车辆蓝牙断开连接</string>
+    <string name="reset_unsupported">车机代理程序无法重置蓝牙连接</string>
+    <string name="restart_busy">车机正在执行任务或重启，请在完成后重试。</string>
+    <string name="settings_io_error">车机无法读写软件包的设置文件</string>
+    <string name="pair_on_car">在车机屏幕的“媒体/收音机”菜单中打开 NBTApp，选择“配对手机”。</string>
+    <string name="code_not_showing">车机当前没有显示配对码。%1$s</string>
+    <string name="code_mismatch">输入的配对码与车机屏幕上的不一致</string>
+    <string name="code_length">配对码为六位数字</string>
+    <string name="agent_pair_unsupported">车机代理程序版本过旧，无法配对手机</string>
+    <string name="unnamed_package">某个软件包</string>
+    <string name="package_download_first">手机上还没有 %1$s。请先下载。</string>
+    <string name="package_transfer_failed">无法从手机传输 %1$s</string>
+    <string name="package_archive_mismatch">%1$s 的压缩包已损坏或与声明不符</string>
+    <string name="package_needs_agent">%1$s 需要更新版本的车机代理程序</string>
+    <string name="package_untrusted">%1$s 的签名来源不受车机信任</string>
+    <string name="package_reserved">%1$s 使用了官方来源的保留名称</string>
+    <string name="package_different_source">%1$s 是从其他来源安装的，只能通过该来源更新</string>
+    <string name="package_newer_installed">已安装更新版本的 %1$s</string>
+    <string name="package_already_installed">已安装此版本的 %1$s</string>
+    <string name="package_not_installed">尚未安装 %1$s</string>
+    <string name="package_required">其他软件包依赖 %1$s</string>
+    <string name="package_conflict">%1$s 与其他软件包不能同时安装</string>
+    <string name="package_would_overwrite">%1$s 会覆盖其他软件包的文件</string>
+    <string name="package_firmware_mismatch">%1$s 与车机固件不兼容，要替换的文件与预期不符</string>
+    <string name="package_menu_id_taken">%1$s 使用的菜单 ID 已被此车机占用</string>
+    <string name="package_no_space">车机剩余空间不足</string>
+    <string name="package_script_failed">%1$s 的脚本执行失败</string>
+    <string name="package_script_timeout">%1$s 的脚本执行超时，已停止</string>
+    <string name="package_power_lost">车机在安装期间断电，已撤销安装</string>
+    <string name="package_fault">车机代理程序处理 %1$s 时发生故障</string>
+    <string name="transferring">正在传输</string>
+    <string name="checking">正在检查</string>
+    <string name="preparing">正在准备</string>
+    <string name="backing_up">正在备份</string>
+    <string name="copying_files">正在复制文件</string>
+    <string name="finishing">正在完成</string>
+    <string name="recording">正在记录</string>
+    <string name="preparing_to_remove">正在准备移除</string>
+    <string name="removing_files">正在移除文件</string>
+    <string name="cleaning_up">正在清理</string>
+    <string name="undoing">正在撤销</string>
+    <string name="job_working">正在处理</string>
+    <string name="transferring_to_the_head_unit">正在传输到车机</string>
+    <string name="paused_the_link_dropped">已暂停：连接中断</string>
+    <string name="installing">正在安装</string>
+    <string name="the_agent_is_restarting">代理程序正在重启</string>
+    <string name="stopped">已停止</string>
+    <string name="agent_restarting">车机代理程序正在重启</string>
+    <string name="agent_stopped">车机上的代理程序已停止</string>
+    <string name="link_replaced">车机已接受本机发起的新连接</string>
+    <string name="link_silent">车机已收不到本机的消息，请重新连接。</string>
+    <string name="link_reset">车机已重置蓝牙连接</string>
+    <string name="link_superseded">车机已改用本机的另一个蓝牙连接</string>
+    <string name="link_closed_by_agent">车机代理程序已断开连接</string>
+    <string name="step_remove">移除 %1$s %2$s</string>
+    <string name="step_upgrade_from">将 %1$s 从 %2$s 升级到 %3$s</string>
+    <string name="step_upgrade">将 %1$s 升级到 %2$s</string>
+    <string name="step_install">安装 %1$s %2$s</string>
+    <string name="failed_and_undone">失败，已撤销</string>
+    <string name="failed_and_could_not_be_fully_undone">失败，未能完全撤销</string>
+    <string name="not_attempted">未尝试</string>
+    <string name="restart_idrive_required">需要重启 iDrive 才能完成</string>
+    <string name="reboot_required">需要重启车机才能完成</string>
+
+    <!-- Catalogue -->
+    <string name="risk_scripts">运行脚本</string>
+    <string name="risk_scripts_description">安装或移除时会在车机上运行自己的脚本。</string>
+    <string name="risk_system">修改系统文件</string>
+    <string name="risk_system_description">会写入自身文件夹以外的位置，或替换车机原厂文件。</string>
+    <string name="risk_restart">需要重启</string>
+    <string name="risk_restart_description">车机或其 HMI 将重启以完成安装。</string>
+    <string name="risk_program">启动程序</string>
+    <string name="risk_program_description">手机打开软件包的某个通道时，车机会启动该软件包中的程序。</string>
+    <string name="risk_unknown">使用了此版本的应用无法识别的功能。请更新应用以查看全部操作。</string>
+
+    <!-- HeadUnit -->
+    <string name="bluetooth_serial_to">与 %1$s 的蓝牙串口连接</string>
+
+    <!-- AndroidUpdate -->
+    <string name="update_cancelled">更新已取消。</string>
+    <string name="update_blocked">本机不允许此更新。</string>
+    <string name="update_conflict">此更新与已安装的应用不兼容。</string>
+    <string name="update_incompatible">此更新无法在本机运行。</string>
+    <string name="update_invalid">Android 拒绝了更新文件。</string>
+    <string name="update_no_storage">手机空间不足，无法更新。</string>
+    <string name="update_timeout">Android 已停止更新。请重试。</string>
+    <string name="update_not_installed">Android 未安装此更新。</string>
+    <string name="update_rejected">Android 未接受此更新。（%1$s）</string>
+
+    <!-- AppUpdater -->
+    <string name="update_failed">更新失败。</string>
+    <string name="update_directory_missing">手机没有可保存下载文件的位置。</string>
+    <string name="update_too_large">下载文件大于目录中标明的大小。</string>
+    <string name="update_incomplete">下载提前结束。请检查手机的网络连接。</string>
+    <string name="update_mismatch">下载的文件与目录中指定的文件不符。</string>
+    <string name="update_not_saved">手机无法保存下载的文件。</string>
+
+    <!-- CatalogueParser -->
+    <string name="catalogue_malformed">目录索引格式错误</string>
+    <string name="catalogue_schema_unsupported">此版本的应用不支持目录格式 %1$s</string>
+    <string name="details_malformed">软件包详情格式错误</string>
+
+    <!-- CatalogueRepository -->
+    <string name="details_missing">此软件包没有详情</string>
+    <string name="details_mismatch">详情属于另一个软件包</string>
+    <string name="catalogue_no_source">此版本的应用尚未配置目录来源</string>
+    <string name="catalogue_bad_signature">目录未使用其来源的密钥签名</string>
+    <string name="catalogue_older">该目录比已加载的版本更旧</string>
+
+    <!-- HttpsCatalogueSource -->
+    <string name="invalid_catalogue_path">无效的目录路径：%1$s</string>
+    <string name="sent_a_catalogue_file_that_is_too_large">%1$s 发送的目录文件过大</string>
+    <string name="not_a_web_address">不是网址：%1$s</string>
+    <string name="not_an_https_address">不是 HTTPS 地址：%1$s</string>
+    <string name="sent_a_redirect_that_leads_nowhere">%1$s 返回的重定向地址无效</string>
+    <string name="doesnt_have">%1$s 上没有 %2$s</string>
+    <string name="answered_with_an_error">%1$s 返回错误（%2$s）</string>
+    <string name="sent_too_many_redirects">%1$s 重定向次数过多</string>
+    <string name="couldnt_reach_check_the_phone_internet_connection">无法访问 %1$s。请检查手机的网络连接。</string>
+
+    <!-- ConnectRetry -->
+    <string name="couldnt_connect">无法连接（%1$s）：%2$s</string>
+    <plurals name="connection_attempts">
+        <item quantity="other">%2$d 秒内尝试了 %1$d 次</item>
+    </plurals>
+
+    <!-- EchoExchange -->
+    <plurals name="echo_stopped">
+        <item quantity="other">共 %2$d 字节，收到 %1$d 字节后停止：%3$s</item>
+    </plurals>
+    <plurals name="echo_link_closed">
+        <item quantity="other">共 %2$d 字节，收到 %1$d 字节后连接已关闭</item>
+    </plurals>
+
+    <!-- AutostartSetup -->
+    <string name="autostart_unsupported">车机代理程序版本过旧，无法设置随车启动。请先更新代理程序。</string>
+    <string name="plugin_prerelease_only">iDrive 插件目前只有预发布版。要安装，请先启用其预发布版。</string>
+    <string name="plugin_needs_agent">目录中的所有 iDrive 插件都需要更新版本的代理程序。请先更新代理程序。</string>
+    <string name="plugin_incompatible">目录中没有可启动此代理程序的 iDrive 插件。</string>
+    <string name="plugin_not_found">目录中没有 iDrive 插件。</string>
+    <string name="catalogue_retry">无法加载目录。请检查手机的网络连接后重试。</string>
+    <string name="plugin_retry">手机上没有 iDrive 插件。请重试以重新下载。</string>
+    <string name="install_start_failed">无法开始安装</string>
+    <string name="plugin_download_failed">无法下载 iDrive 插件：%1$s</string>
+    <string name="dependency_unavailable">%1$s 需要 %2$s，但目录中没有适用于此车机的版本</string>
+    <string name="plugin_install_unavailable">车机无法安装 iDrive 插件</string>
+    <string name="plugin_install_stopped">iDrive 插件安装已停止</string>
+    <string name="plugin_install_failed">iDrive 插件安装失败</string>
+    <string name="autostart_connect">应用未连接车机。请连接后重试。</string>
+    <string name="autostart_reconnect">应用与车机的连接已中断。请重新连接后重试。</string>
+    <string name="fix_link_lost">应用尚未完成修复就与车机断开了连接。</string>
+
+    <!-- InstallPrep -->
+    <plurals name="needs_prereleases">
+        <item quantity="other">需要 %1$s，所需版本为预发布版。要安装此版本，请先启用 %2$s 的预发布版。</item>
+    </plurals>
+
+    <!-- JobRepository -->
+    <string name="phone_pairing_needed">请先将本机与车机配对</string>
+    <string name="stale_pairing">车机已无法识别本机</string>
+    <string name="unit_not_saved">该车机已不在保存列表中</string>
+    <string name="unit_unreachable">此版本的应用尚无法连接此车机</string>
+    <string name="car_did_not_connect">车辆未连接本应用</string>
+    <string name="agent_restart_no_answer">车机代理程序重启后一直没有响应。%1$s</string>
+    <string name="no_pairing_pending">没有等待配对的车机连接</string>
+    <string name="unit_link_lost">与车机的连接已中断</string>
+    <string name="no_running_job">没有正在执行的任务</string>
+    <string name="log_pull_failed">无法获取日志</string>
+    <string name="unreadable_response">应用无法读取车机的响应</string>
+    <string name="setting_too_large">某项更改过大，无法发送到车机</string>
+    <plurals name="links_tried">
+        <item quantity="other">%1$s（尝试了 %2$d 个连接）</item>
+    </plurals>
+    <string name="unit_mismatch">此车机与保存的 %1$s 不符。请将其添加为新车机。</string>
+    <string name="pairing_key_missing">手机密钥库中的配对密钥已丢失</string>
+    <string name="not_connected_to_unit">未连接车机</string>
+    <string name="community_unsupported">此车机的代理程序无法安装社区软件包。请先更新代理程序。</string>
+    <string name="logs_unsupported">此车机的代理程序无法发送日志文件。请先更新代理程序。</string>
+    <string name="checks_unsupported">此车机的代理程序不支持检查。请先更新代理程序。</string>
+    <string name="wait_install">请等安装完成后重试。</string>
+    <string name="bluetooth_reset_unsupported">此车机的代理程序无法重置蓝牙连接。请先更新代理程序。</string>
+    <string name="wait_job">请等任务结束后重试。</string>
+    <string name="car_media_disconnected">车辆未连接本应用。车辆与本机之间没有媒体音频连接，请在车辆的媒体菜单中选择本机以恢复媒体连接，然后再次连接。</string>
+    <string name="car_connection_busy">车辆未连接本应用。手机上的其他应用（如 Android Auto）可能也在连接车辆，Android 一次只允许一个应用连接。请等几秒后重新连接。</string>
+    <string name="car_connection_failed">车辆未连接本应用。请检查代理程序是否正在运行，车辆是否在连接范围内。</string>
+    <string name="car_out_of_range">车辆不在本机的连接范围内。请确认车辆已启动且在附近，再重新连接。</string>
+    <string name="try_from_phone">如果仍然失败，请尝试“从手机发起连接”。这可能会中断其他应用与车辆的连接。</string>
+    <string name="phone_bluetooth_disabled">本机蓝牙已关闭</string>
+
+    <!-- AgentClient -->
+    <string name="missing_pairing_key">车机没有本机的配对密钥</string>
+    <string name="not_an_agent">对端不是车机代理程序</string>
+    <string name="frame_size_invalid">车机代理程序请求的帧大小不符合要求</string>
+    <string name="agent_id_invalid">车机代理程序未提供有效 ID</string>
+    <string name="agent_version_missing">车机代理程序未提供版本号</string>
+    <string name="missing_job_state">车机已启动任务，但未报告进度</string>
+    <string name="files_changed_retry">读取过程中车机文件不断变化，请重试。</string>
+
+    <!-- AgentSession -->
+    <string name="the_head_unit_stopped_answering">车机已停止响应</string>
+
+    <!-- AndroidSerialRadio -->
+    <string name="phone_no_bluetooth">本机不支持蓝牙</string>
+    <string name="the_nearby_devices_permission_isnt_granted">未授予“附近的设备”权限</string>
+    <string name="the_bluetooth_address_saved_for_this_head_unit">为此车机保存的蓝牙地址无效</string>
+
+    <!-- BluetoothSerialLinkConnector -->
+    <string name="this_phone_cant_listen_for_the_car">本机无法监听车辆发起的连接</string>
+    <string name="car_connection_timeout">车辆未在 %1$d 秒内连接本应用。应用会在此等待，手机通过蓝牙连接车辆时，车辆每隔 %2$d 至 %3$d 秒会查找一次本应用。请检查代理程序是否正在运行，车辆是否在连接范围内。</string>
+    <string name="car_listen_failed">本机无法监听车辆发起的连接：%1$s</string>
+    <string name="serial_car_unreachable">车机上的代理程序可能未运行，或车辆不在连接范围内。</string>
+    <string name="serial_link_occupied">车机上的代理程序可能未运行、车辆不在连接范围内，或无线 Android Auto 占用了车辆与本机之间唯一的串口连接。</string>
+    <string name="serial_connection_failed">无法与 %1$s 建立蓝牙串口连接（%2$s）。%3$s</string>
+    <string name="last_failure">上次失败原因：%1$s</string>
+    <string name="car_answer_timeout">车辆未在 %1$d 秒内响应</string>
+
+    <!-- Link -->
+    <string name="incoming_link_unsupported">此版本的应用无法接受车机发起的连接</string>
+
+    <!-- LinkDiagnostics -->
+    <string name="bluetooth_service_missing">车辆未提供 NBTApp 蓝牙服务，代理程序可能未运行，或车辆刚开启蓝牙。</string>
+    <string name="car_not_paired_or_off">车辆未通过蓝牙连接本机，可能已超出范围或车辆蓝牙已关闭。</string>
+    <string name="car_link_refused">车辆拒绝连接，供手机应用使用的唯一连接正被 Android Auto 等其他应用占用。</string>
+    <string name="car_automatic_connect">请保持应用打开，车辆很快会自动连接。如果车辆已清除本机的配对记录，则只有显示配对码时才会自动连接。</string>
+    <string name="car_no_answer">车辆未响应，可能已超出范围。</string>
+
+    <!-- Peer -->
+    <string name="the_head_unit_closed_the_link">车机已断开连接</string>
+    <string name="the_link_broke">连接中断：%1$s</string>
+    <string name="the_link_was_closed">连接已关闭</string>
+    <plurals name="message_frame_size">
+        <item quantity="other">%1$d 字节的消息超过此连接的单帧容量</item>
+    </plurals>
+    <string name="link_silent_timeout">连接长时间无活动，车机已断开连接。请重新连接。</string>
+
+    <!-- ManifestParser -->
+    <string name="unsupported_package_format">此版本的应用不支持软件包格式 %1$s</string>
+    <string name="unreadable_setting">应用无法读取的设置</string>
+    <string name="invalid_manifest">软件包清单无效：%1$s</string>
+
+    <!-- PackageArchive -->
+    <string name="archive_mismatch">软件包与目录中列出的文件不符</string>
+    <string name="manifest_mismatch">软件包清单与目录中列出的清单不符</string>
+    <string name="package_identity_mismatch">软件包声明为 %1$s %2$s，与 %3$s %4$s 不符</string>
+    <string name="archive_too_short">文件过短，不是完整的软件包</string>
+    <string name="archive_incomplete">文件不是软件包或内容不完整</string>
+    <string name="archive_zip64">软件包使用了不允许的 zip64 格式</string>
+    <string name="archive_layout">软件包的压缩文件结构不符合要求</string>
+    <string name="archive_directory_damaged">软件包文件列表已损坏</string>
+    <string name="manifest_not_first">软件包开头不是清单</string>
+    <string name="manifest_too_large">软件包清单过大</string>
+    <string name="signature_position">软件包签名位置错误</string>
+    <plurals name="catalogue_signature_length">
+        <item quantity="other">目录中的软件包签名长度不是 %1$d 字节</item>
+    </plurals>
+    <string name="archive_unsigned">软件包未签名</string>
+    <plurals name="signature_length">
+        <item quantity="other">软件包签名长度不是 %1$d 字节</item>
+    </plurals>
+    <string name="signature_untrusted">软件包未使用本应用信任的密钥签名</string>
+    <string name="archive_missing_file">清单列出了 %1$s，但软件包中没有该文件</string>
+    <string name="archive_wrong_file">%1$s 与软件包清单中描述的文件不符</string>
+    <string name="archive_extra_file">软件包包含清单中未列出的 %1$s</string>
+    <plurals name="archive_path_length">
+        <item quantity="other">软件包中有超过 %1$d 字节的路径</item>
+    </plurals>
+    <string name="archive_filename">软件包中的文件名不是有效文本</string>
+    <string name="archive_invalid_path">软件包包含不允许的路径：%1$s</string>
+    <string name="archive_duplicate">软件包中有两个 %1$s</string>
+    <string name="archive_encrypted">不允许加密，但 %1$s 已加密</string>
+    <string name="archive_late_sizes">%1$s 的大小记录在数据之后，不符合要求</string>
+    <string name="archive_compression">%1$s 使用了不允许的压缩方式</string>
+    <string name="archive_folder_data">文件夹条目 %1$s 含有数据</string>
+    <string name="archive_entry_damaged">%1$s 已损坏</string>
+    <string name="archive_gap">%1$s 的起始位置与前一个文件的结束位置不连续</string>
+    <string name="archive_inconsistent">%1$s 的两处描述不一致</string>
+    <string name="archive_extra_bytes">软件包中有不属于任何文件的字节</string>
+
+    <!-- PackageDownloader -->
+    <string name="download_failed">下载失败</string>
+
+    <!-- PackageStore -->
+    <string name="package_too_large">软件包大于目录中标明的大小</string>
+    <string name="package_signature_invalid">目录中的软件包签名无效</string>
+    <string name="package_app_required">软件包需要应用版本 %1$s，当前版本为 %2$s。请先更新应用再安装。</string>
+    <string name="package_store_failed">无法保存软件包</string>
+
+    <!-- PairingKeys -->
+    <string name="keystore_failed">手机密钥库出错：%1$s</string>
+
+    <!-- PhoneBluetooth -->
+    <string name="nearby_permission_missing">未授予“附近的设备”权限，应用无法通过蓝牙连接车辆</string>
+    <string name="bluetooth_is_off">蓝牙已关闭</string>
+    <string name="this_phone_isnt_paired_with_the_car">本机未与车辆配对</string>
+
+    <!-- PackageSettings -->
+    <string name="it_isnt_on_or_off">该值既不是开启也不是关闭</string>
+    <string name="enter_a_whole_number">请输入整数</string>
+    <string name="enter_some_text">请输入文本</string>
+    <string name="pick_one_of_the_choices">请选择一项</string>
+    <string name="the_head_unit_doesnt_take_this_value">车机不接受此值</string>
+    <string name="use_a_number_from_to">请输入 %1$s 至 %2$s 之间的数字</string>
+    <plurals name="too_long_at_most_bytes_and_a_letter">
+        <item quantity="other">过长：最多 %1$d 字节，é 这样的字母占两个字节</item>
+    </plurals>
+    <plurals name="too_long_at_most_characters">
+        <item quantity="other">过长：最多 %1$d 个字符</item>
+    </plurals>
+    <string name="some_of_these_characters_arent_allowed">包含不允许使用的字符</string>
+    <string name="no_space_at_the_start_or_the_end">首尾不能有空格，且不能包含控制字符</string>
+    <string name="only_letters_a_to_z_digits_and_are">仅允许使用字母 A 至 Z、数字和 . _ : / @ + , -</string>
+    <string name="not_one_of_the_choices">不在可选项中</string>
+    <string name="the_head_unit_doesnt_know_this_setting">车机无法识别此设置</string>
+    <string name="setting_rejected">车机已拒绝：%1$s。</string>
+    <string name="setting_unknown_error">车机拒绝了此值（%1$s）。</string>
+    <string name="not_connected_to_the_head_unit">未连接车机</string>
+    <string name="settings_unsupported">此车机的代理程序无法更改设置。请先更新代理程序。</string>
+    <string name="settings_busy">车机正在安装软件包。安装完成后即可读取和保存设置。</string>
+    <string name="settings_missing">车机已无此软件包，或软件包没有设置项。</string>
+    <plurals name="refused_changes">
+        <item quantity="other">车机拒绝了 %1$d 项更改</item>
+    </plurals>
+
+    <!-- SshAccess -->
+    <string name="ssh_not_installed">车机上的 SSH 访问组件已被移除。</string>
+    <string name="ssh_switch_unsupported">此车机的代理程序无法开关 SSH 访问。请更新代理程序。</string>
+    <string name="ssh_switch_failed">车机无法更改开关状态。</string>
+
+    <!-- SshIdentity -->
+    <string name="ssh_key_not_saved">无法保存 SSH 密钥</string>
+
+    <!-- SshPort -->
+    <string name="nearby_network_permission">在授予“附近的设备”权限之前，Android 不允许其他设备连接本应用。</string>
+    <string name="port_permission_failed">无法允许其他设备接入：%1$s</string>
+    <string name="port_reopen_failed">无法在本机重新打开端口：%1$s</string>
+    <string name="port_failed">端口出错：%1$s</string>
+    <string name="ssh_no_host_key">车机 SSH 服务器未提供本应用能读取的主机密钥。</string>
+    <string name="ssh_disabled">车机上的 SSH 访问已关闭。</string>
+    <string name="ssh_package_failed">车机上的 SSH 软件包未启动。</string>
+    <string name="ssh_max_channels">与车机之间的连接数已达上限。</string>
+    <string name="ssh_refused">车机拒绝了 SSH 连接（%1$s）。</string>
+    <string name="ssh_max_connections">车机 SSH 服务器的连接数已达上限。</string>
+    <string name="ssh_bad_keys">车机上的 SSH 软件包未接受已保存的密钥。</string>
+    <string name="ssh_server_start_failed">无法启动车机 SSH 服务器。</string>
+    <string name="ssh_connection_refused">车机上的 SSH 软件包拒绝了连接（%1$s）。</string>
+    <string name="ssh_invalid_response">应用无法读取车机上 SSH 软件包的响应。</string>
+    <string name="ssh_closed_by_unit">车机在 SSH 连接建立前就关闭了连接。</string>
+    <string name="ssh_closed_early">SSH 连接尚未建立就已关闭。</string>
+    <string name="ssh_timeout">车机未及时响应。</string>
+    <string name="ssh_add_key_first">请先添加密钥。</string>
+    <string name="ssh_connect_first">请先连接车机。</string>
+    <string name="ssh_package_missing">此车机未安装 SSH 访问组件。</string>
+    <string name="ssh_agent_outdated">此车机的代理程序版本过旧，不支持 SSH 访问。请更新代理程序。</string>
+    <string name="ssh_no_free_port">本机的 %1$d 至 %2$d 端口均已占用。</string>
+
+    <!-- SshShell -->
+    <string name="ssh_server_timeout">车机 SSH 服务器未及时响应</string>
+    <string name="ssh_missing_component">本机的 Android 系统缺少 SSH 所需的组件：%1$s：%2$s</string>
+
+    <!-- TerminalRepository -->
+    <string name="new_shell">新建命令行会话</string>
+    <string name="the_shell_ended_with_exit_status">命令行会话已结束，退出状态为 %1$s</string>
+    <string name="the_head_unit_ssh_server_closed_the_connection">车机 SSH 服务器已关闭连接</string>
+    <string name="ssh_access_was_switched_off_on_the_head">车机上的 SSH 访问已关闭</string>
+    <string name="the_ssh_package_was_changed_on_the_head">车机上的 SSH 软件包已更改</string>
+    <string name="the_link_to_the_head_unit_ended">与车机的连接已结束：%1$s</string>
+    <plurals name="shell_idle_minutes">
+        <item quantity="other">连续 %1$d 分钟未收发数据，已关闭</item>
+    </plurals>
+    <string name="the_terminal_ran_into_a_fault">终端出错：%1$s</string>
+    <string name="the_terminal_couldnt_be_opened">无法打开终端</string>
+    <string name="terminal_wait_job">车机正在执行任务。请等任务结束后再打开终端。</string>
+    <string name="terminal_package_failed">车机上的 SSH 软件包未启动</string>
+    <string name="terminal_max_channels">与车机之间的连接数已达上限</string>
+    <string name="terminal_max_connections">车机 SSH 服务器的连接数已达上限</string>
+    <string name="terminal_server_failed">无法启动车机 SSH 服务器</string>
+    <string name="terminal_bad_key">车机上的 SSH 软件包未接受本机的密钥</string>
+    <string name="terminal_refused">车机上的 SSH 软件包拒绝了连接（%1$s）</string>
+    <string name="terminal_invalid_response">应用无法读取车机上 SSH 软件包的响应</string>
+    <string name="terminal_package_timeout">车机上的 SSH 软件包未及时响应</string>
+    <string name="terminal_open_timeout">车机未及时开启 SSH</string>
+    <string name="terminal_no_pty">车机未运行 pty 驱动程序，无法提供终端</string>
+    <string name="terminal_host_key_mismatch">车机 SSH 服务器与代理程序指定的服务器不符，未向其发送任何内容</string>
+    <string name="terminal_login_failed">车机 SSH 服务器未接受本机的密钥</string>
+    <string name="terminal_open_failed">命令行会话未能启动</string>
+    <string name="terminal_package_changing">车机上的 SSH 软件包正在更改。请等任务结束后重试。</string>
+    <string name="terminal_closed_by_unit">车机在 SSH 连接建立前就关闭了连接</string>
+    <string name="terminal_closed_early">SSH 连接尚未建立就已关闭</string>
+    <string name="terminal_protocol_error">车机违反了通道规则：%1$s</string>
+    <string name="terminal_closed">车机已关闭 SSH 连接（%1$s）</string>
+    <string name="terminal_ended">命令行会话已结束</string>
+
+    <!-- AppUpdate -->
+    <string name="update_not_apk">下载的文件不是 Android 应用。</string>
+    <string name="update_wrong_app">下载的是其他应用（%1$s）。</string>
+    <string name="update_wrong_version">下载的版本代码为 %1$s，与目录中标明的 %2$s 不符。</string>
+    <string name="update_wrong_signature">下载文件的签名密钥与本应用不一致。</string>
+
+    <!-- Other -->
+    <string name="head_unit_indefinite">车机</string>
+    <string name="on_for_other_devices">已为其他设备开启</string>
+
+    <!-- SshEntry -->
+    <string name="switch_enabled">已开启</string>
+
+    <!-- Other -->
+    <string name="log_missing">车机上已无此文件</string>
+    <string name="log_shorter">列出文件后，文件变短了</string>
+    <string name="log_unreadable">车机未能读取完整文件</string>
+    <string name="log_truncated">压缩数据不完整</string>
+    <string name="log_corrupt">收到的文件已损坏：%1$s</string>
+    <plurals name="log_size_mismatch">
+        <item quantity="other">收到的文件已损坏：共 %2$d 字节，仅收到 %1$d 字节</item>
+    </plurals>
+    <string name="log_trailing_data">文件末尾有多余数据</string>
+    <string name="log_too_long">文件超出车机报告的长度</string>
+    <string name="log_wrong_data">数据与预期不符</string>
+    <string name="full_stop">。</string>
+    <string name="release_date_pattern">uuuu年M月d日</string>
+
+    <!-- CatalogueScreen -->
+    <string name="category_hmi">HMI</string>
+
+    <!-- DebugCard -->
+    <string name="ssh">SSH</string>
+
+    <!-- SshAccessViewModel -->
+    <string name="wifi">Wi-Fi</string>
+
+    <!-- SshEntry -->
+    <string name="menu_terminal_open">终端已打开</string>
+    <string name="menu_port">端口 %1$d</string>
+
+    <!-- JobRepository -->
+    <string name="left_while_connecting">连接建立前已离开应用</string>
+</resources>

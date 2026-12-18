@@ -24,12 +24,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.DebugTools
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.HeadUnit
 import com.nbtapps.store.ui.menu.MenuButton
 
@@ -75,14 +77,14 @@ private fun HeadUnitsContent(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Head units") },
+                title = { Text(stringResource(R.string.head_units)) },
                 navigationIcon = { MenuButton(onOpenMenu) },
-                actions = { onOpenSppTest?.let { TextButton(onClick = it) { Text("Bluetooth test") } } },
+                actions = { onOpenSppTest?.let { TextButton(onClick = it) { Text(stringResource(R.string.bluetooth_test)) } } },
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = "Add a car")
+                Icon(painterResource(R.drawable.ic_add), contentDescription = stringResource(R.string.add_a_car))
             }
         },
     ) { padding ->
@@ -94,11 +96,11 @@ private fun HeadUnitsContent(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(
-                        "No car added yet. The set-up adds it and pairs this phone with it.",
+                        appString(R.string.setup_empty),
                         style = MaterialTheme.typography.bodyLarge,
                         textAlign = TextAlign.Center,
                     )
-                    Button(onClick = onSetUp) { Text("Set up your car") }
+                    Button(onClick = onSetUp) { Text(stringResource(R.string.set_up_your_car)) }
                 }
             } else {
                 LazyColumn {
@@ -117,6 +119,6 @@ private fun HeadUnitRow(unit: HeadUnit, onClick: () -> Unit, onRemove: () -> Uni
         modifier = Modifier.clickable(onClick = onClick),
         headlineContent = { Text(unit.name) },
         supportingContent = { Text(unit.endpoints.joinToString("\n") { it.label }) },
-        trailingContent = { TextButton(onClick = onRemove) { Text("Remove") } },
+        trailingContent = { TextButton(onClick = onRemove) { Text(stringResource(R.string.remove)) } },
     )
 }

@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -60,10 +62,10 @@ data class SshUiState(
 )
 
 /** The banner's line while the app's link is not to the page's head unit. */
-internal const val SSH_APART = "Not connected to the head unit. The switch comes back when it is."
+internal val SSH_APART: String get() = appString(R.string.ssh_disconnected)
 
 /** The line of the page where the head unit's agent cannot run SSH access. */
-internal const val SSH_CANT_RUN = "This head unit's agent can't run SSH access. Update the agent."
+internal val SSH_CANT_RUN: String get() = appString(R.string.ssh_unsupported)
 
 /**
  * The SSH page of the head unit [headUnitId], whose saved record is [unit] ([loaded] once read). With the app connected

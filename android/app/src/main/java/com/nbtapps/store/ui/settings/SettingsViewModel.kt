@@ -6,6 +6,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.jobs.ConnectionState
 import com.nbtapps.store.data.jobs.JobRepository
@@ -20,6 +22,7 @@ import com.nbtapps.store.model.SettingOption
 import com.nbtapps.store.model.SettingState
 import com.nbtapps.store.model.SettingType
 import com.nbtapps.store.model.SettingValue
+import com.nbtapps.store.quantityText
 import com.nbtapps.store.ui.navigation.SettingsRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -84,7 +87,7 @@ data class OptionRow(
 )
 
 /** What a read-only row says in place of its field. */
-internal const val READ_ONLY_NOTE = "This setting needs a newer version of the app. It can only be reset from here."
+internal val READ_ONLY_NOTE: String get() = appString(R.string.read_only_setting)
 
 data class SettingsUiState(
     val packageId: String,
@@ -220,7 +223,7 @@ class SettingsViewModel internal constructor(
                         state.copy(load = SettingsLoad.Done, edit = state.edit?.over(entries) ?: SettingsEdit(entries))
                     },
                     onFailure = { failure ->
-                        val why = (failure as? SettingsException)?.failure ?: SettingsFailure.Failed(failure.message ?: "The head unit didn't answer")
+                        val why = (failure as? SettingsException)?.failure ?: SettingsFailure.Failed(failure.message ?: appString(R.string.no_answer))
                         // Settings already on the screen stay, with their changes.
                         if (state.edit != null) state else state.copy(load = SettingsLoad.Failed(why))
                     },
@@ -279,15 +282,14 @@ class SettingsViewModel internal constructor(
     private fun saveError(failure: Throwable, saved: Int, total: Int): String? {
         val why = (failure as? SettingsException)?.failure
         if (why is SettingsFailure.LinkLost && saved == 0) return null
-        val before = if (saved > 0) "$saved of $total changes were saved. " else ""
+        val before = if (saved > 0) quantityText(R.plurals.saved_changes, total, saved, total) else ""
         return before + when (why) {
             is SettingsFailure.Invalid ->
-                (if (saved > 0) "" else "Nothing was saved: ") +
-                    (if (why.faults.size == 1) "the head unit refused one change. Correct it" else "the head unit refused ${why.faults.size} changes. Correct them") +
-                    " and save again; your other changes are kept."
-            SettingsFailure.Busy -> "An install is running on the head unit. Save again when it has finished; your changes are kept."
-            is SettingsFailure.LinkLost -> "The link to the head unit was lost. Your changes are kept here; connect again to save them."
-            null -> failure.message ?: "The head unit didn't answer"
+                (if (saved > 0) "" else appString(R.string.nothing_saved)) +
+                    quantityText(R.plurals.correct_refused_changes, why.faults.size, why.faults.size)
+            SettingsFailure.Busy -> appString(R.string.save_busy)
+            is SettingsFailure.LinkLost -> appString(R.string.save_link_lost)
+            null -> failure.message ?: appString(R.string.no_answer)
             else -> why.message
         }.replaceFirstChar { it.uppercase() }
     }
@@ -295,17 +297,17 @@ class SettingsViewModel internal constructor(
 
 /** [count] changes take effect when [applies] says, for a package called [name]: a line of the saved card. */
 internal fun savedLine(group: SavedGroup, name: String): String = when (group.applies) {
-    SettingApplies.NOW -> if (group.count == 1) "1 change is in effect now." else "${group.count} changes are in effect now."
-    else -> (if (group.count == 1) "1 change takes effect " else "${group.count} changes take effect ") + takesEffect(group.applies, name) + "."
+    SettingApplies.NOW -> quantityText(R.plurals.changes_in_effect, group.count, group.count)
+    else -> quantityText(R.plurals.changes_take_effect_sentence, group.count, group.count, takesEffect(group.applies, name))
 }
 
 /** When a change of an option with [applies] takes effect, for a package called [name]. */
 internal fun takesEffect(applies: SettingApplies, name: String): String = when (applies) {
-    SettingApplies.NOW -> "at once"
-    SettingApplies.APP_START -> "when $name is next started"
-    SettingApplies.HMI_RESTART -> "when iDrive next restarts"
-    SettingApplies.REBOOT -> "when the head unit next restarts"
-    SettingApplies.UNKNOWN -> "later"
+    SettingApplies.NOW -> appString(R.string.at_once)
+    SettingApplies.APP_START -> appString(R.string.when_is_next_started, name)
+    SettingApplies.HMI_RESTART -> appString(R.string.when_idrive_next_restarts)
+    SettingApplies.REBOOT -> appString(R.string.when_the_head_unit_next_restarts)
+    SettingApplies.UNKNOWN -> appString(R.string.later)
 }
 
 /** The options of [keys] that were saved, counted by when they take effect, in the order of [SettingApplies]. */
@@ -315,7 +317,7 @@ internal fun savedGroups(edit: SettingsEdit, keys: Set<String>): List<SavedGroup
 
 /** [value] in words, as an option of its kind is shown: on or off, a number with its unit, a choice's label. */
 internal fun shown(option: SettingOption, value: SettingValue): String = when (value) {
-    is SettingValue.Bool -> if (value.value) "on" else "off"
+    is SettingValue.Bool -> if (value.value) appString(R.string.setting_on) else appString(R.string.setting_off)
     is SettingValue.Number -> listOfNotNull(value.value.toString(), option.unit).joinToString(" ")
     is SettingValue.Text -> option.values.firstOrNull { it.value == value.value }?.label ?: value.value
 }
@@ -325,8 +327,8 @@ private fun fallback(option: SettingOption): String? = option.default?.let { sho
 
 /** The option's limits, as its row's line ends with them. */
 private fun limits(option: SettingOption): String? = when (option.type) {
-    SettingType.INT -> "${option.min} to ${option.max}"
-    SettingType.TEXT -> if (option.anyCharacters || option.unknownCharacters) "up to ${option.maxLength} bytes" else "up to ${option.maxLength} characters"
+    SettingType.INT -> appString(R.string.number_range, option.min, option.max)
+    SettingType.TEXT -> if (option.anyCharacters || option.unknownCharacters) quantityText(R.plurals.max_bytes, option.maxLength, option.maxLength) else quantityText(R.plurals.max_characters, option.maxLength, option.maxLength)
     else -> null
 }
 
@@ -356,15 +358,15 @@ private fun optionRow(entry: SettingEntry, edit: SettingsEdit, problem: String?,
     val muted = pending == null && (resetting || entry.state == SettingState.UNSET)
     val fallback = fallback(option)
     val status = when {
-        changing -> "Changed · was " + when (entry.state) {
+        changing -> appString(R.string.changed_was) + when (entry.state) {
             SettingState.SET -> read
-            SettingState.UNSET -> "not set"
-            SettingState.BY_HAND -> "set by hand"
-            SettingState.UNKNOWN -> "not known"
+            SettingState.UNSET -> appString(R.string.not_set)
+            SettingState.BY_HAND -> appString(R.string.set_by_hand)
+            SettingState.UNKNOWN -> appString(R.string.not_known)
         }
-        resetting -> "Changed · back to not set" + (option.default?.let { " · uses ${shown(option, it)}" } ?: option.unset?.let { " · $it" }).orEmpty()
-        entry.state == SettingState.UNSET -> "Not set" + (option.default?.let { " · uses ${shown(option, it)}" } ?: option.unset?.let { " · $it" }).orEmpty()
-        else -> fallback?.let { "Default: $it" } ?: "No default"
+        resetting -> appString(R.string.changed_back_to_not_set) + (option.default?.let { appString(R.string.uses, shown(option, it)) } ?: option.unset?.let { " · $it" }).orEmpty()
+        entry.state == SettingState.UNSET -> appString(R.string.not_set_label) + (option.default?.let { appString(R.string.uses, shown(option, it)) } ?: option.unset?.let { " · $it" }).orEmpty()
+        else -> fallback?.let { appString(R.string.label_default, it) } ?: appString(R.string.no_default)
     }
     val error = when {
         problem != null -> SettingRules.explain(option, problem, pending)
@@ -392,7 +394,7 @@ private fun optionRow(entry: SettingEntry, edit: SettingsEdit, problem: String?,
         canReset = (entry.state != SettingState.UNSET && !resetting) || changing,
         choices = option.values,
         unit = option.unit,
-        takesEffect = if (mixed) "Takes effect " + takesEffect(option.applies, name) else null,
+        takesEffect = if (mixed) appString(R.string.takes_effect) + takesEffect(option.applies, name) else null,
         advanced = option.advanced,
     )
 }
@@ -405,12 +407,12 @@ private fun readOnlyRow(entry: SettingEntry, edit: SettingsEdit, refused: String
     val option = entry.option
     val resetting = option.key in edit.resets
     val status = when {
-        resetting -> "Changed · back to not set"
+        resetting -> appString(R.string.changed_back_to_not_set)
         else -> when (entry.state) {
-            SettingState.SET -> "Set"
-            SettingState.UNSET -> "Not set"
-            SettingState.BY_HAND -> "Set by hand"
-            SettingState.UNKNOWN -> "Can't be shown"
+            SettingState.SET -> appString(R.string.label_set)
+            SettingState.UNSET -> appString(R.string.not_set_label)
+            SettingState.BY_HAND -> appString(R.string.manual_label)
+            SettingState.UNKNOWN -> appString(R.string.cannot_display)
         }
     }
     return OptionRow(
@@ -429,7 +431,7 @@ private fun readOnlyRow(entry: SettingEntry, edit: SettingsEdit, refused: String
         canReset = option.key.isNotEmpty() && entry.state != SettingState.UNSET && !resetting,
         choices = emptyList(),
         unit = null,
-        takesEffect = if (mixed) "Takes effect " + takesEffect(option.applies, name) else null,
+        takesEffect = if (mixed) appString(R.string.takes_effect) + takesEffect(option.applies, name) else null,
         advanced = option.advanced,
         readOnly = true,
     )

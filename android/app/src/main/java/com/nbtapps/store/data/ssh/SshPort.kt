@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.ssh
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.channels.ChannelEnd
 import com.nbtapps.store.data.channels.ChannelState
 import com.nbtapps.store.data.jobs.ConnectionState
@@ -251,8 +253,7 @@ private const val ANDROID_17 = 37
 const val ACCESS_LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
 
 /** What the port's screen says where Android keeps other devices out. */
-const val LOCAL_NETWORK_BLOCKED =
-    "Android keeps other devices from reaching this app until the Nearby devices permission is allowed."
+val LOCAL_NETWORK_BLOCKED: String get() = appString(R.string.nearby_network_permission)
 
 /** The fingerprint of the ed25519 key among [hostKeys], or of the first where there is none. */
 internal fun hostKeyFingerprint(hostKeys: List<String>): String? {
@@ -431,12 +432,12 @@ class SshPort(
                         run.otherDevicesFailure = null
                     }
                 } catch (e: IOException) {
-                    run.otherDevicesFailure = "Other devices couldn't be let in: ${e.message ?: e.javaClass.simpleName}"
+                    run.otherDevicesFailure = appString(R.string.port_permission_failed, e.message ?: e.javaClass.simpleName)
                     try {
                         listenAgain(run.otherDevices, run.port)
                     } catch (again: IOException) {
                         // The port is gone from under it: it goes off, and says so.
-                        run.lost = "The port couldn't be opened again on this phone: ${again.message ?: again.javaClass.simpleName}"
+                        run.lost = appString(R.string.port_reopen_failed, again.message ?: again.javaClass.simpleName)
                         run.end(null)
                         null
                     }
@@ -471,7 +472,7 @@ class SshPort(
             throw e
         } catch (e: Exception) {
             // Nothing that goes wrong here may end the app.
-            end = SshPortState.Off(run.headUnitId, failure = "The port ran into a fault: ${e.message ?: e.javaClass.simpleName}")
+            end = SshPortState.Off(run.headUnitId, failure = appString(R.string.port_failed, e.message ?: e.javaClass.simpleName))
         } finally {
             finish(run, end)
         }
@@ -503,7 +504,7 @@ class SshPort(
             return SshPortState.Off(id, failure = failureLine(e.failure))
         } catch (e: IOException) {
             return SshPortState.Off(id, failure = e.message ?: NOT_CONNECTED)
-        } ?: return SshPortState.Off(id, failure = "The head unit's SSH server gave no host key this app can read.")
+        } ?: return SshPortState.Off(id, failure = appString(R.string.ssh_no_host_key))
         // Switched off while it checked.
         if (run.ending.isCompleted) return SshPortState.Off(id, reason = run.ending.await())
 
@@ -772,27 +773,27 @@ class SshPort(
     /** What a tunnel that could not be had is shown as, where the port could not be switched on. */
     private fun failureLine(failure: TunnelFailure): String = when (failure) {
         is TunnelFailure.Refused -> when (failure.code) {
-            ChannelError.OFF -> "SSH access is switched off on the head unit."
+            ChannelError.OFF -> appString(R.string.ssh_disabled)
             ChannelError.NOT_FOUND -> NO_PACKAGE
-            ChannelError.BUSY -> "The head unit is busy with a job. Try again once it has finished."
+            ChannelError.BUSY -> appString(R.string.job_busy)
             ChannelError.UNSUPPORTED -> TOO_OLD
-            ChannelError.UNAVAILABLE -> "The SSH package on the head unit didn't start."
-            ChannelError.TOO_MANY -> "The link to the head unit has as many connections open as it can take."
-            else -> "The head unit refused SSH (${failure.code})."
+            ChannelError.UNAVAILABLE -> appString(R.string.ssh_package_failed)
+            ChannelError.TOO_MANY -> appString(R.string.ssh_max_channels)
+            else -> appString(R.string.ssh_refused, failure.code)
         }
         is TunnelFailure.Relay -> when (failure.code) {
-            RelayError.TOO_MANY -> "The head unit's SSH server has as many connections as it takes."
-            RelayError.BAD_KEYS -> "The SSH package on the head unit didn't take the saved keys."
-            RelayError.FAILED -> "The head unit's SSH server couldn't be started."
-            else -> "The SSH package on the head unit refused the connection (${failure.code})."
+            RelayError.TOO_MANY -> appString(R.string.ssh_max_connections)
+            RelayError.BAD_KEYS -> appString(R.string.ssh_bad_keys)
+            RelayError.FAILED -> appString(R.string.ssh_server_start_failed)
+            else -> appString(R.string.ssh_connection_refused, failure.code)
         }
-        is TunnelFailure.BadAnswer -> "The SSH package on the head unit sent an answer this app can't read."
+        is TunnelFailure.BadAnswer -> appString(R.string.ssh_invalid_response)
         is TunnelFailure.Closed -> when (val end = failure.end) {
-            is ChannelEnd.ByAgent -> if (end.reason == ChannelCloseReason.OFF) "SSH access is switched off on the head unit." else "The head unit closed the SSH connection before it was up."
+            is ChannelEnd.ByAgent -> if (end.reason == ChannelCloseReason.OFF) appString(R.string.ssh_disabled) else appString(R.string.ssh_closed_by_unit)
             is ChannelEnd.LinkLost -> end.reason
-            else -> "The SSH connection was closed before it was up."
+            else -> appString(R.string.ssh_closed_early)
         }
-        is TunnelFailure.NoAnswer -> "The head unit didn't answer in time."
+        is TunnelFailure.NoAnswer -> appString(R.string.ssh_timeout)
     }
 
     companion object {
@@ -821,10 +822,10 @@ class SshPort(
         private const val REBIND_TRIES = 10
         private const val REBIND_WAIT_MS = 50L
 
-        const val NO_KEYS = "Add a key first."
-        const val NOT_CONNECTED = "Connect to the head unit first."
-        const val NO_PACKAGE = "SSH access isn't installed on this head unit."
-        const val TOO_OLD = "This head unit's agent is too old for SSH access. Update the agent."
-        const val NO_FREE_PORT = "No port from 2222 to 2231 is free on this phone."
+        val NO_KEYS: String get() = appString(R.string.ssh_add_key_first)
+        val NOT_CONNECTED: String get() = appString(R.string.ssh_connect_first)
+        val NO_PACKAGE: String get() = appString(R.string.ssh_package_missing)
+        val TOO_OLD: String get() = appString(R.string.ssh_agent_outdated)
+        val NO_FREE_PORT: String get() = appString(R.string.ssh_no_free_port, 2222, 2231)
     }
 }

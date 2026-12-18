@@ -10,6 +10,8 @@ import android.bluetooth.BluetoothSocketException
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.PhoneBluetooth
 import com.nbtapps.store.data.serialUnavailable
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -31,13 +33,13 @@ class AndroidSerialRadio @Inject constructor(
 
     @SuppressLint("MissingPermission") // checked by unavailable()
     override fun socket(address: String, uuid: UUID): SerialSocket = try {
-        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException("This phone has no Bluetooth")
+        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException(appString(R.string.phone_no_bluetooth))
         // The secure kind: the link is authenticated and encrypted by the pairing.
         Socket(adapter.getRemoteDevice(address.uppercase()).createRfcommSocketToServiceRecord(uuid))
     } catch (e: SecurityException) {
-        throw IOException("The Nearby devices permission isn't granted", e)
+        throw IOException(appString(R.string.the_nearby_devices_permission_isnt_granted), e)
     } catch (e: IllegalArgumentException) {
-        throw IOException("The Bluetooth address saved for this head unit isn't one", e)
+        throw IOException(appString(R.string.the_bluetooth_address_saved_for_this_head_unit), e)
     }
 
     /**
@@ -62,10 +64,10 @@ class AndroidSerialRadio @Inject constructor(
      */
     @SuppressLint("MissingPermission") // a SecurityException says it isn't granted
     override fun listen(name: String, uuid: UUID): SerialServer = try {
-        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException("This phone has no Bluetooth")
+        val adapter = context.getSystemService(BluetoothManager::class.java)?.adapter ?: throw IOException(appString(R.string.phone_no_bluetooth))
         Server(adapter.listenUsingRfcommWithServiceRecord(name, uuid))
     } catch (e: SecurityException) {
-        throw IOException("The Nearby devices permission isn't granted", e)
+        throw IOException(appString(R.string.the_nearby_devices_permission_isnt_granted), e)
     }
 
     private class Server(private val server: BluetoothServerSocket) : SerialServer {
@@ -73,7 +75,7 @@ class AndroidSerialRadio @Inject constructor(
             val socket = server.accept()
             AcceptedSocket(Socket(socket), socket.remoteDevice.address)
         } catch (e: SecurityException) {
-            throw IOException("The Nearby devices permission isn't granted", e)
+            throw IOException(appString(R.string.the_nearby_devices_permission_isnt_granted), e)
         }
 
         override fun close() {
@@ -93,7 +95,7 @@ class AndroidSerialRadio @Inject constructor(
         override fun connect() = try {
             socket.connect()
         } catch (e: SecurityException) {
-            throw IOException("The Nearby devices permission isn't granted", e)
+            throw IOException(appString(R.string.the_nearby_devices_permission_isnt_granted), e)
         }
 
         override fun close() = socket.close()

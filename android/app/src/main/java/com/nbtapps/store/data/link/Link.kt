@@ -2,6 +2,8 @@
 // Required Notice: Copyright (c) 2026 Tom Pryor - NBTApps (https://github.com/tom-pryor/nbtapps)
 package com.nbtapps.store.data.link
 
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.model.Endpoint
 import com.nbtapps.store.model.TcpEndpoint
 import java.io.Closeable
@@ -118,7 +120,7 @@ interface LinkConnector {
      *
      * @throws IOException if the phone cannot listen now, or none of [endpoints] is one this connector [accepts].
      */
-    suspend fun accept(endpoints: Collection<Endpoint>): IncomingLink = throw IOException("This version of the app can't take a link the head unit opens")
+    suspend fun accept(endpoints: Collection<Endpoint>): IncomingLink = throw IOException(appString(R.string.incoming_link_unsupported))
 }
 
 /**
@@ -182,7 +184,7 @@ class LinkConnectors(private val connectors: List<LinkConnector>) : LinkConnecto
     }
 
     private fun connectorFor(endpoint: Endpoint): LinkConnector =
-        connectors.firstOrNull { it.supports(endpoint) } ?: throw IOException("This version of the app has no way to reach this head unit yet")
+        connectors.firstOrNull { it.supports(endpoint) } ?: throw IOException(appString(R.string.unit_unreachable))
 }
 
 /** The link ended, or was never usable. The message is shown to the user. */

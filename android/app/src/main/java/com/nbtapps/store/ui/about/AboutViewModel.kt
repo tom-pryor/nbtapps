@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nbtapps.store.AppBuild
 import com.nbtapps.store.PLAY_BUILD
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.update.InstalledApp
 import com.nbtapps.store.data.whatsnew.VersionNotes
 import com.nbtapps.store.data.whatsnew.WhatsNewRepository
@@ -50,9 +52,9 @@ data class AboutRow(val title: String, val detail: String, val target: AboutTarg
  * opens the changelog on GitHub in their place.
  */
 internal fun aboutRows(state: AboutUiState): List<AboutRow> = listOf(
-    AboutRow("Version", state.version),
-    state.notes?.let { AboutRow("What's new", "The notes of version ${it.versionName}", AboutTarget.WhatsNew) }
-        ?: AboutRow("What's new", "The changelog on GitHub", AboutTarget.WebPage(CHANGELOG_URL)),
+    AboutRow(appString(R.string.version), state.version),
+    state.notes?.let { AboutRow(appString(R.string.whats_new), appString(R.string.version_notes, it.versionName), AboutTarget.WhatsNew) }
+        ?: AboutRow(appString(R.string.whats_new), appString(R.string.the_changelog_on_github), AboutTarget.WebPage(CHANGELOG_URL)),
 )
 
 /**
@@ -60,10 +62,10 @@ internal fun aboutRows(state: AboutUiState): List<AboutRow> = listOf(
  * releases are on GitHub; the Play build's are not, as Play updates it, so there GitHub is for the source and issues.
  */
 internal fun moreRows(build: String = AppBuild.NAME): List<AboutRow> = listOf(
-    AboutRow("Open-source licences", "The code this app includes", AboutTarget.Licences),
+    AboutRow(appString(R.string.open_source_licences), appString(R.string.licence_projects_summary), AboutTarget.Licences),
     AboutRow(
-        "NBTApps on GitHub",
-        if (build == PLAY_BUILD) "Source and issues" else "Source, issues and releases",
+        appString(R.string.nbtapps_on_github),
+        if (build == PLAY_BUILD) appString(R.string.source_and_issues) else appString(R.string.source_issues_and_releases),
         AboutTarget.WebPage(GITHUB_URL),
     ),
 )

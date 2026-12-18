@@ -26,9 +26,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.BluetoothAccess
 import com.nbtapps.store.model.PairedDevice
 
@@ -53,25 +56,25 @@ fun AddHeadUnitDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Add head unit") },
+        title = { Text(stringResource(R.string.add_head_unit)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                FormField("Name", form.name, form.nameError.takeIf { showErrors }) { entered = form.copy(name = it) }
+                FormField(appString(R.string.name), form.name, form.nameError.takeIf { showErrors }) { entered = form.copy(name = it) }
 
-                Text("Bluetooth", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.bluetooth), style = MaterialTheme.typography.labelLarge)
                 BluetoothPicker(bluetooth, form.bluetooth, onAllowBluetooth) { device -> entered = form.withDevice(device) }
 
                 if (form.takesAddress) {
-                    Text("Network address", style = MaterialTheme.typography.labelLarge)
+                    Text(stringResource(R.string.network_address), style = MaterialTheme.typography.labelLarge)
                     Text(
-                        "For the test bench only: a car is reached over Bluetooth. Not needed when the car is picked above.",
+                        appString(R.string.network_bench_only),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    FormField("Host or IP address", form.host, form.hostError.takeIf { showErrors }, KeyboardType.Uri) {
+                    FormField(appString(R.string.host_or_ip_address), form.host, form.hostError.takeIf { showErrors }, KeyboardType.Uri) {
                         entered = form.copy(host = it)
                     }
-                    FormField("Port", form.port, form.portError.takeIf { showErrors }, KeyboardType.Number) {
+                    FormField(appString(R.string.port), form.port, form.portError.takeIf { showErrors }, KeyboardType.Number) {
                         entered = form.copy(port = it)
                     }
                 }
@@ -79,10 +82,10 @@ fun AddHeadUnitDialog(
             }
         },
         confirmButton = {
-            TextButton(onClick = { showErrors = true; onConfirm(form) }) { Text("Add") }
+            TextButton(onClick = { showErrors = true; onConfirm(form) }) { Text(stringResource(R.string.add)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
 }
@@ -103,17 +106,17 @@ private fun BluetoothPicker(
     onSelect: (PairedDevice?) -> Unit,
 ) {
     when (bluetooth.access) {
-        BluetoothAccess.MISSING -> Text("This phone has no Bluetooth.")
+        BluetoothAccess.MISSING -> Text(stringResource(R.string.bluetooth_missing))
         BluetoothAccess.NOT_ALLOWED -> {
-            Text("To list the devices paired with this phone, the app needs the Nearby devices permission.")
-            OutlinedButton(onClick = onAllow) { Text("Allow") }
+            Text(stringResource(R.string.bluetooth_permission_hint))
+            OutlinedButton(onClick = onAllow) { Text(stringResource(R.string.allow)) }
         }
-        BluetoothAccess.OFF -> Text("Bluetooth is off. Switch it on to pick the car.")
+        BluetoothAccess.OFF -> Text(stringResource(R.string.bluetooth_enable_to_pick))
         BluetoothAccess.ON -> if (bluetooth.devices.isEmpty()) {
-            Text("No paired devices. Pair the phone with the car in the phone's Bluetooth settings first.")
+            Text(stringResource(R.string.bluetooth_pair_first))
         } else {
             Column(Modifier.selectableGroup()) {
-                Choice("Not over Bluetooth", selected = selected == null) { onSelect(null) }
+                Choice(appString(R.string.not_over_bluetooth), selected = selected == null) { onSelect(null) }
                 bluetooth.devices.forEach { device ->
                     Choice(device.name, selected = device == selected) { onSelect(device) }
                 }

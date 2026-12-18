@@ -37,6 +37,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AGENT_PACKAGE_ID
 import com.nbtapps.store.ui.about.AboutScreen
 import com.nbtapps.store.ui.about.LicenceScreen
@@ -142,9 +143,9 @@ data class JobRoute(
 /** A screen reachable from the bottom bar. */
 private data class TopLevelDestination(val route: Any, val label: String, @DrawableRes val icon: Int)
 
-private val topLevelDestinations = listOf(
-    TopLevelDestination(CatalogueRoute, "Catalogue", R.drawable.ic_catalogue),
-    TopLevelDestination(HeadUnitsRoute, "Head units", R.drawable.ic_head_unit),
+private val topLevelDestinations: List<TopLevelDestination> get() = listOf(
+    TopLevelDestination(CatalogueRoute, appString(R.string.catalogue), R.drawable.ic_catalogue),
+    TopLevelDestination(HeadUnitsRoute, appString(R.string.head_units), R.drawable.ic_head_unit),
 )
 
 /**

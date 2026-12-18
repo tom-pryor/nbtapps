@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -57,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.jobs.AGENT_PACKAGE_ID
 import com.nbtapps.store.data.jobs.PrereleaseAsk
 import com.nbtapps.store.model.CataloguePackage
@@ -88,10 +90,10 @@ fun CataloguePackageScreen(
         topBar = {
             TopAppBar(
                 // One line: the head unit's name shares the bar with it.
-                title = { Text(pkg?.name ?: "Package", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(pkg?.name ?: stringResource(R.string.package_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back")
+                        Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back))
                     }
                 },
                 actions = { HeadUnitIndicator(onOpenHeadUnit, onSetUp, onPairHeadUnit) },
@@ -103,7 +105,7 @@ fun CataloguePackageScreen(
                 CircularProgressIndicator()
             }
             pkg == null -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("This package isn't in the catalogue.")
+                Text(stringResource(R.string.this_package_isnt_in_the_catalogue))
             }
             else -> Column(
                 Modifier
@@ -174,7 +176,7 @@ private val AskSaver = Saver<PrereleaseAsk?, ArrayList<String>>(
 )
 
 /** The title of the question put before pre-releases of [ask]'s package are turned on. */
-internal fun prereleaseQuestion(ask: PrereleaseAsk): String = "Turn on pre-releases of ${ask.name}?"
+internal fun prereleaseQuestion(ask: PrereleaseAsk): String = appString(R.string.prerelease_question, ask.name)
 
 /**
  * What the question says. The agent's own is the stronger: the agent takes no older version of itself, so a head
@@ -182,22 +184,16 @@ internal fun prereleaseQuestion(ask: PrereleaseAsk): String = "Turn on pre-relea
  */
 internal fun prereleaseWarning(ask: PrereleaseAsk): String =
     if (ask.id == AGENT_PACKAGE_ID) {
-        "Pre-release versions of the agent are still being tested and may not work as well. A head unit that has " +
-            "one can't be taken back to an older agent from the app: the only way back is to reinstall the agent " +
-            "from a USB stick. This applies to every head unit."
+        appString(R.string.agent_prerelease_warning)
     } else {
-        "Pre-release versions are still being tested and may not work as well. The newest version is then offered, " +
-            "pre-release or not, on every head unit. If you turn this off later, a head unit keeps what it has " +
-            "until a newer stable version is out."
+        appString(R.string.prerelease_warning)
     }
 
 /** What the switch's card says under the switch. */
 internal fun prereleaseSwitchText(on: Boolean, agent: Boolean): String = when {
-    on -> "On for every head unit: the newest version is offered, pre-release or not. Turned off, a head unit " +
-        "keeps what it has until a newer stable version is out."
-    agent -> "Versions of the agent that are still being tested. The only way back from one is to reinstall the " +
-        "agent from a USB stick."
-    else -> "Versions that are still being tested, before everyone gets them. They may not work as well."
+    on -> appString(R.string.prerelease_enabled)
+    agent -> appString(R.string.agent_prerelease_summary)
+    else -> appString(R.string.prerelease_summary)
 }
 
 @Composable
@@ -206,17 +202,17 @@ private fun PrereleaseDialog(ask: PrereleaseAsk, onConfirm: () -> Unit, onDismis
         onDismissRequest = onDismiss,
         title = { Text(prereleaseQuestion(ask)) },
         text = { Text(prereleaseWarning(ask)) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text("Turn on") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(R.string.turn_on)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
 /** The package's pre-release switch: on the phone, for every head unit, until it is turned off. */
 @Composable
 private fun PrereleaseCard(agent: Boolean, on: Boolean, onSet: (Boolean) -> Unit) {
-    Section("Pre-release versions") {
+    Section(stringResource(R.string.pre_release_versions)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Offer pre-release versions", Modifier.weight(1f))
+            Text(stringResource(R.string.offer_pre_release_versions), Modifier.weight(1f))
             Switch(checked = on, onCheckedChange = onSet)
         }
         Text(
@@ -263,8 +259,8 @@ private fun Header(pkg: CataloguePackage, marks: HeaderMarks) {
  */
 @Composable
 private fun CommunityCard(pkg: CataloguePackage, sourceName: String?) {
-    val source = sourceName ?: "the catalogue"
-    val maker = pkg.author.ifEmpty { "an outside developer" }
+    val source = sourceName ?: appString(R.string.the_catalogue)
+    val maker = pkg.author.ifEmpty { appString(R.string.an_outside_developer) }
     var open by rememberSaveable { mutableStateOf(false) }
     Card(Modifier.fillMaxWidth()) {
         // The title's row is the button, and taller than a title: the card's padding above it is less by as much.
@@ -273,25 +269,24 @@ private fun CommunityCard(pkg: CataloguePackage, sourceName: String?) {
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 40.dp)
-                    .clickable(role = Role.Button, onClickLabel = if (open) "Close" else "Open") { open = !open }
-                    .semantics { stateDescription = if (open) "Open" else "Closed" },
+                    .clickable(role = Role.Button, onClickLabel = if (open) appString(R.string.close) else appString(R.string.label_open)) { open = !open }
+                    .semantics { stateDescription = if (open) appString(R.string.label_open) else appString(R.string.closed) },
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text("Community package", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.community_package), style = MaterialTheme.typography.titleMedium)
                 Icon(
                     painterResource(R.drawable.ic_info),
-                    contentDescription = "About community packages",
+                    contentDescription = stringResource(R.string.about_community_packages),
                     Modifier.size(20.dp),
                     tint = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Made by $maker, not by $source.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.community_author, maker, source), style = MaterialTheme.typography.bodyMedium)
                 if (open) {
                     Text(
-                        "${source.replaceFirstChar { it.uppercase() }} reviewed each version listed here and signed it. It downloads from the developer's own " +
-                            "release, and the phone and the head unit both check that it is the file that was signed.",
+                        appString(R.string.community_signature, source.replaceFirstChar { it.uppercase() }),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -321,31 +316,31 @@ private fun GetCard(
     val settings: (@Composable () -> Unit)? = if (get.settings) {
         {
             TextButton(onClick = onSettings, enabled = get.connected, contentPadding = ButtonDefaults.TextButtonWithIconContentPadding) {
-                IconLabel(R.drawable.ic_settings, "Settings")
+                IconLabel(R.drawable.ic_settings, stringResource(R.string.settings))
             }
         }
     } else {
         null
     }
-    Section(if (get.installedVersion != null) "Installed: ${get.installedVersion}" else "Get it", trailing = settings) {
+    Section(if (get.installedVersion != null) stringResource(R.string.installed, get.installedVersion) else stringResource(R.string.get_it), trailing = settings) {
         get.installedAsOf?.let { seenAt ->
             Text(
-                "On ${get.headUnitName} ${asOf(seenAt)}",
+                appString(R.string.installed_on, get.headUnitName, asOf(seenAt)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        if (get.installedPrerelease) PrereleaseLabel(detail = "The installed version")
+        if (get.installedPrerelease) PrereleaseLabel(detail = appString(R.string.the_installed_version))
         if (get.needsSwitch) {
             if (get.installedVersion != null) {
-                Text("${get.headUnitName} has a pre-release of it. There is no stable version yet.")
+                Text(stringResource(R.string.installed_prerelease_only, get.headUnitName.toString()))
             } else {
                 Text(
-                    "Only pre-release versions of this package are out so far. To install it, turn on pre-release versions.",
+                    appString(R.string.prerelease_only_hint),
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Button(onClick = onAskSwitch, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                    IconLabel(R.drawable.ic_add, "Install")
+                    IconLabel(R.drawable.ic_add, stringResource(R.string.install))
                 }
             }
         } else {
@@ -360,7 +355,7 @@ private fun GetCard(
                 // greyed out beside the card's other buttons. Greyed, it keeps the default look.
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.primary),
                 contentPadding = ButtonDefaults.ButtonWithIconContentPadding,
-            ) { IconLabel(R.drawable.ic_delete, "Uninstall") }
+            ) { IconLabel(R.drawable.ic_delete, stringResource(R.string.uninstall)) }
         }
         listOfNotNull(uninstallLine(get), jobLine(get)).forEach { line ->
             Text(line, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -375,12 +370,12 @@ private fun GetCard(
 @Composable
 private fun ColumnScope.Offer(get: GetState, onDownload: () -> Unit, onInstall: () -> Unit, onAsk: (PrereleaseAsk) -> Unit) {
     val context = LocalContext.current
-    if (get.offeredPrerelease && !get.upToDate) PrereleaseLabel(detail = "Version ${get.version.version}")
+    if (get.offeredPrerelease && !get.upToDate) PrereleaseLabel(detail = appString(R.string.version_number, get.version.version))
     val downloading = get.downloading
     when {
         !get.showsDownload -> Unit
         downloading != null -> {
-            Text("Downloading…")
+            Text(stringResource(R.string.downloading))
             LinearProgressIndicator(
                 progress = { if (downloading.total > 0) downloading.bytes.toFloat() / downloading.total else 0f },
                 modifier = Modifier.fillMaxWidth(),
@@ -390,27 +385,27 @@ private fun ColumnScope.Offer(get: GetState, onDownload: () -> Unit, onInstall: 
             val size = Formatter.formatShortFileSize(context, get.toDownload.sumOf { it.version.size })
             val others = get.toDownload.filter { it.version.sha256 != get.version.sha256 }
             if (others.isNotEmpty()) {
-                Text("Also needs ${others.joinToString { "${it.pkg.name} ${it.version.version}" }}.", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.additional_dependencies, others.joinToString { "${it.pkg.name} ${it.version.version}" }), style = MaterialTheme.typography.bodyMedium)
             }
-            get.downloadError?.let { Text("The download failed: $it", color = MaterialTheme.colorScheme.error) }
+            get.downloadError?.let { Text(stringResource(R.string.download_error, it), color = MaterialTheme.colorScheme.error) }
             Button(onClick = onDownload, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
-                IconLabel(R.drawable.ic_download, if (get.stored) "Download what it needs ($size)" else "Download ${get.version.version} ($size)")
+                IconLabel(R.drawable.ic_download, if (get.stored) stringResource(R.string.download_dependencies, size) else stringResource(R.string.download_version, get.version.version, size))
             }
         }
-        else -> Text("Version ${get.version.version} is on this phone, checked and ready to install.")
+        else -> Text(stringResource(R.string.version_ready, get.version.version))
     }
     if (get.laterFormat) LaterFeatures()
     get.needsNewerApp?.let { newer ->
-        Text("Version $newer ${NEEDS_NEWER_APP.lowercase()}.", style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.version_requirement, newer, NEEDS_NEWER_APP.lowercase()), style = MaterialTheme.typography.bodyMedium)
     }
     get.asks.forEach { ask ->
-        Text("Needs ${ask.name} ${ask.version}, which is a pre-release.", style = MaterialTheme.typography.bodyMedium)
-        OutlinedButton(onClick = { onAsk(ask) }) { Text("Turn on pre-releases of ${ask.name}") }
+        Text(stringResource(R.string.needs_which_is_a_pre_release, ask.name, ask.version), style = MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick = { onAsk(ask) }) { Text(stringResource(R.string.enable_prereleases, ask.name)) }
     }
     val connectLine = connectLine(get)
     when {
         get.incompatible != null -> Text(get.incompatible, color = MaterialTheme.colorScheme.error)
-        get.upToDate -> Text("${get.headUnitName} has this version or a newer one.")
+        get.upToDate -> Text(stringResource(R.string.up_to_date, get.headUnitName.toString()))
         connectLine != null -> Text(
             connectLine,
             style = MaterialTheme.typography.bodyMedium,
@@ -418,9 +413,9 @@ private fun ColumnScope.Offer(get: GetState, onDownload: () -> Unit, onInstall: 
         )
         else -> Button(onClick = onInstall, enabled = get.canInstall, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
             if (get.installedVersion != null) {
-                IconLabel(R.drawable.ic_upgrade, "Update on ${get.headUnitName}")
+                IconLabel(R.drawable.ic_upgrade, stringResource(R.string.update_on, get.headUnitName.toString()))
             } else {
-                IconLabel(R.drawable.ic_add, "Install on ${get.headUnitName}")
+                IconLabel(R.drawable.ic_add, stringResource(R.string.install_on, get.headUnitName.toString()))
             }
         }
     }
@@ -447,12 +442,11 @@ internal val UninstallState.showsButton: Boolean
 internal fun connectLine(get: GetState): String? {
     if (get.needsSwitch || get.incompatible != null || get.upToDate || get.connected) return null
     val what = when {
-        get.uninstall.showsButton -> "update or uninstall"
-        get.installedVersion != null -> "update"
-        else -> "install"
+        get.uninstall.showsButton -> appString(R.string.action_update_or_uninstall)
+        get.installedVersion != null -> appString(R.string.action_update)
+        else -> appString(R.string.action_install)
     }
-    return "Connect to ${get.headUnitName ?: "a head unit"} to $what it, from its name at the top of this screen. " +
-        "The download needs no car."
+    return appString(R.string.connect_to_install, get.headUnitName ?: appString(R.string.head_unit_indefinite), what)
 }
 
 /**
@@ -466,13 +460,13 @@ internal fun uninstallLine(get: GetState): String? {
         UninstallState.Reason.NO_LINK -> if (connectLine(get) != null) {
             null
         } else {
-            "Connect to ${get.headUnitName ?: "a head unit"} to uninstall it, from its name at the top of this screen."
+            appString(R.string.connect_to_uninstall, get.headUnitName ?: appString(R.string.head_unit_indefinite))
         }
         UninstallState.Reason.BUSY -> null
     }
 }
 
-internal const val AGENT_NOT_UNINSTALLED = "The agent can't be uninstalled. Everything else on the head unit needs it."
+internal val AGENT_NOT_UNINSTALLED: String get() = appString(R.string.agent_cannot_uninstall)
 
 /**
  * Why buttons that could otherwise be pressed are greyed while a job runs: one line for all of them, naming those
@@ -482,27 +476,27 @@ internal fun jobLine(get: GetState): String? {
     val install = get.busy && get.readyToInstall
     val uninstall = get.uninstall == UninstallState.Blocked(UninstallState.Reason.BUSY)
     val what = when {
-        install && uninstall -> "Update or uninstall"
-        install -> if (get.installedVersion != null) "Update" else "Install"
-        uninstall -> "Uninstall"
+        install && uninstall -> appString(R.string.update_or_uninstall)
+        install -> if (get.installedVersion != null) appString(R.string.update) else appString(R.string.install)
+        uninstall -> appString(R.string.uninstall)
         else -> return null
     }
-    return "A job is running on a head unit. $what once it has finished."
+    return appString(R.string.busy_action, what)
 }
 
 @Composable
 private fun LatestVersionCard(version: PackageVersion, prerelease: Boolean) {
-    Section("Latest version: ${version.version}") {
+    Section(stringResource(R.string.latest_version, version.version)) {
         if (prerelease) PrereleaseLabel()
         Text(versionFacts(version))
-        version.agentRange?.let { Text("Needs agent ${rangeLabel(it)}") }
-        version.requires.app?.let { Text("Needs app ${rangeLabel(it)}") }
+        version.agentRange?.let { Text(stringResource(R.string.needs_agent, rangeLabel(it))) }
+        version.requires.app?.let { Text(stringResource(R.string.needs_app, rangeLabel(it))) }
     }
 }
 
 @Composable
 private fun RiskCard(version: PackageVersion) {
-    Section("Before you install") {
+    Section(stringResource(R.string.before_you_install)) {
         version.riskFlags.forEach { flag ->
             Column {
                 Text(flag.label, style = MaterialTheme.typography.titleSmall)
@@ -522,7 +516,7 @@ private fun LaterFeatures() {
 
 @Composable
 private fun DependenciesCard(dependencies: List<DependencyRow>, onOpenPackage: (String) -> Unit) {
-    Section("Depends on") {
+    Section(stringResource(R.string.depends_on)) {
         dependencies.forEach { dependency ->
             val label = listOfNotNull(dependency.name, dependency.versionRange?.let(::rangeLabel)).joinToString(" ")
             if (dependency.inCatalogue) {
@@ -532,7 +526,7 @@ private fun DependenciesCard(dependencies: List<DependencyRow>, onOpenPackage: (
                     color = MaterialTheme.colorScheme.primary,
                 )
             } else {
-                Text("$label (not in this catalogue)", Modifier.padding(vertical = 4.dp))
+                Text(stringResource(R.string.dependency_missing, label), Modifier.padding(vertical = 4.dp))
             }
         }
     }
@@ -545,10 +539,10 @@ private fun DependenciesCard(dependencies: List<DependencyRow>, onOpenPackage: (
 @Composable
 private fun DetailsSections(state: DetailsState, pkg: CataloguePackage, installed: String?, website: String?, onRetry: () -> Unit) {
     when (state) {
-        DetailsState.Loading -> Section("About") { CircularProgressIndicator() }
-        is DetailsState.Failed -> Section("About") {
-            Text("Couldn't load the description: ${state.reason}", color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = onRetry) { Text("Try again") }
+        DetailsState.Loading -> Section(stringResource(R.string.about)) { CircularProgressIndicator() }
+        is DetailsState.Failed -> Section(stringResource(R.string.about)) {
+            Text(stringResource(R.string.description_error, state.reason), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = onRetry) { Text(stringResource(R.string.try_again)) }
         }
         is DetailsState.Loaded -> {
             val details = state.details
@@ -569,7 +563,7 @@ private fun AboutCard(description: String, website: String?) {
     var open by rememberSaveable { mutableStateOf(false) }
     // Whether the text is longer than ABOUT_LINES, which only laying it out tells: unknown until then.
     var long by remember(description) { mutableStateOf<Boolean?>(null) }
-    Section("About") {
+    Section(stringResource(R.string.about)) {
         if (description.isNotBlank()) {
             Text(
                 description,
@@ -586,13 +580,13 @@ private fun AboutCard(description: String, website: String?) {
         val more = long == true
         if (more || website != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (more) ShowMoreButton(if (open) "Show less" else "Show more", open) { open = !open }
+                if (more) ShowMoreButton(if (open) appString(R.string.show_less) else appString(R.string.show_more), open) { open = !open }
                 Spacer(Modifier.weight(1f))
                 if (website != null) {
                     TextButton(
                         onClick = { openWebPage(context, website) },
                         contentPadding = ButtonDefaults.TextButtonWithIconContentPadding,
-                    ) { IconLabel(R.drawable.ic_open_in_new, "Website") }
+                    ) { IconLabel(R.drawable.ic_open_in_new, stringResource(R.string.website)) }
                 }
             }
         }
@@ -639,7 +633,7 @@ private fun ListNotice(text: String) {
 private fun ChangelogCard(rows: List<ChangelogRow>, website: Boolean) {
     var open by rememberSaveable { mutableStateOf(false) }
     val shown = shownChangelog(rows, open, website)
-    Section("What's new") {
+    Section(stringResource(R.string.whats_new)) {
         shown.rows.forEach { row ->
             Column {
                 VersionTitle(row.entry.version, row.prerelease, released = row.released, installed = row.installed)
@@ -659,7 +653,7 @@ private fun ChangelogCard(rows: List<ChangelogRow>, website: Boolean) {
 private fun VersionsCard(versions: List<VersionRow>, website: Boolean, newest: PackageVersion?) {
     var open by rememberSaveable { mutableStateOf(false) }
     val shown = shownVersions(versions, open, website, newest)
-    Section("All versions") {
+    Section(stringResource(R.string.all_versions)) {
         shown.rows.forEach { VersionItem(it) }
         shown.extra?.let { row ->
             // The installed version, older than the rows above: set apart, as it is not next in the list.
@@ -695,7 +689,7 @@ private fun VersionTitle(version: String, prerelease: Boolean, released: String?
             Text("· $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (prerelease) PrereleaseLabel()
-        if (installed) InstalledMark("Installed")
+        if (installed) InstalledMark(appString(R.string.installed_action))
     }
 }
 
@@ -721,20 +715,20 @@ private fun Section(title: String, trailing: (@Composable () -> Unit)? = null, c
 @Composable
 private fun versionFacts(version: PackageVersion): String {
     val size = Formatter.formatShortFileSize(LocalContext.current, version.size)
-    return listOfNotNull(version.released?.let { "Released $it" }, size).joinToString(" · ")
+    return listOfNotNull(version.released?.let { appString(R.string.released, it) }, size).joinToString(" · ")
 }
 
 /** What a version that only a newer version of this app may install says for itself ([AppVersion][com.nbtapps.store.model.AppVersion]). */
-internal const val NEEDS_NEWER_APP = "Needs a newer version of the app"
+internal val NEEDS_NEWER_APP: String get() = appString(R.string.needs_newer_app)
 
 /** Makes a semver range readable: ">=2.0.0 <3.0.0" becomes "2.0.0 or later, below 3.0.0". */
 internal fun rangeLabel(range: String): String =
     range.trim().split(Regex("\\s+")).joinToString(", ") { part ->
         when {
-            part.startsWith(">=") -> "${part.drop(2)} or later"
-            part.startsWith("<=") -> "${part.drop(2)} or earlier"
-            part.startsWith(">") -> "above ${part.drop(1)}"
-            part.startsWith("<") -> "below ${part.drop(1)}"
+            part.startsWith(">=") -> appString(R.string.range_at_least, part.drop(2))
+            part.startsWith("<=") -> appString(R.string.range_at_most, part.drop(2))
+            part.startsWith(">") -> appString(R.string.range_above, part.drop(1))
+            part.startsWith("<") -> appString(R.string.range_below, part.drop(1))
             part.startsWith("=") -> part.drop(1)
             else -> part
         }

@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -54,6 +55,7 @@ import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.ssh.ACCESS_LOCAL_NETWORK
 import com.nbtapps.store.data.ssh.SshPortState
 import com.nbtapps.store.ui.detail.Section
@@ -97,14 +99,14 @@ fun SshAccessScreen(onBack: () -> Unit, viewModel: SshAccessViewModel = hiltView
             TopAppBar(
                 title = {
                     Column {
-                        Text("SSH from other apps", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(stringResource(R.string.ssh_from_other_apps), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         uiState.name?.let {
                             Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                         }
                     }
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.back)) }
                 },
             )
         },
@@ -117,19 +119,19 @@ fun SshAccessScreen(onBack: () -> Unit, viewModel: SshAccessViewModel = hiltView
             ) {
                 PortCard(uiState, viewModel, openSettings, switchOn)
                 uiState.on?.let { on ->
-                    Section("How to connect") {
+                    Section(stringResource(R.string.how_to_connect)) {
                         uiState.commands.forEach { command ->
                             CopyRow(
                                 label = command.label,
                                 text = command.command,
                                 description = command.copyDescription,
-                            ) { copy(context, "SSH command", command.command) }
+                            ) { copy(context, appString(R.string.ssh_command), command.command) }
                         }
                         Text(IDLE_LINE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Section("Head unit's key") {
+                    Section(stringResource(R.string.head_unit_key)) {
                         Text(HOST_KEY_TEXT, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        CopyRow(label = null, text = on.hostKey, description = "Copy fingerprint") { copy(context, "Host key fingerprint", on.hostKey) }
+                        CopyRow(label = null, text = on.hostKey, description = appString(R.string.copy_fingerprint)) { copy(context, appString(R.string.host_key_fingerprint), on.hostKey) }
                     }
                 }
                 KeysCard(uiState, viewModel)
@@ -141,10 +143,10 @@ fun SshAccessScreen(onBack: () -> Unit, viewModel: SshAccessViewModel = hiltView
     uiState.removing?.let { key ->
         AlertDialog(
             onDismissRequest = viewModel::cancelRemove,
-            title = { Text("Remove ${key.name}?") },
-            text = { Text("Its key will no longer be let in. Open connections are closed.") },
-            confirmButton = { TextButton(onClick = viewModel::confirmRemove) { Text("Remove") } },
-            dismissButton = { TextButton(onClick = viewModel::cancelRemove) { Text("Cancel") } },
+            title = { Text(stringResource(R.string.remove_key_question, key.name)) },
+            text = { Text(stringResource(R.string.remove_key_message)) },
+            confirmButton = { TextButton(onClick = viewModel::confirmRemove) { Text(stringResource(R.string.remove)) } },
+            dismissButton = { TextButton(onClick = viewModel::cancelRemove) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
@@ -161,15 +163,15 @@ private fun PausedBanner() {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Icon(painterResource(R.drawable.ic_warning), contentDescription = null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
-        Text("Paused while a job runs on the head unit", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
+        Text(stringResource(R.string.paused_while_a_job_runs_on_the_head), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onTertiaryContainer)
     }
 }
 
 @Composable
 private fun PortCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel, onOpenSettings: () -> Unit, onSwitchOn: () -> Unit) {
-    Section("Port") {
+    Section(stringResource(R.string.port)) {
         ListItem(
-            headlineContent = { Text("Let other apps connect") },
+            headlineContent = { Text(stringResource(R.string.let_other_apps_connect)) },
             supportingContent = {
                 if (uiState.own is SshPortState.Checking) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -191,7 +193,7 @@ private fun PortCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel, o
         uiState.offReason?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         uiState.failure?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         ListItem(
-            headlineContent = { Text("Allow other devices") },
+            headlineContent = { Text(stringResource(R.string.allow_other_devices)) },
             supportingContent = { Text(uiState.otherDevicesLine) },
             trailingContent = {
                 Switch(
@@ -207,7 +209,7 @@ private fun PortCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel, o
         uiState.on?.otherDevicesFailure?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         uiState.localNetworkLine?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error) }
         if (uiState.localNetworkRefusal == LocalNetworkRefusal.FOR_GOOD) {
-            TextButton(onClick = onOpenSettings) { Text("Open settings") }
+            TextButton(onClick = onOpenSettings) { Text(stringResource(R.string.open_settings)) }
         }
     }
 }
@@ -226,7 +228,7 @@ private fun CopyRow(label: String?, text: String, description: String, onCopy: (
 
 @Composable
 private fun KeysCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel) {
-    Section("Keys") {
+    Section(stringResource(R.string.keys)) {
         if (uiState.keys.isEmpty()) {
             Text(NO_KEYS_TEXT, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -234,10 +236,10 @@ private fun KeysCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel) {
             ListItem(
                 headlineContent = { Text(key.name) },
                 supportingContent = { Text(shortFingerprint(key.fingerprint), style = Mono.copy(fontSize = 12.sp, lineHeight = 16.sp)) },
-                trailingContent = { TextButton(onClick = { viewModel.askRemove(key) }) { Text("Remove") } },
+                trailingContent = { TextButton(onClick = { viewModel.askRemove(key) }) { Text(stringResource(R.string.remove)) } },
             )
         }
-        Button(onClick = viewModel::openAdd, enabled = uiState.canAdd) { Text("Add key") }
+        Button(onClick = viewModel::openAdd, enabled = uiState.canAdd) { Text(stringResource(R.string.add_key)) }
         if (!uiState.canAdd) {
             Text(KEYS_FULL, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
@@ -249,13 +251,13 @@ private fun KeysCard(uiState: SshAccessUiState, viewModel: SshAccessViewModel) {
 private fun AddKeyDialog(form: AddKeyForm, viewModel: SshAccessViewModel) {
     AlertDialog(
         onDismissRequest = viewModel::cancelAdd,
-        title = { Text("Add a key") },
+        title = { Text(stringResource(R.string.add_a_key)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = form.name,
                     onValueChange = { viewModel.editAdd(form.copy(name = it)) },
-                    label = { Text("Name") },
+                    label = { Text(stringResource(R.string.name)) },
                     isError = form.nameError != null,
                     supportingText = form.nameError?.let { { Text(it) } },
                     singleLine = true,
@@ -264,7 +266,7 @@ private fun AddKeyDialog(form: AddKeyForm, viewModel: SshAccessViewModel) {
                 OutlinedTextField(
                     value = form.line,
                     onValueChange = { viewModel.editAdd(form.copy(line = it)) },
-                    label = { Text("Public key") },
+                    label = { Text(stringResource(R.string.public_key)) },
                     isError = form.keyError != null,
                     supportingText = form.keyError?.let { { Text(it) } },
                     textStyle = Mono,
@@ -278,7 +280,7 @@ private fun AddKeyDialog(form: AddKeyForm, viewModel: SshAccessViewModel) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = viewModel::confirmAdd) { Text("Add") } },
-        dismissButton = { TextButton(onClick = viewModel::cancelAdd) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = viewModel::confirmAdd) { Text(stringResource(R.string.add)) } },
+        dismissButton = { TextButton(onClick = viewModel::cancelAdd) { Text(stringResource(R.string.cancel)) } },
     )
 }

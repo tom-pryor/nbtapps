@@ -5,6 +5,8 @@ package com.nbtapps.store.ui.setup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.HeadUnitRepository
 import com.nbtapps.store.data.PhoneBluetooth
 import com.nbtapps.store.data.SetupRepository
@@ -261,7 +263,7 @@ class SetupViewModel @Inject constructor(
                 saving.value = Saving()
                 choose(id, added = id !in before, name = device.name, address = device.address)
             } catch (e: IOException) {
-                saving.value = Saving(error = e.message ?: "The car couldn't be saved")
+                saving.value = Saving(error = e.message ?: appString(R.string.the_car_couldnt_be_saved))
             }
         }
     }

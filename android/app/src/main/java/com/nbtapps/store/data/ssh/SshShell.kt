@@ -13,6 +13,8 @@ import com.jcraft.jsch.Proxy
 import com.jcraft.jsch.Session
 import com.jcraft.jsch.SocketFactory
 import com.jcraft.jsch.UserInfo
+import com.nbtapps.store.R
+import com.nbtapps.store.appString
 import com.nbtapps.store.data.channels.ChannelEnd
 import com.nbtapps.store.data.channels.ChannelState
 import com.nbtapps.store.model.ChannelCloseReason
@@ -329,7 +331,7 @@ class SshShell private constructor(
             val tunnelEnd = (tunnel.state.value as? ChannelState.Closed)?.end
             val message = e.message.orEmpty()
             return when {
-                timedOut -> ShellEnd.Failed("The head unit's SSH server did not answer in time")
+                timedOut -> ShellEnd.Failed(appString(R.string.ssh_server_timeout))
                 e is LinkageError -> ShellEnd.Failed(missing(e))
                 threads.failure != null -> ShellEnd.Failed(missing(threads.failure!!))
                 e is JSchHostKeyException -> ShellEnd.HostKeyRefused
@@ -341,7 +343,7 @@ class SshShell private constructor(
         }
 
         /** The words for a class or method that this phone's Android lacks. */
-        private fun missing(e: Throwable) = "This phone's Android lacks a part SSH needs: ${e.javaClass.simpleName}: ${e.message.orEmpty()}"
+        private fun missing(e: Throwable) = appString(R.string.ssh_missing_component, e.javaClass.simpleName, e.message.orEmpty())
 
         /** Closes the tunnel, then the session, and waits for JSch's threads to end. */
         private suspend fun teardown(tunnel: SshTunnel, session: Session?, threads: SessionThreads) {
